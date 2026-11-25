@@ -79,7 +79,7 @@ Each step comes with an exercise sheet that fixes what the step must produce: th
 
 Participants who fall behind within the block copy that step's function from the reference solution in the materials repository and continue.
 
-**15:30–16:30 · Opening the box: a local LLM**
+**15:30–16:30 · Opening the box: a local LLM - Willian**
 
 By the end of the block, participants know what a local model is and what it is made of, have seen how its size and temperature change its answers, and have called it from R. No model is downloaded during the workshop: participants pulled two small models in the pre-work.
 
@@ -92,7 +92,7 @@ By the end of the block, participants know what a local model is and what it is 
 
 ### Day 2
 
-**8:30–10:30 · The local LLM as a step in the analysis**
+**8:30–10:30 · The local LLM as a step in the analysis - Willian**
 
 By the end of the block, the pipeline classifies the `habitat` field with the local model, the classification is reproducible and validated, and participants can say when an LLM is the wrong tool.
 
