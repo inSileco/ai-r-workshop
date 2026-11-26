@@ -2,3 +2,5 @@ format:
   insileco-html:
     number-sections: false
     toc-depth: 3
+    link-external-newwindow: true
+    link-external-icon: false

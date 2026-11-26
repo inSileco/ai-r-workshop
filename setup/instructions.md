@@ -105,4 +105,4 @@ In the R console, in Positron, run:
 source("https://raw.githubusercontent.com/inSileco/ai-r-workshop/main/setup/check_setup.R")
 ```
 
-It checks each step, including a short call to Claude and to a local model, and changes nothing on your computer. Fix what it reports as failed, and run it again. Then copy the block it prints at the end into the [setup form](FORM-LINK).
+It checks each step, including a short call to Claude and to a local model, and changes nothing on your computer. Fix what it reports as failed, and run it again. Then copy the block it prints at the end into the [setup form](https://tally.so/r/xVYYRv).
