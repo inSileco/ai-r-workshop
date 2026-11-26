@@ -1,0 +1,4 @@
+format:
+  insileco-html:
+    number-sections: false
+    toc-depth: 3
