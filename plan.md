@@ -116,7 +116,7 @@ Applied to every change Claude proposes, before accepting it. It is a one-page h
 
 ## Pre-workshop setup
 
-Setup only: no reading and no exercises. The instructions, `setup/instructions.md`, and the setup check, `setup/check_setup.R`, are in the materials repository, which is public by the time the setup goes out.
+Setup only: no reading and no exercises. The instructions, `setup/instructions.qmd`, and the setup check, `setup/check_setup.R`, are in the materials repository, which is public by the time the setup goes out.
 
 **Requirements.** A laptop running macOS, Windows, or Linux, with at least 8 GB of memory, 15 GB of free disk space, and the right to install software. University-managed laptops often lack that right; participants must check with their IT department in time.
 

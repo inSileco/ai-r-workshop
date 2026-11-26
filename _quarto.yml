@@ -1,4 +1,4 @@
 project:
   render:
-    - setup/instructions.md
+    - setup/instructions.qmd
     - slides/*.qmd
