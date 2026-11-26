@@ -1,0 +1,30 @@
+---
+title: "AI and us in academia"
+subtitle: "Reproducible research with R and AI · Day 2 · 15:30–16:30"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 2"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-942. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# Discussion
+
+[Discussion]{.kicker}
+
+[The warm-up compared with the method, and AI use in research: what participants will delegate, what they will keep, and how to disclose it.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Wrap-up and feedback form
+
+[Wrap-up]{.kicker}
+
+[The take-home checklist, how to keep using AI once the workshop's keys are revoked, and links to the public material.]{.lead}
+
+## A slide title that states a message
+
+- To write.

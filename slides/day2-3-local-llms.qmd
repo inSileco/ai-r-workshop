@@ -1,0 +1,30 @@
+---
+title: "New frontiers: local LLMs"
+subtitle: "Reproducible research with R and AI · Day 2 · 13:00–15:00"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 2"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-941. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# Background talk
+
+[Talk]{.kicker}
+
+[What a local model is, Hugging Face and model cards, size, and temperature.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Exploration
+
+[Hands-on]{.kicker}
+
+[To be determined.]{.lead}
+
+## A slide title that states a message
+
+- To write.

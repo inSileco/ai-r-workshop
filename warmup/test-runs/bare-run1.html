@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Species Richness by Site</title>
+<style>
+:root {
+  --surface: #fcfcfb; --surface-2: #f3f2ef; --text: #0b0b0b; --text-2: #52514e;
+  --muted: #7a7974; --grid: #e4e3df; --series: #2a78d6; --note: #fff7e0; --note-border: #eda100;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #1a1a19; --surface-2: #242422; --text: #f0efec; --text-2: #c3c2b7;
+    --muted: #8f8e88; --grid: #383835; --series: #3987e5; --note: #2c2615; --note-border: #c98500;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #1a1a19; --surface-2: #242422; --text: #f0efec; --text-2: #c3c2b7;
+  --muted: #8f8e88; --grid: #383835; --series: #3987e5; --note: #2c2615; --note-border: #c98500;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 40px 0 12px; }
+.sub { color: var(--text-2); margin: 0 0 24px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--surface-2); border-radius: 8px; padding: 14px 16px; }
+.tile .k { color: var(--text-2); font-size: .8rem; }
+.tile .v { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .d { color: var(--muted); font-size: .8rem; }
+.chart { position: relative; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.bar { fill: var(--series); }
+.hit:hover + .bar, .bar.on { opacity: .75; }
+.dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.mean { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 4 3; }
+#tip { position: absolute; pointer-events: none; background: var(--text); color: var(--surface);
+  padding: 6px 10px; border-radius: 6px; font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity .1s; }
+.notes { background: var(--note); border-left: 3px solid var(--note-border); border-radius: 6px;
+  padding: 12px 16px; }
+.notes li { margin: 4px 0; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.taxa { color: var(--text-2); min-width: 320px; }
+.legend { color: var(--text-2); font-size: 12px; margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Species richness by site</h1>
+<p class="sub">Understory plant surveys, 30 sites, 32 visits (2025-06-02 to 2025-09-26). Source: <code>sites.csv</code>.</p>
+
+<div class="tiles">
+  <div class="tile"><div class="k">Mean richness</div><div class="v">17.6</div><div class="d">median 18 taxa per site</div></div>
+  <div class="tile"><div class="k">Richest site</div><div class="v">22</div><div class="d">S23, 432 m</div></div>
+  <div class="tile"><div class="k">Poorest site</div><div class="v">12</div><div class="d">S15, 536 m</div></div>
+  <div class="tile"><div class="k">Taxa across all sites</div><div class="v">40</div><div class="d">after merging duplicate names</div></div>
+</div>
+
+<h2>Richness per site</h2>
+<div class="chart" id="bars"><div id="tip"></div></div>
+<p class="legend">Dashed line: mean (17.6). * Carex not surveyed at this site, so richness is a lower bound.</p>
+
+<h2>Richness against elevation</h2>
+<div class="chart" id="scatter"></div>
+<p class="legend">Pearson r = -0.01 (n = 30).</p>
+
+<h2>How richness was counted</h2>
+<div class="notes"><ul>
+  <li>A taxon is present when its abundance is greater than 0. Blank cells and zeros count as absent.</li>
+  <li>Two misspelled names were merged with the correct ones: <i>Oxalis Montana</i> into <i>Oxalis montana</i>, and <i>Trilium erectum</i> into <i>Trillium erectum</i>.</li>
+  <li><i>Carex</i> sp. and <i>Viola</i> sp. count as one taxon only at sites where no species of the same genus was identified.</li>
+  <li>2 sites were visited twice (S07, S18). Their richness is all taxa found on either visit; the table gives each visit's count.</li>
+  <li>The 4 <i>Carex</i> columns (Carex arctata, Carex pedunculata, Carex plantaginea, Carex sp.) are NA at S26, S27, S28, S29, S30: they were not surveyed there, so those sites may be undercounted by up to 4 taxa.</li>
+</ul></div>
+
+<h2>Data table</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Site</th><th class="num">Elevation (m)</th><th class="num">Richness</th><th>Visits (richness)</th><th>Taxa present</th></tr></thead>
+<tbody>
+<tr><td>S01</td><td class=num>616</td><td class=num><b>20</b></td><td>2025-06-02 (20)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Carex arctata</i>, <i>Carex pedunculata</i>, <i>Coptis trifolia</i>, <i>Dryopteris carthusiana</i>, <i>Erythronium americanum</i>, <i>Fagus grandifolia</i>, <i>Huperzia lucidula</i>, <i>Mitella nuda</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S02</td><td class=num>404</td><td class=num><b>19</b></td><td>2025-06-03 (19)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Arisaema triphyllum</i>, <i>Betula alleghaniensis</i>, <i>Carex pedunculata</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Erythronium americanum</i>, <i>Huperzia lucidula</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Oxalis montana</i>, <i>Sanguinaria canadensis</i>, <i>Trillium erectum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S03</td><td class=num>181</td><td class=num><b>17</b></td><td>2025-06-10 (17)</td><td class=taxa><i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Carex pedunculata</i>, <i>Clintonia borealis</i>, <i>Erythronium americanum</i>, <i>Lycopodium annotinum</i>, <i>Lysimachia borealis</i>, <i>Mitella nuda</i>, <i>Polystichum acrostichoides</i>, <i>Sanguinaria canadensis</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S04</td><td class=num>476</td><td class=num><b>18</b></td><td>2025-06-11 (18)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Carex plantaginea</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Cornus canadensis</i>, <i>Huperzia lucidula</i>, <i>Lysimachia borealis</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Sanguinaria canadensis</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S05</td><td class=num>551</td><td class=num><b>17</b></td><td>2025-06-13 (17)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Coptis trifolia</i>, <i>Cornus canadensis</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Oxalis montana</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i></td></tr>
+<tr><td>S06</td><td class=num>198</td><td class=num><b>19</b></td><td>2025-06-14 (19)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Betula alleghaniensis</i>, <i>Carex arctata</i>, <i>Carex plantaginea</i>, <i>Dryopteris intermedia</i>, <i>Huperzia lucidula</i>, <i>Lycopodium annotinum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum racemosum</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S07</td><td class=num>291</td><td class=num><b>13</b></td><td>2025-06-20 (12), 2025-09-03 (10)</td><td class=taxa><i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Erythronium americanum</i>, <i>Fagus grandifolia</i>, <i>Huperzia lucidula</i>, <i>Medeola virginiana</i>, <i>Polystichum acrostichoides</i>, <i>Streptopus lanceolatus</i></td></tr>
+<tr><td>S08</td><td class=num>458</td><td class=num><b>20</b></td><td>2025-06-25 (20)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Betula alleghaniensis</i>, <i>Carex arctata</i>, <i>Dryopteris carthusiana</i>, <i>Dryopteris intermedia</i>, <i>Erythronium americanum</i>, <i>Fagus grandifolia</i>, <i>Huperzia lucidula</i>, <i>Lycopodium annotinum</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Oxalis montana</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S09</td><td class=num>226</td><td class=num><b>20</b></td><td>2025-06-25 (20)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Carex sp.</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Erythronium americanum</i>, <i>Fagus grandifolia</i>, <i>Huperzia lucidula</i>, <i>Maianthemum canadense</i>, <i>Maianthemum racemosum</i>, <i>Osmunda claytoniana</i>, <i>Oxalis montana</i>, <i>Uvularia sessilifolia</i>, <i>Viola pubescens</i></td></tr>
+<tr><td>S10</td><td class=num>380</td><td class=num><b>18</b></td><td>2025-06-27 (18)</td><td class=taxa><i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Erythronium americanum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Sanguinaria canadensis</i>, <i>Streptopus lanceolatus</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S11</td><td class=num>186</td><td class=num><b>14</b></td><td>2025-07-01 (14)</td><td class=taxa><i>Acer saccharum</i>, <i>Actaea rubra</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Cornus canadensis</i>, <i>Dryopteris intermedia</i>, <i>Erythronium americanum</i>, <i>Lycopodium annotinum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Viola pubescens</i></td></tr>
+<tr><td>S12</td><td class=num>317</td><td class=num><b>17</b></td><td>2025-07-03 (17)</td><td class=taxa><i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Aralia nudicaulis</i>, <i>Carex plantaginea</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Dryopteris carthusiana</i>, <i>Lycopodium annotinum</i>, <i>Maianthemum canadense</i>, <i>Osmunda claytoniana</i>, <i>Polystichum acrostichoides</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S13</td><td class=num>278</td><td class=num><b>20</b></td><td>2025-07-03 (20)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Erythronium americanum</i>, <i>Huperzia lucidula</i>, <i>Lysimachia borealis</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S14</td><td class=num>376</td><td class=num><b>15</b></td><td>2025-07-08 (15)</td><td class=taxa><i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Coptis trifolia</i>, <i>Dryopteris carthusiana</i>, <i>Dryopteris intermedia</i>, <i>Erythronium americanum</i>, <i>Huperzia lucidula</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Oxalis montana</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S15</td><td class=num>536</td><td class=num><b>12</b></td><td>2025-07-10 (12)</td><td class=taxa><i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Carex plantaginea</i>, <i>Medeola virginiana</i>, <i>Oxalis montana</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S16</td><td class=num>386</td><td class=num><b>18</b></td><td>2025-07-10 (18)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Cornus canadensis</i>, <i>Erythronium americanum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Trillium erectum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S17</td><td class=num>503</td><td class=num><b>16</b></td><td>2025-07-12 (16)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Athyrium filix-femina</i>, <i>Carex pedunculata</i>, <i>Dryopteris carthusiana</i>, <i>Lycopodium annotinum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum racemosum</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Viola sp.</i></td></tr>
+<tr><td>S18</td><td class=num>502</td><td class=num><b>14</b></td><td>2025-07-13 (14), 2025-09-26 (12)</td><td class=taxa><i>Abies balsamea</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Carex sp.</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Dryopteris carthusiana</i>, <i>Medeola virginiana</i>, <i>Sanguinaria canadensis</i>, <i>Trillium erectum</i>, <i>Uvularia sessilifolia</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S19</td><td class=num>221</td><td class=num><b>15</b></td><td>2025-07-16 (15)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Betula alleghaniensis</i>, <i>Carex arctata</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Huperzia lucidula</i>, <i>Maianthemum canadense</i>, <i>Maianthemum racemosum</i>, <i>Oxalis montana</i>, <i>Polystichum acrostichoides</i>, <i>Viola sp.</i></td></tr>
+<tr><td>S20</td><td class=num>481</td><td class=num><b>17</b></td><td>2025-07-16 (17)</td><td class=taxa><i>Acer saccharum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Cornus canadensis</i>, <i>Dryopteris intermedia</i>, <i>Erythronium americanum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Polystichum acrostichoides</i>, <i>Streptopus lanceolatus</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S21</td><td class=num>454</td><td class=num><b>19</b></td><td>2025-07-22 (19)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Athyrium filix-femina</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Lycopodium annotinum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Trillium erectum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S22</td><td class=num>419</td><td class=num><b>17</b></td><td>2025-07-22 (17)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer rubrum</i>, <i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Carex plantaginea</i>, <i>Erythronium americanum</i>, <i>Huperzia lucidula</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Sanguinaria canadensis</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S23</td><td class=num>432</td><td class=num><b>22</b></td><td>2025-07-27 (22)</td><td class=taxa><i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Carex arctata</i>, <i>Carex plantaginea</i>, <i>Coptis trifolia</i>, <i>Dryopteris carthusiana</i>, <i>Dryopteris intermedia</i>, <i>Erythronium americanum</i>, <i>Lycopodium annotinum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Trillium erectum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S24</td><td class=num>311</td><td class=num><b>20</b></td><td>2025-07-27 (20)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Carex plantaginea</i>, <i>Cornus canadensis</i>, <i>Dryopteris carthusiana</i>, <i>Erythronium americanum</i>, <i>Maianthemum racemosum</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Polystichum acrostichoides</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i></td></tr>
+<tr><td>S25</td><td class=num>257</td><td class=num><b>17</b></td><td>2025-07-29 (17)</td><td class=taxa><i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Coptis trifolia</i>, <i>Dryopteris intermedia</i>, <i>Huperzia lucidula</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Maianthemum racemosum</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i></td></tr>
+<tr><td>S26</td><td class=num>504</td><td class=num><b>16</b><sup>*</sup></td><td>2025-07-30 (16)</td><td class=taxa><i>Acer spicatum</i>, <i>Aralia nudicaulis</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Cornus canadensis</i>, <i>Erythronium americanum</i>, <i>Huperzia lucidula</i>, <i>Lysimachia borealis</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Streptopus lanceolatus</i>, <i>Trillium erectum</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i></td></tr>
+<tr><td>S27</td><td class=num>277</td><td class=num><b>18</b><sup>*</sup></td><td>2025-08-02 (18)</td><td class=taxa><i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Huperzia lucidula</i>, <i>Lycopodium annotinum</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Medeola virginiana</i>, <i>Osmunda claytoniana</i>, <i>Oxalis montana</i>, <i>Polystichum acrostichoides</i>, <i>Sanguinaria canadensis</i></td></tr>
+<tr><td>S28</td><td class=num>335</td><td class=num><b>22</b><sup>*</sup></td><td>2025-08-05 (22)</td><td class=taxa><i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Actaea rubra</i>, <i>Aralia nudicaulis</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Caulophyllum thalictroides</i>, <i>Clintonia borealis</i>, <i>Coptis trifolia</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Oxalis montana</i>, <i>Polystichum acrostichoides</i>, <i>Trillium erectum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola sororia</i></td></tr>
+<tr><td>S29</td><td class=num>431</td><td class=num><b>19</b><sup>*</sup></td><td>2025-08-06 (19)</td><td class=taxa><i>Abies balsamea</i>, <i>Actaea rubra</i>, <i>Anemone acutiloba</i>, <i>Arisaema triphyllum</i>, <i>Asarum canadense</i>, <i>Betula alleghaniensis</i>, <i>Caulophyllum thalictroides</i>, <i>Coptis trifolia</i>, <i>Fagus grandifolia</i>, <i>Lysimachia borealis</i>, <i>Maianthemum canadense</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Streptopus lanceolatus</i>, <i>Trillium grandiflorum</i>, <i>Tsuga canadensis</i>, <i>Uvularia sessilifolia</i>, <i>Viola pubescens</i></td></tr>
+<tr><td>S30</td><td class=num>429</td><td class=num><b>19</b><sup>*</sup></td><td>2025-08-08 (19)</td><td class=taxa><i>Abies balsamea</i>, <i>Acer rubrum</i>, <i>Acer saccharum</i>, <i>Acer spicatum</i>, <i>Anemone acutiloba</i>, <i>Aralia nudicaulis</i>, <i>Athyrium filix-femina</i>, <i>Betula alleghaniensis</i>, <i>Cornus canadensis</i>, <i>Erythronium americanum</i>, <i>Fagus grandifolia</i>, <i>Huperzia lucidula</i>, <i>Medeola virginiana</i>, <i>Mitella nuda</i>, <i>Osmunda claytoniana</i>, <i>Trillium erectum</i>, <i>Tsuga canadensis</i>, <i>Viola pubescens</i>, <i>Viola sororia</i></td></tr>
+</tbody></table></div>
+</main>
+
+<script>
+const DATA = [{"site": "S01", "elevation": 616, "richness": 20, "na": false, "visits": 1}, {"site": "S02", "elevation": 404, "richness": 19, "na": false, "visits": 1}, {"site": "S03", "elevation": 181, "richness": 17, "na": false, "visits": 1}, {"site": "S04", "elevation": 476, "richness": 18, "na": false, "visits": 1}, {"site": "S05", "elevation": 551, "richness": 17, "na": false, "visits": 1}, {"site": "S06", "elevation": 198, "richness": 19, "na": false, "visits": 1}, {"site": "S07", "elevation": 291, "richness": 13, "na": false, "visits": 2}, {"site": "S08", "elevation": 458, "richness": 20, "na": false, "visits": 1}, {"site": "S09", "elevation": 226, "richness": 20, "na": false, "visits": 1}, {"site": "S10", "elevation": 380, "richness": 18, "na": false, "visits": 1}, {"site": "S11", "elevation": 186, "richness": 14, "na": false, "visits": 1}, {"site": "S12", "elevation": 317, "richness": 17, "na": false, "visits": 1}, {"site": "S13", "elevation": 278, "richness": 20, "na": false, "visits": 1}, {"site": "S14", "elevation": 376, "richness": 15, "na": false, "visits": 1}, {"site": "S15", "elevation": 536, "richness": 12, "na": false, "visits": 1}, {"site": "S16", "elevation": 386, "richness": 18, "na": false, "visits": 1}, {"site": "S17", "elevation": 503, "richness": 16, "na": false, "visits": 1}, {"site": "S18", "elevation": 502, "richness": 14, "na": false, "visits": 2}, {"site": "S19", "elevation": 221, "richness": 15, "na": false, "visits": 1}, {"site": "S20", "elevation": 481, "richness": 17, "na": false, "visits": 1}, {"site": "S21", "elevation": 454, "richness": 19, "na": false, "visits": 1}, {"site": "S22", "elevation": 419, "richness": 17, "na": false, "visits": 1}, {"site": "S23", "elevation": 432, "richness": 22, "na": false, "visits": 1}, {"site": "S24", "elevation": 311, "richness": 20, "na": false, "visits": 1}, {"site": "S25", "elevation": 257, "richness": 17, "na": false, "visits": 1}, {"site": "S26", "elevation": 504, "richness": 16, "na": true, "visits": 1}, {"site": "S27", "elevation": 277, "richness": 18, "na": true, "visits": 1}, {"site": "S28", "elevation": 335, "richness": 22, "na": true, "visits": 1}, {"site": "S29", "elevation": 431, "richness": 19, "na": true, "visits": 1}, {"site": "S30", "elevation": 429, "richness": 19, "na": true, "visits": 1}];
+const MEAN = 17.6000;
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function showTip(host, evt, text) {
+  host.appendChild(tip);
+  const b = host.getBoundingClientRect();
+  tip.textContent = text;
+  tip.style.opacity = 1;
+  const x = Math.min(evt.clientX - b.left + 12, b.width - tip.offsetWidth);
+  tip.style.left = Math.max(0, x) + "px";
+  tip.style.top = (evt.clientY - b.top - 36) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function label(r) {
+  return `${r.site} · ${r.richness} taxa · ${r.elevation} m` + (r.visits > 1 ? " · 2 visits" : "") + (r.na ? " · Carex not surveyed" : "");
+}
+
+// Bar chart, sorted by richness
+(function () {
+  const host = document.getElementById("bars");
+  const data = [...DATA].sort((a, b) => b.richness - a.richness || a.site.localeCompare(b.site));
+  const W = 900, H = 260, m = {t: 10, r: 8, b: 40, l: 30};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ymax = Math.ceil(Math.max(...data.map(d => d.richness)) / 5) * 5;
+  const y = v => m.t + ih - v / ymax * ih;
+  const bw = iw / data.length;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Bar chart of species richness per site"}, host);
+  for (let v = 0; v <= ymax; v += 5) {
+    el("line", {class: "grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v)}, svg);
+    el("text", {x: m.l - 6, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v;
+  }
+  data.forEach((d, i) => {
+    const x = m.l + i * bw, w = bw - 2, h = ih - (y(d.richness) - m.t), r = Math.min(4, w / 2);
+    const top = y(d.richness), bot = m.t + ih;
+    const hit = el("rect", {class: "hit", x, y: m.t, width: bw, height: ih, fill: "transparent"}, svg);
+    const bar = el("path", {class: "bar", d: `M${x},${bot}V${top + r}Q${x},${top} ${x + r},${top}H${x + w - r}Q${x + w},${top} ${x + w},${top + r}V${bot}Z`}, svg);
+    hit.addEventListener("mousemove", e => { bar.classList.add("on"); showTip(host, e, label(d)); });
+    hit.addEventListener("mouseleave", () => { bar.classList.remove("on"); hideTip(); });
+    const t = el("text", {x: x + w / 2, y: bot + 12, "text-anchor": "end", transform: `rotate(-45 ${x + w / 2} ${bot + 12})`}, svg);
+    t.textContent = d.site + (d.na ? "*" : "");
+  });
+  el("line", {class: "mean", x1: m.l, x2: W - m.r, y1: y(MEAN), y2: y(MEAN)}, svg);
+})();
+
+// Scatter: richness vs elevation
+(function () {
+  const host = document.getElementById("scatter");
+  const W = 900, H = 280, m = {t: 10, r: 12, b: 36, l: 30};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ex = DATA.map(d => d.elevation);
+  const x0 = Math.floor(Math.min(...ex) / 100) * 100, x1 = Math.ceil(Math.max(...ex) / 100) * 100;
+  const ymax = Math.ceil(Math.max(...DATA.map(d => d.richness)) / 5) * 5;
+  const x = v => m.l + (v - x0) / (x1 - x0) * iw;
+  const y = v => m.t + ih - v / ymax * ih;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Scatter plot of richness against elevation"}, host);
+  for (let v = 0; v <= ymax; v += 5) {
+    el("line", {class: "grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v)}, svg);
+    el("text", {x: m.l - 6, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v;
+  }
+  for (let v = x0; v <= x1; v += 100)
+    el("text", {x: x(v), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = v;
+  el("text", {x: W - m.r, y: H - 4, "text-anchor": "end"}, svg).textContent = "Elevation (m)";
+  DATA.forEach(d => {
+    const c = el("circle", {class: "dot", cx: x(d.elevation), cy: y(d.richness), r: 5}, svg);
+    const hit = el("circle", {cx: x(d.elevation), cy: y(d.richness), r: 12, fill: "transparent"}, svg);
+    hit.addEventListener("mousemove", e => showTip(host, e, label(d)));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+})();
+</script>
+</body>
+</html>
