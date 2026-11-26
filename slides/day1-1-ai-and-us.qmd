@@ -1,0 +1,50 @@
+---
+title: "AI and us"
+subtitle: "Reproducible research with R and AI · Day 1 · 8:30–10:30"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 1"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-936. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# Welcome and intro
+
+[Welcome]{.kicker}
+
+[Introductions, the goal of the two days, and the end product. Everyone copies the template and clones it from Positron.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# History and philosophy of AI
+
+[Talk]{.kicker}
+
+[From expert systems to agents, how an LLM works, what has already gone wrong, and the duality between delegating a task and understanding it.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Claude Code on raw data
+
+[Exercise]{.kicker}
+
+[In an empty folder holding only sites.csv, the same one-line request for everyone, then the debrief: who made the decisions, and where is the code?]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# AI and us
+
+[Discussion]{.kicker}
+
+[What would you never delegate to an AI? How would you know you understood a result Claude produced?]{.lead}
+
+## A slide title that states a message
+
+- To write.

@@ -1,0 +1,30 @@
+---
+title: "Reproducible work with R and AI"
+subtitle: "Reproducible research with R and AI · Day 1 · 11:00–12:00"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 1"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-937. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# Our answer to the AI duality
+
+[Talk]{.kicker}
+
+[Work reproducibly, so that every step Claude takes can be seen, checked, and run again. The workshop's rules.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Tools of the trade
+
+[Talk and hands-on]{.kicker}
+
+[The template's structure, git through Positron's Git panel, CLAUDE.md, and a first change made by Claude Code, read, committed, and pushed.]{.lead}
+
+## A slide title that states a message
+
+- To write.

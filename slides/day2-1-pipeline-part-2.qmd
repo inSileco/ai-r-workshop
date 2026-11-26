@@ -1,0 +1,30 @@
+---
+title: "Building the pipeline with R and Claude, part 2"
+subtitle: "Reproducible research with R and AI · Day 2 · 8:30–10:30"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 2"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-939. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# Testing what Claude wrote
+
+[Talk and hands-on]{.kicker}
+
+[Write down what a function must return, have Claude write the tests from it, review them, and run devtools::test().]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Drafting the manuscript methods from the code
+
+[Hands-on]{.kicker}
+
+[Claude drafts the methods from the code; participants check every sentence against it and add an AI-use statement.]{.lead}
+
+## A slide title that states a message
+
+- To write.

@@ -1,0 +1,40 @@
+---
+title: "Building the pipeline with R and Claude, part 1"
+subtitle: "Reproducible research with R and AI · Day 1 · 13:00–16:30"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 1"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-938. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# Project objective, afternoon plan, and how-to
+
+[Instructions]{.kicker}
+
+[The case study's question, the exercise sheets, and the working loop: plan, review, implement, read the diff, run, commit.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Building the pipeline
+
+[Exercise]{.kicker}
+
+[Download, clean, analyse, plot, one function per step, then a clean-start run.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Close of Day 1
+
+[Talk · 10 minutes]{.kicker}
+
+[What was built, and what Day 2 does with it.]{.lead}
+
+## A slide title that states a message
+
+- To write.

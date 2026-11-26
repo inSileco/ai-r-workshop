@@ -1,0 +1,230 @@
+---
+title: "Presentation title"
+subtitle: "One line that says what the audience will leave with"
+author: "Presenter name, inSileco"
+date: last-modified
+footer: "Project or audience · Short deck name"
+format: insileco-revealjs
+---
+
+## Today's session
+
+:::: {.columns}
+::: {.column}
+[Part 1 · 20 minutes]{.kicker}
+
+**What we found.** What we asked, who answered, and what it means.
+:::
+::: {.column}
+[Part 2 · 20 minutes]{.kicker}
+
+**What we propose.** The recommendation, the plan, and the decisions we need today.
+:::
+::::
+
+::: {.panel .push}
+The short version in two or three sentences, so that someone who sees only this slide knows the conclusion.
+:::
+
+## Key figures open the evidence
+
+::: {.figures}
+- **120** records reviewed
+- **40** interviews
+- **6** regions covered
+- **75%** a headline rate
+:::
+
+- A first source of evidence, in one line.
+- A second source, with **the part that matters** in bold.
+- A third source, and where it comes from.
+
+::: {.flag .push label="Read with care"}
+A caveat the audience must keep in mind while reading the figures above.
+:::
+
+## Bars compare the answers to one question
+
+:::: {.columns}
+::: {.column}
+### Answers to a first question
+
+::: {.bars}
+- First answer 40%
+- Second answer 30%
+- Third answer 20%
+- Fourth answer 10%
+:::
+:::
+::: {.column}
+### Answers to a second question
+
+::: {.bars}
+- First answer 55%
+- Second answer 25%
+- Third answer 15%
+- Fourth answer 5%
+:::
+
+[A one-line note on who answered or how the question was asked.]{.small}
+:::
+::::
+
+::: {.panel .push}
+What the two distributions mean together, in one sentence.
+:::
+
+## Gauges put a few headline rates side by side
+
+:::: {.columns}
+::: {.column}
+::: {.gauges}
+- 80% a first rate, described in a few words
+- 60% a second rate
+- 45% a third rate
+:::
+:::
+::: {.column}
+### What the rates depend on
+
+- A first condition, stated as the audience would say it.
+- A second condition.
+- A third condition.
+:::
+::::
+
+::: {.flag .push label="The finding"}
+The one gap or contrast in these numbers that tells the story.
+:::
+
+## A comparison puts two sides against each other
+
+:::: {.columns .compare}
+::: {.column}
+### What works
+
+- A first strength.
+- A second strength.
+- A third strength.
+:::
+::: {.column .muted}
+### Where it strains
+
+- A first weakness.
+- A second weakness.
+- A third weakness.
+:::
+::::
+
+::: {.panel .push}
+Why both sides matter, and which one the plan acts on first.
+:::
+
+# Part two: the plan
+
+[Part two · 20 minutes]{.kicker}
+
+[What we recommend, what we deliberately do not, and how each step is gated.]{.lead}
+
+## Numbered steps state a recommendation
+
+1. **A first recommendation, as an action.**[Why it comes first, in one line.]{.sub}
+2. **A second recommendation.**[What it depends on.]{.sub}
+3. **A third recommendation.**[Who carries it out.]{.sub}
+4. **A condition for going further.**[Who decides, and when.]{.sub}
+
+::: {.flag .push label="Not recommended"}
+The option we considered and set aside, and why.
+:::
+
+## A roadmap shows gated phases
+
+::::: {.roadmap}
+:::: {.stage}
+[Phase 0]{.kicker}
+
+#### First phase
+
+What the phase delivers, in one or two sentences.
+
+::: {.gate}
+**Gate:** The condition to start the next phase.
+:::
+::::
+:::: {.stage}
+[Phase 1]{.kicker}
+
+#### Second phase
+
+What the phase delivers.
+
+::: {.gate}
+**Gate:** The condition to start the next phase.
+:::
+::::
+:::: {.stage}
+[Phase 2]{.kicker}
+
+#### Third phase
+
+What the phase delivers.
+
+::: {.gate}
+**Gate:** The condition to go beyond the plan.
+:::
+::::
+:::: {.stage .dim}
+[Then]{.kicker}
+
+#### Decision point
+
+What is assessed before committing to more.
+
+::: {.gate}
+**Decision:** The options at that point.
+:::
+::::
+:::::
+
+## A table lists risks and responses
+
+| Risk | How the plan addresses it |
+|------|---------------------------|
+| **A first risk** | How the plan reduces it, in one line |
+| **A second risk** | How the plan reduces it |
+| **A third risk** | How the plan reduces it |
+| **A fourth risk** | How the plan reduces it |
+
+## A dark slide gives a message room {.dark}
+
+[A single statement the audience should remember, set large on the dark theme.]{.lead}
+
+::: {.flag .push label="Ask"}
+The decision we need from this group, in one sentence.
+:::
+
+## A brand slide marks a turning point {.brand .terrain}
+
+[Use the lime Brand theme sparingly: one or two slides per deck, for a key message or a call to action.]{.lead}
+
+::: {.panel .push}
+A supporting sentence on a blue panel.
+:::
+
+## Next steps
+
+:::: {.columns}
+::: {.column}
+### Before the next meeting
+
+1. A first action, with its owner.
+2. A second action.
+3. A third action.
+:::
+::: {.column}
+### At the next meeting
+
+1. Present what the first phase found.
+2. Decide on the next phase.
+:::
+::::

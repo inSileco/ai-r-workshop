@@ -1,0 +1,30 @@
+---
+title: "New analysis, updated pipeline"
+subtitle: "Reproducible research with R and AI · Day 2 · 11:00–12:00"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · Day 2"
+format: insileco-revealjs
+---
+
+<!-- Slides of CST-940. Copy layouts from _template.qmd. Each slide title states a message. -->
+
+# One new request, start to finish
+
+[Exercise]{.kicker}
+
+[A new question from a short list, answered with the whole method: plan, review, test, and update the manuscript draft.]{.lead}
+
+## A slide title that states a message
+
+- To write.
+
+# Catching up
+
+[Exercise]{.kicker}
+
+[Participants who are behind finish their pipeline instead.]{.lead}
+
+## A slide title that states a message
+
+- To write.
