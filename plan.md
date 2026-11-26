@@ -38,9 +38,9 @@ A frozen GBIF occurrence download for one group of species in one region. The pi
 
 Participants know enough about how LLMs work to see why their output must be checked, have experienced the duality of AI, and have talked about what delegating work to an AI does to understanding.
 
-- **Welcome and intro.** Introductions, the goal of the two days, and the end product: the finished repository, `run.R` running, the manuscript draft rendering. Helpers fix the setups that still fail.
+- **Welcome and intro.** Introductions, the goal of the two days, and the end product: the finished repository, `run.R` running, the manuscript draft rendering. Everyone copies the template with GitHub's "Use this template" and clones it from Positron. Helpers fix the setups that still fail.
 - **History and philosophy of AI (talk).** From expert systems to agents, anchored in ecology; how an LLM works, just enough to see that it produces what is plausible, not what is true; what has already gone wrong; the duality between delegating a task and understanding it; the place of people in decisions, and why it matters in academia.
-- **Claude Code on raw data (exercise).** Everyone gives Claude Code the same one-line request, "write an HTML report of species richness per site from `warmup/sites.csv`", and opens the report. 
+- **Claude Code on raw data (exercise).** In an empty folder outside the project, holding only the warm-up file `sites.csv`, everyone gives Claude Code the same one-line request, "write an HTML report of species richness per site from `sites.csv`", and opens the report. The debrief asks who decided how zeros, spelling variants, and repeated visits were counted, where the code is, and in which language it was written: the report looks right and explains itself, but the decisions were Claude's and the method is not in the folder.
 - **AI and us (discussion).** In small groups, then together: what would you never delegate to an AI? How would you know you understood a result Claude produced?
 
 **11:00–12:00 · Reproducible work with R and AI**
@@ -55,7 +55,7 @@ Participants are introduced to how inSileco answers the duality, and the tools i
 `analysis/run.R` downloads the data, cleans it, analyses it, and saves the figure, from a clean start, and every function in `R/` was planned, reviewed, and committed by the participant.
 
 - **Project objective, afternoon plan, and how-to (instructions).** The case study's question, the exercise sheets, and the working loop: ask Claude for a plan, review it, let it write the code, read the diff against the review checklist, run, commit. 
-- **Building the pipeline (exercise).** Download, clean, analyse, plot, one function per step, each planned and reviewed with Claude. The block ends with a clean-start run: delete `data-raw/` and `outputs/`, run `run.R`, and the figure comes back.
+- **Building the pipeline (exercise).** Download, clean, analyse, plot, one function per step, each planned and reviewed with Claude. The block ends with a clean-start run: empty `data-raw/` and `outputs/`, run `run.R`, and the figure comes back.
 - **Close of Day 1 (talk, 10 minutes).** What was built, and what Day 2 does with it. Everyone commits and pushes.
 
 ### Day 2
@@ -116,19 +116,20 @@ Applied to every change Claude proposes, before accepting it. It is a one-page h
 
 ## Pre-workshop setup
 
-Setup only: no reading and no exercises.
+Setup only: no reading and no exercises. The instructions, `setup/instructions.md`, and the setup check, `setup/check_setup.R`, are in the materials repository, which is public by the time the setup goes out.
 
 **Requirements.** A laptop running macOS, Windows, or Linux, with at least 8 GB of memory, 15 GB of free disk space, and the right to install software. University-managed laptops often lack that right; participants must check with their IT department in time.
 
 **Steps.**
 
 1. Install R ≥ 4.4, Positron, git, and Quarto.
-2. Create a GitHub account and a token (`usethis::create_github_token()`, `gitcreds::gitcreds_set()`).
-3. Make a public copy of the template with GitHub's "Use this template", with "Include all branches" ticked if the checkpoint branches are kept, and clone it locally from Positron.
-4. Install the packages listed in `DESCRIPTION` (`devtools::install_deps()`).
-5. Install Ollama and pull the two workshop models.
-6. Install Claude Code, and paste the API key received with the instructions into the template's `.claude/settings.local.json`, which git ignores.
-7. Run `check_setup.R`, which checks each step, including a real call to Claude from Claude Code and to a local model from R, and submit its output through the setup form.
+2. Create a GitHub account, set the name and email git signs commits with (`usethis::use_git_config()`), and create a token (`usethis::create_github_token()`, `gitcreds::gitcreds_set()`).
+3. Install, with `pak`, every R package the template's `DESCRIPTION` lists, from Imports and Suggests. The list in the instructions and in `check_setup.R` matches `DESCRIPTION`, so nothing is installed on Day 1.
+4. Install Ollama and pull the two workshop models.
+5. Install Claude Code, and paste the API key received with the instructions into the user-level Claude Code settings (`~/.claude/settings.json`).
+6. Run `check_setup.R` from the materials repository with one `source()` line, and submit its output through the setup form. It checks each step, including a real call to Claude from Claude Code and to a local model from R.
+
+Participants copy the template on Day 1, during the welcome, so that it can be completed until the day before the workshop: a copy made with "Use this template" does not receive later changes.
 
 **API keys.** Each participant receives one key with the instructions. The Console workspace's spend limit stays low until Day 1 (for example, $20 for all participants together), is raised to the workshop budget on Day 1 morning, and all keys are revoked at the end of Day 2.
 
@@ -136,30 +137,29 @@ Setup only: no reading and no exercises.
 
 ### Template repository
 
-Public and marked as a template on GitHub. It holds only what participants copy: no slides, no instructor notes, and no solutions.
+Public and marked as a template on GitHub. It holds only what participants copy on Day 1: no slides, no instructor notes, and no solutions.
 
 | Item | Notes |
 | --- | --- |
-| Project structure: `R/`, `tests/testthat/`, `analysis/run.R` with empty steps, `outputs/`, `manuscript/`, `explore/`, `DESCRIPTION`, `README.md`, `.gitignore` | `data-raw/` ignored by git |
+| Project structure: `R/`, `tests/testthat/`, `analysis/run.R` with empty steps, `outputs/`, `manuscript/`, `explore/`, `data-raw/`, `DESCRIPTION`, `README.md`, `.gitignore` | The contents of `data-raw/` ignored by git |
 | `CLAUDE.md` | Structure, conventions, review checklist, and rules |
-| `.claude/settings.local.json` placeholder for the API key | Ignored by git |
 | Download step pointing to the frozen dataset | Data hosted on GBIF, Nextcloud, or S3 |
-| Warm-up file (sites × species CSV) in `warmup/` | Two ambiguities: species with an abundance of 0, and one species spelled two ways |
 | The local LLM exercise's data and script, in `explore/` | Proposed by Willian |
 | Manuscript draft skeleton, with the introduction, the discussion, and the figure written | |
 | Checkpoint branches, if the team keeps them | Cut from the reference solution |
 
 ### Materials repository
 
-Public after the workshop.
+Public before the setup goes out, since participants run `setup/check_setup.R` from it. The reference solution is on its own branch. Decks are in `slides/`, one per block, started from `slides/_template.qmd`; decks and HTML documents use the inSileco brand extension in `_extensions/`.
 
 | Item | Notes |
 | --- | --- |
 | Reference solution of the full project | Pipeline, tests, manuscript draft, and the new-analysis questions; source of the per-function catch-up files |
 | Slides per block | inSileco brand |
+| Warm-up file `sites.csv`, with its generator, instructor key, and example reports, in `warmup/` | Handed out on Day 1, outside the template. Ambiguities, not errors: abundances of 0, spelling variants, identifications to genus, repeated visits, sedges not surveyed, and an elevation column |
 | Demo prompts for Day 1, with screenshots | Tested before the workshop |
 | Exercise sheets for the pipeline, the tests, the manuscript methods, and the local LLM exercise, and the list of new-analysis questions | Function names, arguments, outputs, cleaning rules, expected numbers |
-| Setup instructions and `check_setup.R` | Tested on macOS, Linux, and Windows |
+| Setup instructions and `check_setup.R`, in `setup/` | Tested on macOS, Linux, and Windows |
 | Review checklist, Git panel cheat sheet, take-home checklist | One page each |
 | Discussion questions for the opening and closing sessions | |
 | Examples of publishers' AI policies, and reusable wording for the AI-use statement | |
