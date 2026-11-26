@@ -5,6 +5,6 @@
 *.html
 *_files/
 !warmup/test-runs/*.html
-!_extensions/**/*.html
+!**/_extensions/**/*.html
 
 .DS_Store
