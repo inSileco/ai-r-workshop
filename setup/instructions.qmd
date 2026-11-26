@@ -17,7 +17,7 @@ When you are done, run the setup check (step 10) and send its result through the
 
 - A laptop running macOS, Windows, or Linux, with at least 8 GB of memory and 15 GB of free disk space.
 - The right to install software on it. University-managed laptops often lack it: if yours does, ask your IT department now.
-- The API key you received by email. It is yours alone: do not share it or post it.
+- A Claude account, if you have one: a personal Pro or Max plan, or a Team or Enterprise plan through your institution. If you have none, you will tell us in the setup form and we will arrange your access before the workshop.
 
 ## Steps
 
@@ -87,21 +87,14 @@ In a terminal:
 
 Then quit Positron and open it again.
 
-### 9. Your API key
+### 9. Log in to Claude Code
 
-In the R console, replace `PASTE-YOUR-KEY` with the key from your email, and run:
+If you have a Claude account, run `claude` in a terminal and follow the instructions to log in with it. If you are already logged in, there is nothing to do.
 
-```r
-home <- if (.Platform$OS.type == "windows") Sys.getenv("USERPROFILE") else path.expand("~")
-dir.create(file.path(home, ".claude"), showWarnings = FALSE)
-jsonlite::write_json(
-  list(env = list(ANTHROPIC_API_KEY = "PASTE-YOUR-KEY")),
-  file.path(home, ".claude", "settings.json"),
-  auto_unbox = TRUE, pretty = TRUE
-)
-```
+If you have no Claude account, skip this step: say so in the setup form, and we will arrange your access before the workshop.
 
-This replaces any Claude Code settings you already have. If you already use Claude Code, write to **SUPPORT ADDRESS** before running it.
+- **Pro plan:** two days of steady use can reach its usage limits. If you have a Max or an institutional plan, use that one.
+- **Institutional plan:** your institution's rules on data apply to what you send to Claude. During the workshop, we use only public data.
 
 ### 10. Check your setup
 
@@ -111,4 +104,4 @@ In the R console, in Positron, run:
 source("https://raw.githubusercontent.com/inSileco/ai-r-workshop/main/setup/check_setup.R")
 ```
 
-It checks each step, including a short call to Claude and to a local model, and changes nothing on your computer. Fix what it reports as failed, and run it again. Then copy the block it prints at the end into the [setup form](https://tally.so/r/xVYYRv).
+It checks each step, including a short call to Claude and to a local model, and changes nothing on your computer. If you skipped step 9, it reports Claude Code as not logged in, which is expected. Fix what it reports as failed, and run it again. Then copy the block it prints at the end into the [setup form](https://tally.so/r/xVYYRv).

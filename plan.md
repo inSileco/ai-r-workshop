@@ -20,7 +20,7 @@ Participants leave with a GitHub repository that runs from raw data to a rendere
 ## Tools
 
 - **IDE:** Positron. Other IDEs are allowed for advanced participants, but will not be supported or troubleshooted by inSileco during the event.
-- **Claude:** Claude Code in Positron's terminal, with one API key per participant from a dedicated Anthropic Console workspace. inSileco pays for usage.
+- **Claude:** Claude Code in Positron's terminal. Participants who have a Claude account use it; inSileco provides access to those who do not, through an API key or a seat on a workshop Team plan, chosen once the material is covered.
 - **Local LLM:** Ollama, with two small models pulled from Hugging Face, called from R with `ellmer` (`chat_ollama()`).
 - **Manuscript draft:** Quarto manuscript project, rendered to HTML and Word. No PDF, which would require LaTeX.
 
@@ -86,7 +86,7 @@ Participants know what a local model is, have tried one on a classification task
 Participants have revisited the opening questions in light of the two days, and leave with what they need to work this way on their own projects.
 
 - **Discussion.** The warm-up compared with the method: where Claude saved time, where checking its work took understanding. AI use in research: what participants will delegate, what they will keep, and how to disclose it.
-- **Wrap-up and feedback form.** The take-home checklist, how to keep using AI once the workshop's API keys are revoked, and links to the public material.
+- **Wrap-up and feedback form.** The take-home checklist, how to keep using AI once the workshop's access is removed, and links to the public material.
 
 ## Rules
 
@@ -116,7 +116,7 @@ Applied to every change Claude proposes, before accepting it. It is a one-page h
 
 ## Pre-workshop setup
 
-Setup only: no reading and no exercises. The instructions, `setup/instructions.qmd`, and the setup check, `setup/check_setup.R`, are in the materials repository, which is public by the time the setup goes out.
+Setup only: no reading and no exercises. The instructions, `setup/instructions.qmd`, and the setup check, `setup/check_setup.R`, are in the materials repository, which is public by the time the setup goes out. Participants read the instructions at <https://ai-r-workshop.app.insileco.io/?private_link_token=K5HnWenHVY2XWLXDVRb5MYQ7fpCsD3C6mLnWTx3MXo091PJZwsfBQMzyQZoTgSvT>, published on Posit Connect from `main`.
 
 **Requirements.** A laptop running macOS, Windows, or Linux, with at least 8 GB of memory, 15 GB of free disk space, and the right to install software. University-managed laptops often lack that right; participants must check with their IT department in time.
 
@@ -126,12 +126,12 @@ Setup only: no reading and no exercises. The instructions, `setup/instructions.q
 2. Create a GitHub account, set the name and email git signs commits with (`usethis::use_git_config()`), and create a token (`usethis::create_github_token()`, `gitcreds::gitcreds_set()`).
 3. Install, with `pak`, every R package the template's `DESCRIPTION` lists, from Imports and Suggests. The list in the instructions and in `check_setup.R` matches `DESCRIPTION`, so nothing is installed on Day 1.
 4. Install Ollama and pull the two workshop models.
-5. Install Claude Code, and paste the API key received with the instructions into the user-level Claude Code settings (`~/.claude/settings.json`).
-6. Run `check_setup.R` from the materials repository with one `source()` line, and submit its output through the setup form. It checks each step, including a real call to Claude from Claude Code and to a local model from R.
+5. Install Claude Code, and log in with their own Claude account if they have one: a personal Pro or Max plan, or a Team or Enterprise plan through their institution. The setup form asks which, if any.
+6. Run `check_setup.R` from the materials repository with one `source()` line, and submit its output through the setup form. It checks each step, including a real call to Claude from Claude Code when the participant is logged in, and to a local model from R. Not being logged in is reported as a note, not a failure.
 
 Participants copy the template on Day 1, during the welcome, so that it can be completed until the day before the workshop: a copy made with "Use this template" does not receive later changes.
 
-**API keys.** Each participant receives one key with the instructions. The Console workspace's spend limit stays low until Day 1 (for example, $20 for all participants together), is raised to the workshop budget on Day 1 morning, and all keys are revoked at the end of Day 2.
+**Claude access.** Participants without a Claude account are contacted after their setup form, and given an API key or a seat on a workshop Team plan, never a seat in inSileco's own organization. Whatever is given is removed at the end of Day 2. Pro plans can reach their usage limits over two days of steady use; a few spare API keys cover anyone who runs out.
 
 ## Material to build
 
@@ -169,7 +169,7 @@ Public before the setup goes out, since participants run `setup/check_setup.R` f
 
 | Item | Where |
 | --- | --- |
-| Console workspace, spend limit, and one key per participant | Anthropic Console |
+| Claude access for participants without an account: API keys or workshop Team seats | Anthropic Console or a workshop Team plan |
 | Setup form, collecting each participant's `check_setup.R` output | Tally |
 | Feedback form | Tally |
 | Frozen dataset, if not fetched from GBIF | Nextcloud or S3, public link |
@@ -182,7 +182,7 @@ Planned tickets of CST-752, in suggested order. All unassigned until the team as
 - **Create the template and materials repositories.** Both under the inSileco organization; the plan lives in the materials repository.
 - **Select the case-study dataset and question.** Check file size; freeze the download and choose where it is hosted.
 - **Review the workshop rules and review checklist as a team.**
-- **Set up the Anthropic Console workspace and API keys.** One key per participant, low spend limit until Day 1.
+- **Provide Claude access to participants without an account.** API keys or seats on a workshop Team plan, chosen by cost once the material is covered; spare keys for participants who reach their plan's limits.
 - **Define the local LLM exercise and choose its models.** Proposed by Willian; the exercise may use other data than the case study, and both models run on 8 GB of memory.
 - **Build the reference pipeline and its tests.** The finished project that participants rebuild, with the new-analysis questions.
 - **Write the reference manuscript draft.** Introduction, discussion, and figure for the template, and the reference methods and AI-use statement.
@@ -198,4 +198,4 @@ Planned tickets of CST-752, in suggested order. All unassigned until the team as
   - Day 2, new analysis, updated pipeline.
   - Day 2, new frontiers: local LLMs.
   - Day 2, AI and us in academia, with the closing discussion questions.
-- **Run the pre-workshop setup with participants.** Instructions and keys, setup follow-up, drop-in session, venue Wi-Fi.
+- **Run the pre-workshop setup with participants.** Instructions, setup follow-up, Claude access for those without an account, drop-in session, venue Wi-Fi.

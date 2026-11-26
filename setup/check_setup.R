@@ -22,14 +22,14 @@ local({
   results <- list()
   record <- function(step, ok, detail = "", hint = "") {
     results[[length(results) + 1]] <<- list(step = step, ok = ok, detail = detail, hint = hint)
-    cat(if (isTRUE(ok)) "[ok]     " else "[failed] ", step,
+    cat(if (isTRUE(ok)) "[ok]     " else if (is.na(ok)) "[note]   " else "[failed] ", step,
         if (nzchar(detail)) paste0(": ", detail) else "", "\n", sep = "")
     if (!isTRUE(ok) && nzchar(hint)) cat("         ", hint, "\n", sep = "")
   }
   attempt <- function(expr) tryCatch(expr, error = function(e) e)
   failed <- function(x) inherits(x, "error")
-  run <- function(cmd, args) {
-    out <- attempt(suppressWarnings(system2(cmd, args, stdout = TRUE, stderr = TRUE)))
+  run <- function(cmd, args, timeout = 0) {
+    out <- attempt(suppressWarnings(system2(cmd, args, stdout = TRUE, stderr = TRUE, timeout = timeout)))
     if (failed(out)) return(out)
     status <- attr(out, "status")
     if (!is.null(status) && status != 0) return(simpleError(paste(out, collapse = " ")))
@@ -101,18 +101,26 @@ local({
     }
   }
 
-  # 7. Claude Code, with a real call to Claude
+  # 7. Claude Code, with a real call to Claude when the participant is logged in
   claude <- Sys.which("claude")
   if (!nzchar(claude)) {
     record("Claude Code", FALSE, "not found", paste("Install Claude Code (step 8 of the instructions).", restart_hint))
   } else {
     version <- run(claude, "--version")
     record("Claude Code", !failed(version), if (failed(version)) conditionMessage(version) else version[1])
-    answer <- run(claude, c("-p", shQuote("Reply with the single word OK.")))
-    ok <- !failed(answer) && any(grepl("OK", answer, ignore.case = TRUE))
-    record("Call to Claude", ok,
-           if (ok) "answered" else substr(paste(if (failed(answer)) conditionMessage(answer) else answer, collapse = " "), 1, 200),
-           "Check that your API key is in ~/.claude/settings.json, exactly as in step 9 of the instructions.")
+    answer <- run(claude, c("-p", shQuote("Reply with the single word OK.")), timeout = 120)
+    text <- paste(if (failed(answer)) conditionMessage(answer) else answer, collapse = " ")
+    ok <- !failed(answer) && grepl("OK", text, ignore.case = TRUE)
+    logged_out <- !ok && grepl("log ?in|logged|/login|api key|auth", text, ignore.case = TRUE)
+    if (ok) {
+      record("Call to Claude", TRUE, "answered")
+    } else if (logged_out) {
+      record("Call to Claude", NA, "not logged in",
+             "Expected if you have no Claude account: say so in the setup form. Otherwise, log in as in step 9 of the instructions.")
+    } else {
+      record("Call to Claude", FALSE, substr(text, 1, 200),
+             "Log in as in step 9 of the instructions, then run this check again.")
+    }
   }
 
   # 8. Positron, reported only
@@ -122,7 +130,7 @@ local({
       "\n", sep = "")
 
   # Summary to paste into the setup form
-  n_failed <- sum(!vapply(results, function(r) isTRUE(r$ok), logical(1)))
+  n_failed <- sum(vapply(results, function(r) identical(r$ok, FALSE), logical(1)))
   cat("\n", if (n_failed == 0) "Everything is ready." else paste(n_failed, "step(s) failed. Fix them, then run this check again; if you are stuck, paste the block below into the form anyway."), "\n", sep = "")
   cat("\nCopy everything between the two lines into the setup form:\n")
   cat(strrep("-", 60), "\n", sep = "")
@@ -130,7 +138,7 @@ local({
   cat("system: ", info[["sysname"]], " ", info[["release"]], " (", info[["machine"]], ")\n", sep = "")
   cat("R: ", R.version.string, "\n", sep = "")
   cat("Positron: ", if (in_positron) "yes" else "no", "\n", sep = "")
-  for (r in results) cat(if (isTRUE(r$ok)) "ok     " else "FAILED ", r$step, if (nzchar(r$detail)) paste0(": ", r$detail) else "", "\n", sep = "")
+  for (r in results) cat(if (isTRUE(r$ok)) "ok     " else if (is.na(r$ok)) "note   " else "FAILED ", r$step, if (nzchar(r$detail)) paste0(": ", r$detail) else "", "\n", sep = "")
   cat(strrep("-", 60), "\n", sep = "")
   invisible(results)
 })
