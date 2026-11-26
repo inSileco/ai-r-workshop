@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Species Richness Report</title>
+<style>
+:root{
+  --bg:#fafaf8; --surface:#ffffff; --text:#1d1f1e; --muted:#5f6662; --line:#e3e5e2;
+  --accent:#2f7d5b; --accent-soft:#cfe5d9; --warn:#a35a12; --warn-soft:#f7e6d3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141615; --surface:#1c1f1d; --text:#e8ebe9; --muted:#9aa39e; --line:#2e3330;
+    --accent:#5fbf8f; --accent-soft:#2a4337; --warn:#e3a35e; --warn-soft:#3d2e1e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141615; --surface:#1c1f1d; --text:#e8ebe9; --muted:#9aa39e; --line:#2e3330;
+  --accent:#5fbf8f; --accent-soft:#2a4337; --warn:#e3a35e; --warn-soft:#3d2e1e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:40px 0 10px}
+p.lede{color:var(--muted);margin:0 0 24px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile .v{font-size:1.6rem;font-weight:650;font-variant-numeric:tabular-nums}
+.tile .l{color:var(--muted);font-size:.85rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+svg text{fill:var(--muted);font-size:11px}
+.bar{fill:var(--accent)} .bar.na{fill:var(--warn)}
+.bar:hover{opacity:.8}
+.grid line{stroke:var(--line)}
+.dot{fill:var(--accent);fill-opacity:.8} .dot.na{fill:var(--warn)}
+.legend{display:flex;gap:16px;font-size:.85rem;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;color:var(--muted);font-weight:600;cursor:pointer;white-space:nowrap;user-select:none}
+th.num,td.num{text-align:right}
+td.taxa{font-size:.8rem;color:var(--muted);font-style:italic;min-width:260px}
+.flag{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-left:6px;font-style:normal;white-space:nowrap}
+ul.notes li{margin-bottom:8px}
+.freqrow{display:grid;grid-template-columns:200px 1fr 30px;gap:8px;align-items:center;font-size:.82rem;margin:3px 0}
+.freqrow i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.freqrow .track{background:var(--accent-soft);border-radius:3px;height:10px}
+.freqrow .fill{background:var(--accent);border-radius:3px;height:10px}
+@media (max-width:560px){.freqrow{grid-template-columns:130px 1fr 26px}}
+footer{margin-top:40px;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Species richness per site</h1>
+<p class="lede">Understory plant surveys, 30 sites, June–September 2025. Source: <code>warmup/sites.csv</code>.</p>
+
+<div class="tiles" id="tiles"></div>
+
+<h2>Richness by site</h2>
+<div class="card"><div id="bars"></div>
+<div class="legend"><span><span class="sw" style="background:var(--accent)"></span>All taxa surveyed</span><span><span class="sw" style="background:var(--warn)"></span><i>Carex</i> not surveyed (lower bound)</span><span>Dashed line = mean</span></div></div>
+
+<h2>Richness vs elevation</h2>
+<div class="card"><div id="scatter"></div>
+<p style="color:var(--muted);font-size:.85rem;margin:8px 0 0" id="corr"></p></div>
+
+<h2>Site table</h2>
+<p style="color:var(--muted);font-size:.85rem;margin-top:0">Click a column header to sort. “Excl. <i>Carex</i>” drops all sedges so the five sites without sedge data can be compared with the rest.</p>
+<div class="card"><table id="tbl"><thead><tr>
+<th data-k="site">Site</th><th data-k="elev" class="num">Elev. (m)</th><th data-k="nvis" class="num">Visits</th>
+<th data-k="rich" class="num">Richness</th><th data-k="noc" class="num">Excl. <i>Carex</i></th><th>Taxa present</th>
+</tr></thead><tbody></tbody></table></div>
+
+<h2>Revisited sites</h2>
+<div class="card"><table id="revis"><thead><tr><th>Site</th><th>Date</th><th class="num">Richness (visit)</th><th class="num">Richness (pooled)</th></tr></thead><tbody></tbody></table></div>
+
+<h2>How often each taxon occurs</h2>
+<div class="card" id="freq"></div>
+
+<h2>Method and data notes</h2>
+<ul class="notes">
+<li><b>Richness</b> is the number of distinct taxa with a value above 0 at a site. Values in the file look like abundances; only presence is used here.</li>
+<li><b>Zeros and blanks</b> both count as absent. The file has <span id="nzero"></span> explicit zeros, which may be real absences or data-entry artefacts.</li>
+<li><b>Duplicate columns merged:</b> <i>Oxalis Montana</i> → <i>Oxalis montana</i>, and the misspelt <i>Trilium erectum</i> → <i>Trillium erectum</i>. That leaves 42 taxa from 44 species columns.</li>
+<li><b>Genus-level records</b> (<i>Carex</i> sp., <i>Viola</i> sp.) count as a taxon only at sites where no species of that genus was identified, so they cannot inflate richness.</li>
+<li><b>Revisits:</b> S07 and S18 were surveyed twice (June/July and September). Their richness pools both visits, so they had more chances to record species than single-visit sites, yet both still sit below the mean.</li>
+<li><b>Missing data:</b> sedges (<i>Carex arctata</i>, <i>C. pedunculata</i>, <i>C. plantaginea</i>, <i>Carex</i> sp.) are <code>NA</code> at S26–S30. Richness there is a lower bound. Without sedges these five sites average <span id="naavg"></span> taxa, against <span id="okavg"></span> at the other sites.</li>
+</ul>
+<footer>Generated 2026-11-26 from <code>warmup/sites.csv</code> (<span id="nrows"></span> survey rows).</footer>
+</main>
+<script>
+const D = {
+ "visits": [
+  {
+   "site": "S01",
+   "date": "2025-06-02",
+   "elev": 616,
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Carex arctata",
+    "Carex pedunculata",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Mitella nuda",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 3
+  },
+  {
+   "site": "S02",
+   "date": "2025-06-03",
+   "elev": 404,
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex pedunculata",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S03",
+   "date": "2025-06-10",
+   "elev": 181,
+   "rich": 17,
+   "taxa": [
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Carex pedunculata",
+    "Clintonia borealis",
+    "Erythronium americanum",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Mitella nuda",
+    "Polystichum acrostichoides",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S04",
+   "date": "2025-06-11",
+   "elev": 476,
+   "rich": 18,
+   "taxa": [
+    "Abies balsamea",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Carex plantaginea",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Sanguinaria canadensis",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S05",
+   "date": "2025-06-13",
+   "elev": 551,
+   "rich": 17,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Oxalis montana",
+    "Trillium grandiflorum",
+    "Tsuga canadensis"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S06",
+   "date": "2025-06-14",
+   "elev": 198,
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Carex plantaginea",
+    "Dryopteris intermedia",
+    "Huperzia lucidula",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 2
+  },
+  {
+   "site": "S07",
+   "date": "2025-06-20",
+   "elev": 291,
+   "rich": 12,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Medeola virginiana",
+    "Polystichum acrostichoides",
+    "Streptopus lanceolatus"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S07",
+   "date": "2025-09-03",
+   "elev": 291,
+   "rich": 10,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Streptopus lanceolatus"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S08",
+   "date": "2025-06-25",
+   "elev": 458,
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Dryopteris carthusiana",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Lycopodium annotinum",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S09",
+   "date": "2025-06-25",
+   "elev": 226,
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Carex sp.",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Uvularia sessilifolia",
+    "Viola pubescens"
+   ],
+   "na": [],
+   "zeros": 2
+  },
+  {
+   "site": "S10",
+   "date": "2025-06-27",
+   "elev": 380,
+   "rich": 18,
+   "taxa": [
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Sanguinaria canadensis",
+    "Streptopus lanceolatus",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S11",
+   "date": "2025-07-01",
+   "elev": 186,
+   "rich": 14,
+   "taxa": [
+    "Acer saccharum",
+    "Actaea rubra",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Viola pubescens"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S12",
+   "date": "2025-07-03",
+   "elev": 317,
+   "rich": 17,
+   "taxa": [
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Aralia nudicaulis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Lycopodium annotinum",
+    "Maianthemum canadense",
+    "Osmunda claytoniana",
+    "Polystichum acrostichoides",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S13",
+   "date": "2025-07-03",
+   "elev": 278,
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S14",
+   "date": "2025-07-08",
+   "elev": 376,
+   "rich": 15,
+   "taxa": [
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Oxalis montana",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 2
+  },
+  {
+   "site": "S15",
+   "date": "2025-07-10",
+   "elev": 536,
+   "rich": 12,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Carex plantaginea",
+    "Medeola virginiana",
+    "Oxalis montana",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S16",
+   "date": "2025-07-10",
+   "elev": 386,
+   "rich": 18,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Erythronium americanum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S17",
+   "date": "2025-07-12",
+   "elev": 503,
+   "rich": 16,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Athyrium filix-femina",
+    "Carex pedunculata",
+    "Dryopteris carthusiana",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Viola sp."
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S18",
+   "date": "2025-07-13",
+   "elev": 502,
+   "rich": 14,
+   "taxa": [
+    "Abies balsamea",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Carex sp.",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Medeola virginiana",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Uvularia sessilifolia",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S18",
+   "date": "2025-09-26",
+   "elev": 502,
+   "rich": 12,
+   "taxa": [
+    "Abies balsamea",
+    "Aralia nudicaulis",
+    "Asarum canadense",
+    "Carex sp.",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Medeola virginiana",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S19",
+   "date": "2025-07-16",
+   "elev": 221,
+   "rich": 15,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Huperzia lucidula",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Oxalis montana",
+    "Polystichum acrostichoides",
+    "Viola sp."
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S20",
+   "date": "2025-07-16",
+   "elev": 481,
+   "rich": 17,
+   "taxa": [
+    "Acer saccharum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Polystichum acrostichoides",
+    "Streptopus lanceolatus",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 2
+  },
+  {
+   "site": "S21",
+   "date": "2025-07-22",
+   "elev": 454,
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S22",
+   "date": "2025-07-22",
+   "elev": 419,
+   "rich": 17,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Carex plantaginea",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Sanguinaria canadensis",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 1
+  },
+  {
+   "site": "S23",
+   "date": "2025-07-27",
+   "elev": 432,
+   "rich": 22,
+   "taxa": [
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Carex plantaginea",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Lycopodium annotinum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 2
+  },
+  {
+   "site": "S24",
+   "date": "2025-07-27",
+   "elev": 311,
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Cornus canadensis",
+    "Dryopteris carthusiana",
+    "Erythronium americanum",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Polystichum acrostichoides",
+    "Trillium erectum",
+    "Trillium grandiflorum"
+   ],
+   "na": [],
+   "zeros": 3
+  },
+  {
+   "site": "S25",
+   "date": "2025-07-29",
+   "elev": 257,
+   "rich": 17,
+   "taxa": [
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Coptis trifolia",
+    "Dryopteris intermedia",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": [],
+   "zeros": 0
+  },
+  {
+   "site": "S26",
+   "date": "2025-07-30",
+   "elev": 504,
+   "rich": 16,
+   "taxa": [
+    "Acer spicatum",
+    "Aralia nudicaulis",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Streptopus lanceolatus",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ],
+   "zeros": 0
+  },
+  {
+   "site": "S27",
+   "date": "2025-08-02",
+   "elev": 277,
+   "rich": 18,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Huperzia lucidula",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Polystichum acrostichoides",
+    "Sanguinaria canadensis"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ],
+   "zeros": 0
+  },
+  {
+   "site": "S28",
+   "date": "2025-08-05",
+   "elev": 335,
+   "rich": 22,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Caulophyllum thalictroides",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Polystichum acrostichoides",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ],
+   "zeros": 0
+  },
+  {
+   "site": "S29",
+   "date": "2025-08-06",
+   "elev": 431,
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Betula alleghaniensis",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Fagus grandifolia",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Streptopus lanceolatus",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola pubescens"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ],
+   "zeros": 0
+  },
+  {
+   "site": "S30",
+   "date": "2025-08-08",
+   "elev": 429,
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Cornus canadensis",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ],
+   "zeros": 0
+  }
+ ],
+ "sites": [
+  {
+   "site": "S01",
+   "elev": 616,
+   "dates": [
+    "2025-06-02"
+   ],
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Carex arctata",
+    "Carex pedunculata",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Mitella nuda",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S02",
+   "elev": 404,
+   "dates": [
+    "2025-06-03"
+   ],
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex pedunculata",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S03",
+   "elev": 181,
+   "dates": [
+    "2025-06-10"
+   ],
+   "rich": 17,
+   "taxa": [
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Carex pedunculata",
+    "Clintonia borealis",
+    "Erythronium americanum",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Mitella nuda",
+    "Polystichum acrostichoides",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S04",
+   "elev": 476,
+   "dates": [
+    "2025-06-11"
+   ],
+   "rich": 18,
+   "taxa": [
+    "Abies balsamea",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Carex plantaginea",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Sanguinaria canadensis",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S05",
+   "elev": 551,
+   "dates": [
+    "2025-06-13"
+   ],
+   "rich": 17,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Oxalis montana",
+    "Trillium grandiflorum",
+    "Tsuga canadensis"
+   ],
+   "na": []
+  },
+  {
+   "site": "S06",
+   "elev": 198,
+   "dates": [
+    "2025-06-14"
+   ],
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Carex plantaginea",
+    "Dryopteris intermedia",
+    "Huperzia lucidula",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S07",
+   "elev": 291,
+   "dates": [
+    "2025-06-20",
+    "2025-09-03"
+   ],
+   "rich": 13,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Medeola virginiana",
+    "Polystichum acrostichoides",
+    "Streptopus lanceolatus"
+   ],
+   "na": []
+  },
+  {
+   "site": "S08",
+   "elev": 458,
+   "dates": [
+    "2025-06-25"
+   ],
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Dryopteris carthusiana",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Lycopodium annotinum",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S09",
+   "elev": 226,
+   "dates": [
+    "2025-06-25"
+   ],
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Carex sp.",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Uvularia sessilifolia",
+    "Viola pubescens"
+   ],
+   "na": []
+  },
+  {
+   "site": "S10",
+   "elev": 380,
+   "dates": [
+    "2025-06-27"
+   ],
+   "rich": 18,
+   "taxa": [
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Sanguinaria canadensis",
+    "Streptopus lanceolatus",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S11",
+   "elev": 186,
+   "dates": [
+    "2025-07-01"
+   ],
+   "rich": 14,
+   "taxa": [
+    "Acer saccharum",
+    "Actaea rubra",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Viola pubescens"
+   ],
+   "na": []
+  },
+  {
+   "site": "S12",
+   "elev": 317,
+   "dates": [
+    "2025-07-03"
+   ],
+   "rich": 17,
+   "taxa": [
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Aralia nudicaulis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Lycopodium annotinum",
+    "Maianthemum canadense",
+    "Osmunda claytoniana",
+    "Polystichum acrostichoides",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S13",
+   "elev": 278,
+   "dates": [
+    "2025-07-03"
+   ],
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S14",
+   "elev": 376,
+   "dates": [
+    "2025-07-08"
+   ],
+   "rich": 15,
+   "taxa": [
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Oxalis montana",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S15",
+   "elev": 536,
+   "dates": [
+    "2025-07-10"
+   ],
+   "rich": 12,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Carex plantaginea",
+    "Medeola virginiana",
+    "Oxalis montana",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S16",
+   "elev": 386,
+   "dates": [
+    "2025-07-10"
+   ],
+   "rich": 18,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Erythronium americanum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S17",
+   "elev": 503,
+   "dates": [
+    "2025-07-12"
+   ],
+   "rich": 16,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Athyrium filix-femina",
+    "Carex pedunculata",
+    "Dryopteris carthusiana",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum racemosum",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Viola sp."
+   ],
+   "na": []
+  },
+  {
+   "site": "S18",
+   "elev": 502,
+   "dates": [
+    "2025-07-13",
+    "2025-09-26"
+   ],
+   "rich": 14,
+   "taxa": [
+    "Abies balsamea",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Carex sp.",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Medeola virginiana",
+    "Sanguinaria canadensis",
+    "Trillium erectum",
+    "Uvularia sessilifolia",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S19",
+   "elev": 221,
+   "dates": [
+    "2025-07-16"
+   ],
+   "rich": 15,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Huperzia lucidula",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Oxalis montana",
+    "Polystichum acrostichoides",
+    "Viola sp."
+   ],
+   "na": []
+  },
+  {
+   "site": "S20",
+   "elev": 481,
+   "dates": [
+    "2025-07-16"
+   ],
+   "rich": 17,
+   "taxa": [
+    "Acer saccharum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Polystichum acrostichoides",
+    "Streptopus lanceolatus",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S21",
+   "elev": 454,
+   "dates": [
+    "2025-07-22"
+   ],
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S22",
+   "elev": 419,
+   "dates": [
+    "2025-07-22"
+   ],
+   "rich": 17,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Carex plantaginea",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Sanguinaria canadensis",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S23",
+   "elev": 432,
+   "dates": [
+    "2025-07-27"
+   ],
+   "rich": 22,
+   "taxa": [
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex arctata",
+    "Carex plantaginea",
+    "Coptis trifolia",
+    "Dryopteris carthusiana",
+    "Dryopteris intermedia",
+    "Erythronium americanum",
+    "Lycopodium annotinum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S24",
+   "elev": 311,
+   "dates": [
+    "2025-07-27"
+   ],
+   "rich": 20,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Carex plantaginea",
+    "Cornus canadensis",
+    "Dryopteris carthusiana",
+    "Erythronium americanum",
+    "Maianthemum racemosum",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Polystichum acrostichoides",
+    "Trillium erectum",
+    "Trillium grandiflorum"
+   ],
+   "na": []
+  },
+  {
+   "site": "S25",
+   "elev": 257,
+   "dates": [
+    "2025-07-29"
+   ],
+   "rich": 17,
+   "taxa": [
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Coptis trifolia",
+    "Dryopteris intermedia",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Maianthemum racemosum",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia"
+   ],
+   "na": []
+  },
+  {
+   "site": "S26",
+   "elev": 504,
+   "dates": [
+    "2025-07-30"
+   ],
+   "rich": 16,
+   "taxa": [
+    "Acer spicatum",
+    "Aralia nudicaulis",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Cornus canadensis",
+    "Erythronium americanum",
+    "Huperzia lucidula",
+    "Lysimachia borealis",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Streptopus lanceolatus",
+    "Trillium erectum",
+    "Trillium grandiflorum",
+    "Tsuga canadensis"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ]
+  },
+  {
+   "site": "S27",
+   "elev": 277,
+   "dates": [
+    "2025-08-02"
+   ],
+   "rich": 18,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Huperzia lucidula",
+    "Lycopodium annotinum",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Polystichum acrostichoides",
+    "Sanguinaria canadensis"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ]
+  },
+  {
+   "site": "S28",
+   "elev": 335,
+   "dates": [
+    "2025-08-05"
+   ],
+   "rich": 22,
+   "taxa": [
+    "Acer saccharum",
+    "Acer spicatum",
+    "Actaea rubra",
+    "Aralia nudicaulis",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Caulophyllum thalictroides",
+    "Clintonia borealis",
+    "Coptis trifolia",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Oxalis montana",
+    "Polystichum acrostichoides",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola sororia"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ]
+  },
+  {
+   "site": "S29",
+   "elev": 431,
+   "dates": [
+    "2025-08-06"
+   ],
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Actaea rubra",
+    "Anemone acutiloba",
+    "Arisaema triphyllum",
+    "Asarum canadense",
+    "Betula alleghaniensis",
+    "Caulophyllum thalictroides",
+    "Coptis trifolia",
+    "Fagus grandifolia",
+    "Lysimachia borealis",
+    "Maianthemum canadense",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Streptopus lanceolatus",
+    "Trillium grandiflorum",
+    "Tsuga canadensis",
+    "Uvularia sessilifolia",
+    "Viola pubescens"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ]
+  },
+  {
+   "site": "S30",
+   "elev": 429,
+   "dates": [
+    "2025-08-08"
+   ],
+   "rich": 19,
+   "taxa": [
+    "Abies balsamea",
+    "Acer rubrum",
+    "Acer saccharum",
+    "Acer spicatum",
+    "Anemone acutiloba",
+    "Aralia nudicaulis",
+    "Athyrium filix-femina",
+    "Betula alleghaniensis",
+    "Cornus canadensis",
+    "Erythronium americanum",
+    "Fagus grandifolia",
+    "Huperzia lucidula",
+    "Medeola virginiana",
+    "Mitella nuda",
+    "Osmunda claytoniana",
+    "Trillium erectum",
+    "Tsuga canadensis",
+    "Viola pubescens",
+    "Viola sororia"
+   ],
+   "na": [
+    "Carex arctata",
+    "Carex pedunculata",
+    "Carex plantaginea",
+    "Carex sp."
+   ]
+  }
+ ],
+ "freq": {
+  "Acer spicatum": 22,
+  "Anemone acutiloba": 22,
+  "Coptis trifolia": 22,
+  "Mitella nuda": 22,
+  "Acer saccharum": 21,
+  "Arisaema triphyllum": 21,
+  "Tsuga canadensis": 19,
+  "Abies balsamea": 17,
+  "Erythronium americanum": 17,
+  "Aralia nudicaulis": 16,
+  "Betula alleghaniensis": 16,
+  "Lysimachia borealis": 16,
+  "Uvularia sessilifolia": 16,
+  "Actaea rubra": 15,
+  "Athyrium filix-femina": 15,
+  "Huperzia lucidula": 15,
+  "Maianthemum racemosum": 15,
+  "Osmunda claytoniana": 15,
+  "Trillium erectum": 15,
+  "Trillium grandiflorum": 15,
+  "Carex plantaginea": 13,
+  "Viola sororia": 13,
+  "Asarum canadense": 12,
+  "Caulophyllum thalictroides": 11,
+  "Medeola virginiana": 11,
+  "Maianthemum canadense": 10,
+  "Viola pubescens": 10,
+  "Lycopodium annotinum": 9,
+  "Oxalis montana": 9,
+  "Acer rubrum": 8,
+  "Clintonia borealis": 8,
+  "Cornus canadensis": 8,
+  "Dryopteris carthusiana": 8,
+  "Polystichum acrostichoides": 8,
+  "Dryopteris intermedia": 7,
+  "Sanguinaria canadensis": 7,
+  "Fagus grandifolia": 6,
+  "Carex arctata": 5,
+  "Streptopus lanceolatus": 5,
+  "Carex pedunculata": 4,
+  "Carex sp.": 2,
+  "Viola sp.": 2
+ },
+ "gamma": 42,
+ "ncols": 44,
+ "nrows": 32,
+ "summary": {
+  "min": 12,
+  "max": 22,
+  "mean": 17.6,
+  "median": 18.0
+ }
+};
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const isNA=s=>s.na.length>0;
+const noCarex=s=>s.taxa.filter(t=>!t.startsWith("Carex")).length;
+D.sites.forEach(s=>{s.nvis=s.dates.length;s.noc=noCarex(s)});
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const R=D.sites.map(s=>s.rich), meanR=mean(R);
+const top=D.sites.filter(s=>s.rich===D.summary.max).map(s=>s.site).join(", ");
+const low=D.sites.filter(s=>s.rich===D.summary.min).map(s=>s.site).join(", ");
+
+// tiles
+[[D.sites.length,"sites"],[D.gamma,"taxa across all sites"],[D.summary.mean,"mean richness per site"],
+ [D.summary.min+"–"+D.summary.max,"range ("+low+" to "+top+")"]].forEach(([v,l])=>{
+  document.getElementById("tiles").insertAdjacentHTML("beforeend",`<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`)});
+
+// bar chart
+(function(){
+  const W=900,H=260,m={t:10,r:10,b:30,l:30},iw=W-m.l-m.r,ih=H-m.t-m.b,ymax=25;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Bar chart of species richness per site"},document.getElementById("bars"));
+  const g=el("g",{transform:`translate(${m.l},${m.t})`},svg), gr=el("g",{class:"grid"},g);
+  for(let v=0;v<=ymax;v+=5){const y=ih-v/ymax*ih;el("line",{x1:0,x2:iw,y1:y,y2:y},gr);el("text",{x:-6,y:y+4,"text-anchor":"end"},g).textContent=v}
+  const bw=iw/D.sites.length;
+  D.sites.forEach((s,i)=>{
+    const h=s.rich/ymax*ih,x=i*bw+bw*.15;
+    const r=el("rect",{x,y:ih-h,width:bw*.7,height:h,rx:2,class:"bar"+(isNA(s)?" na":"")},g);
+    el("title",{},r).textContent=`${s.site}: ${s.rich} taxa${s.nvis>1?" ("+s.nvis+" visits pooled)":""}${isNA(s)?" — Carex not surveyed":""}`;
+    el("text",{x:x+bw*.35,y:ih-h-4,"text-anchor":"middle"},g).textContent=s.rich;
+    el("text",{x:x+bw*.35,y:ih+16,"text-anchor":"middle"},g).textContent=s.site.slice(1);
+  });
+  const my=ih-meanR/ymax*ih;
+  el("line",{x1:0,x2:iw,y1:my,y2:my,stroke:"currentColor","stroke-dasharray":"4 4","stroke-opacity":.5},g);
+})();
+
+// scatter
+(function(){
+  const W=900,H=280,m={t:10,r:16,b:40,l:36},iw=W-m.l-m.r,ih=H-m.t-m.b,x0=150,x1=650,y0=10,y1=24;
+  const sx=v=>(v-x0)/(x1-x0)*iw, sy=v=>ih-(v-y0)/(y1-y0)*ih;
+  const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Scatter of richness against elevation"},document.getElementById("scatter"));
+  const g=el("g",{transform:`translate(${m.l},${m.t})`},svg), gr=el("g",{class:"grid"},g);
+  for(let v=y0;v<=y1;v+=2){el("line",{x1:0,x2:iw,y1:sy(v),y2:sy(v)},gr);el("text",{x:-6,y:sy(v)+4,"text-anchor":"end"},g).textContent=v}
+  for(let v=200;v<=600;v+=100){el("text",{x:sx(v),y:ih+18,"text-anchor":"middle"},g).textContent=v}
+  el("text",{x:iw/2,y:ih+34,"text-anchor":"middle"},g).textContent="Elevation (m)";
+  D.sites.forEach(s=>{const c=el("circle",{cx:sx(s.elev),cy:sy(s.rich),r:6,class:"dot"+(isNA(s)?" na":"")},g);
+    el("title",{},c).textContent=`${s.site}: ${s.rich} taxa at ${s.elev} m`});
+  const x=D.sites.map(s=>s.elev),mx=mean(x);
+  const r=D.sites.reduce((a,s)=>a+(s.elev-mx)*(s.rich-meanR),0)/Math.sqrt(D.sites.reduce((a,s)=>a+(s.elev-mx)**2,0)*D.sites.reduce((a,s)=>a+(s.rich-meanR)**2,0));
+  document.getElementById("corr").textContent=`Pearson r = ${r.toFixed(2)}: no relationship between richness and elevation across 181–616 m.`;
+})();
+
+// table
+const tb=document.querySelector("#tbl tbody");
+function renderTable(){tb.innerHTML=D.sites.map(s=>`<tr><td>${s.site}${isNA(s)?'<span class="flag">no Carex data</span>':""}${s.nvis>1?'<span class="flag">2 visits</span>':""}</td>
+<td class="num">${s.elev}</td><td class="num">${s.nvis}</td><td class="num"><b>${s.rich}</b></td><td class="num">${s.noc}</td><td class="taxa">${s.taxa.join(", ")}</td></tr>`).join("")}
+let sortK="site",dir=1;
+document.querySelectorAll("#tbl th[data-k]").forEach(th=>th.addEventListener("click",()=>{
+  const k=th.dataset.k;dir=(k===sortK)?-dir:(k==="site"?1:-1);sortK=k;
+  D.sites.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*dir);renderTable()}));
+renderTable();
+
+// revisits
+const pooled=Object.fromEntries(D.sites.map(s=>[s.site,s.rich]));
+const rv=D.visits.filter(v=>D.visits.filter(w=>w.site===v.site).length>1);
+document.querySelector("#revis tbody").innerHTML=rv.map(v=>`<tr><td>${v.site}</td><td>${v.date}</td><td class="num">${v.rich}</td><td class="num">${pooled[v.site]}</td></tr>`).join("");
+
+// frequency
+const n=D.sites.length;
+document.getElementById("freq").innerHTML=Object.entries(D.freq).map(([t,c])=>`<div class="freqrow"><i title="${t}">${t}</i><div class="track"><div class="fill" style="width:${c/n*100}%"></div></div><span class="num">${c}</span></div>`).join("")
+ +`<p style="color:var(--muted);font-size:.8rem;margin:10px 0 0">Number of sites (of ${n}) where each taxon was recorded.</p>`;
+
+// notes
+const na=D.sites.filter(isNA),ok=D.sites.filter(s=>!isNA(s));
+document.getElementById("naavg").textContent=mean(na.map(s=>s.noc)).toFixed(1);
+document.getElementById("okavg").textContent=mean(ok.map(s=>s.noc)).toFixed(1);
+document.getElementById("nzero").textContent=D.visits.reduce((a,v)=>a+v.zeros,0);
+document.getElementById("nrows").textContent=D.nrows;
+</script>
+</body>
+</html>
