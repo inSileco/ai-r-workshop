@@ -1,0 +1,590 @@
+/*-- scss:defaults --*/
+
+// inSileco revealjs theme. Colours, type, and spacing come from the Figma file
+// "Insileco Web"; see references/guidelines.md in the insileco-brand skill.
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+
+// Swatch
+$ins-dark-900: #1f1d1e;
+$ins-dark-800: #07485e;
+$ins-dark-700: #396d7e;
+$ins-light-100: #ffffff;
+$ins-light-200: #edf3f7;
+$ins-yellow-500: #ceee60;
+$ins-yellow-200: #ebf8bf;
+$ins-yellow-100: #f5fcdf;
+$ins-green-500: #67c78e;
+$ins-green-200: #c2e9d2;
+$ins-blue-500: #a4d8ff;
+$ins-blue-200: #dbefff;
+
+// Type: Poppins throughout, SemiBold for headings. The designer's headings
+// font, Nexa Bold, needs a licence and is not used yet.
+$ins-heading-font: "Poppins", "Helvetica Neue", Arial, sans-serif;
+$ins-text-font: "Poppins", "Helvetica Neue", Arial, sans-serif;
+
+$body-bg: $ins-light-100;
+$body-color: $ins-dark-800;
+$link-color: $ins-dark-800;
+$font-family-sans-serif: $ins-text-font;
+$presentation-font-size-root: 26px;
+$presentation-line-height: 1.4;
+$presentation-heading-font: $ins-heading-font;
+$presentation-heading-color: $ins-dark-800;
+$presentation-heading-font-weight: 600;
+$presentation-heading-line-height: 1.1;
+$presentation-heading-text-transform: none;
+$presentation-heading-letter-spacing: -0.01em;
+$presentation-title-slide-text-align: left;
+$presentation-h1-font-size: 2.462em; // H2, 64px: section openers
+$presentation-h2-font-size: 1.846em; // H3, 48px: slide titles
+$presentation-h3-font-size: 1.231em; // H4, 32px
+$presentation-h4-font-size: 0.923em; // H5, 24px
+$presentation-list-bullet-color: $ins-dark-800;
+$code-block-bg: $ins-light-200;
+$code-color: $ins-dark-800;
+
+/*-- scss:rules --*/
+
+// Links: underlined in the border colour; the underline takes the text
+// colour on hover (Figma Theme tokens text-link/*).
+.reveal a {
+  text-decoration: underline;
+  text-decoration-color: var(--ins-border);
+  text-underline-offset: 0.15em;
+}
+
+.reveal a:hover {
+  color: var(--ins-text);
+  text-decoration-color: var(--ins-text);
+}
+
+.reveal .slides section.has-dark-background a:hover,
+.reveal .slides section.dark a:hover {
+  text-decoration-color: #{$ins-yellow-500};
+}
+
+// Theme tokens: Light by default; Dark and Brand follow the slide background.
+.reveal {
+  --ins-bg: #{$ins-light-100};
+  --ins-text: #{$ins-dark-800};
+  --ins-text-2: #{$ins-dark-700};
+  --ins-border: #{rgba($ins-dark-800, 0.2)};
+  --ins-surface: #{$ins-light-200};
+  --ins-accent: #{$ins-yellow-500};
+  --ins-accent-ink: #{$ins-dark-800};
+  --ins-mark: #{$ins-dark-800};
+  --ins-flag: #{$ins-yellow-200};
+  --ins-flag-ink: #{$ins-dark-800};
+}
+
+.reveal .slides section.has-dark-background,
+.reveal .slides section.dark {
+  --ins-bg: #{$ins-dark-800};
+  --ins-text: #{$ins-light-100};
+  --ins-text-2: #{$ins-light-200};
+  --ins-border: #{rgba($ins-light-100, 0.2)};
+  --ins-surface: #{$ins-dark-700};
+  --ins-mark: #{$ins-yellow-500};
+  --ins-flag: #{$ins-yellow-500};
+  color: var(--ins-text);
+}
+
+.reveal .slides section.brand {
+  --ins-bg: #{$ins-yellow-500};
+  --ins-surface: #{$ins-blue-500};
+  --ins-accent: #{$ins-dark-800};
+  --ins-accent-ink: #{$ins-light-100};
+  --ins-flag: #{$ins-light-100};
+}
+
+.reveal .slides section {
+  color: var(--ins-text);
+}
+
+.reveal .slides section.has-dark-background :is(h1, h2, h3, h4, h5, strong, a) {
+  color: var(--ins-text);
+}
+
+// Slides fill the frame so that `.push` can pin a block to the bottom.
+.reveal .slides > section.present:not(.stack):not(#title-slide),
+.reveal .slides > section.stack > section.present {
+  display: flex !important;
+  flex-direction: column;
+  gap: 28px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 24px 40px 72px;
+}
+
+.reveal .slides section > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+// ---------- Type ----------
+.reveal :is(h1, h2, h3, h4, h5) {
+  text-wrap: balance;
+}
+
+.reveal h1,
+.reveal h2 {
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.reveal h3,
+.reveal h4 {
+  letter-spacing: -0.01em;
+}
+
+.reveal p,
+.reveal li {
+  text-wrap: pretty;
+}
+
+.reveal strong {
+  font-weight: 600;
+  color: var(--ins-text);
+}
+
+.reveal .kicker {
+  display: block;
+  font-family: $ins-heading-font;
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ins-text-2);
+}
+
+.reveal .lead {
+  font-size: 32px;
+  line-height: 1.35;
+  max-width: 34em;
+}
+
+.reveal .small,
+.reveal .sub {
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ins-text-2);
+}
+
+.reveal .sub {
+  display: block;
+  margin-top: 4px;
+}
+
+.reveal .muted,
+.reveal .muted :is(h3, h4, strong) {
+  color: var(--ins-text-2);
+}
+
+.reveal .push {
+  margin-top: auto !important;
+}
+
+// ---------- Lists ----------
+.reveal ul,
+.reveal ol {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reveal li + li {
+  margin-top: 12px;
+}
+
+.reveal ul > li {
+  position: relative;
+  padding-left: 28px;
+}
+
+.reveal ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ins-mark);
+}
+
+.reveal ol {
+  counter-reset: step;
+}
+
+.reveal ol > li {
+  list-style: none;
+  counter-increment: step;
+  position: relative;
+  padding-left: 56px;
+  min-height: 40px;
+}
+
+.reveal ol > li::marker {
+  content: none;
+}
+
+.reveal ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 99999px;
+  display: grid;
+  place-items: center;
+  font-family: $ins-heading-font;
+  font-weight: 600;
+  font-size: 20px;
+  background: var(--ins-accent);
+  color: var(--ins-accent-ink);
+}
+
+.reveal .tight li {
+  font-size: 22px;
+}
+
+.reveal .tight li + li {
+  margin-top: 8px;
+}
+
+// ---------- Columns ----------
+.reveal .columns {
+  display: flex;
+  gap: 64px;
+}
+
+.reveal .columns > .column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: auto;
+  flex: 1 1 0;
+}
+
+.reveal .columns.compare {
+  border-top: 1px solid var(--ins-border);
+  padding-top: 28px;
+}
+
+.reveal .columns.compare > .column + .column {
+  border-left: 1px solid var(--ins-border);
+  padding-left: 64px;
+}
+
+// ---------- Blocks ----------
+.reveal .panel {
+  background: var(--ins-surface);
+  border-radius: 16px;
+  padding: 24px 32px;
+}
+
+.reveal .flag {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  background: var(--ins-flag);
+  color: var(--ins-flag-ink);
+  border-radius: 16px;
+  padding: 20px 32px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.reveal .flag::before {
+  content: attr(data-label);
+  flex: none;
+  font-family: $ins-heading-font;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.reveal .slides section .flag :is(strong, a) {
+  color: var(--ins-flag-ink);
+}
+
+.reveal .flag > p {
+  margin: 0;
+}
+
+// ---------- Key figures ----------
+.reveal .figures {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border-block: 1px solid var(--ins-border);
+}
+
+.reveal .figures > div {
+  padding: 24px 24px 24px 0;
+}
+
+.reveal .figures > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--ins-border);
+}
+
+.reveal .figures .n {
+  font-family: $ins-heading-font;
+  font-weight: 600;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal .figures .u {
+  margin-top: 8px;
+  font-size: 20px;
+  color: var(--ins-text-2);
+}
+
+// ---------- Meters ----------
+.reveal :is(.bars, .gauges) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reveal .gauges {
+  gap: 28px;
+}
+
+.reveal .bars .head,
+.reveal .gauge .top {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.reveal .bars .head {
+  justify-content: space-between;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.reveal .bars .val {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal .gauge .n {
+  font-family: $ins-heading-font;
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal .gauge .u {
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--ins-text-2);
+}
+
+.reveal :is(.bars, .gauges) .track {
+  margin-top: 8px;
+  height: 12px;
+  border-radius: 99999px;
+  background: var(--ins-surface);
+}
+
+.reveal .gauges .track {
+  height: 14px;
+}
+
+.reveal :is(.bars, .gauges) .fill {
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: 99999px;
+  background: var(--ins-mark);
+}
+
+// ---------- Roadmap ----------
+.reveal .roadmap {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 28px;
+}
+
+.reveal .stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 4px solid var(--ins-mark);
+  padding-top: 20px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.reveal .stage h4 {
+  font-size: 26px;
+}
+
+.reveal .stage .gate {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--ins-border);
+  font-size: 20px;
+  color: var(--ins-text-2);
+}
+
+.reveal .stage.dim {
+  border-top-color: var(--ins-border);
+}
+
+.reveal .stage.dim :is(h4, .kicker) {
+  color: var(--ins-text-2);
+}
+
+// ---------- Tables ----------
+.reveal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 22px;
+}
+
+.reveal table :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 20px 14px 0;
+  border-bottom: 1px solid var(--ins-border);
+}
+
+.reveal table th {
+  font-family: $ins-heading-font;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ins-text-2);
+  border-bottom-color: var(--ins-text);
+}
+
+.reveal table tbody tr:nth-child(odd) {
+  background: none;
+}
+
+// ---------- Title slide ----------
+#title-slide {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 72px 40px 40px;
+  color: $ins-light-100;
+  text-align: left;
+}
+
+#title-slide .insileco-title-logo {
+  display: block;
+  width: 360px;
+  margin-bottom: 120px;
+}
+
+#title-slide .title {
+  font-size: 80px; // H1
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: $ins-light-100;
+  max-width: 14em;
+}
+
+#title-slide .subtitle {
+  margin-top: 24px;
+  font-family: $ins-text-font;
+  font-size: 32px;
+  font-weight: 500;
+  color: $ins-yellow-500;
+}
+
+#title-slide :is(.quarto-title-authors, .date) {
+  font-size: 20px;
+  color: $ins-light-200;
+}
+
+#title-slide .quarto-title-authors {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid rgba($ins-light-100, 0.2);
+  justify-content: flex-start;
+}
+
+#title-slide .quarto-title-author {
+  padding-left: 0;
+}
+
+// ---------- Section openers ----------
+.reveal .slides section.title-slide.level1 {
+  justify-content: center;
+}
+
+.reveal .slides section.title-slide.level1 h1 {
+  max-width: 16em;
+}
+
+.reveal .slides section.title-slide.level1 p:has(> .kicker:only-child) {
+  order: -1;
+}
+
+// ---------- Frame: logo, footer, slide number ----------
+.reveal .slide-logo {
+  top: 28px !important;
+  right: 40px !important;
+  bottom: auto !important;
+  max-height: 32px !important;
+}
+
+.reveal.has-dark-background .slide-logo {
+  filter: brightness(0) invert(1);
+}
+
+.reveal.is-title-slide .slide-logo {
+  display: none;
+}
+
+.reveal .footer {
+  left: 40px !important;
+  right: auto !important;
+  bottom: 24px !important;
+  width: auto !important;
+  text-align: left !important;
+  font-size: 14px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $ins-dark-700;
+}
+
+.reveal .slide-number,
+.reveal.has-logo .slide-number {
+  top: auto !important;
+  right: 40px !important;
+  bottom: 24px !important;
+  background: none !important;
+  font-family: $ins-text-font;
+  font-size: 14px !important;
+  color: $ins-dark-700 !important;
+}
+
+.reveal.has-dark-background :is(.footer, .slide-number) {
+  color: $ins-light-200 !important;
+}
+
+.reveal .progress span {
+  background: $ins-yellow-500;
+}
+
+.reveal.has-dark-background .progress {
+  color: $ins-yellow-500;
+}

@@ -1,0 +1,9 @@
+/.quarto/
+**/*.quarto_ipynb
+
+# Rendered output
+*.html
+*_files/
+!warmup/test-runs/*.html
+
+.DS_Store
