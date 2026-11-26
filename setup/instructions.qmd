@@ -1,6 +1,12 @@
 ---
 title: "Workshop setup"
 subtitle: "Reproducible research with R and AI · December 10 and 11, 2026"
+format:
+  insileco-html:
+    number-sections: false
+    toc-depth: 3
+    link-external-newwindow: true
+    link-external-icon: false
 ---
 
 Set up your laptop before the workshop, which runs on December 10 and 11, 2026, at the University of Guelph. Setup takes about an hour, most of it downloads. There is nothing to read and no exercise.

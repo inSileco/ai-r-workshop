@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "locale": "en_US",
+  "platform": "4.5.0",
+  "metadata": {
+    "appmode": "quarto-static",
+    "primary_rmd": "instructions.qmd",
+    "primary_html": null,
+    "content_category": null,
+    "has_parameters": false
+  },
+  "quarto": {
+    "version": "1.8.25",
+    "engines": ["markdown"]
+  },
+  "packages": null,
+  "files": {
+    "_extensions/insileco/_extension.yml": {
+      "checksum": "40eaa2bd3aa0776343c210e460db997c"
+    },
+    "_extensions/insileco/fonts/OFL.txt": {
+      "checksum": "481fed197dac47775fb62cefafa2555e"
+    },
+    "_extensions/insileco/fonts/Poppins-Italic.ttf": {
+      "checksum": "4a37e40ddcd3e0da0a1db26ce8704eff"
+    },
+    "_extensions/insileco/fonts/Poppins-Regular.ttf": {
+      "checksum": "09acac7457bdcf80af5cc3d1116208c5"
+    },
+    "_extensions/insileco/fonts/Poppins-SemiBold.ttf": {
+      "checksum": "2c63e05091c7d89f6149c274971c7c23"
+    },
+    "_extensions/insileco/fonts/Poppins-SemiBoldItalic.ttf": {
+      "checksum": "082d17c32deba905b1246739ddf52ed0"
+    },
+    "_extensions/insileco/insileco-doc.lua": {
+      "checksum": "32ca9fbf2d6df992120e79498865c6a6"
+    },
+    "_extensions/insileco/insileco-ggplot2.R": {
+      "checksum": "394aae5e0cf3596136ec69b8f419df70"
+    },
+    "_extensions/insileco/insileco-html.scss": {
+      "checksum": "d9526530cee7fc3d2fdf201060feebd7"
+    },
+    "_extensions/insileco/insileco-reference.docx": {
+      "checksum": "f5fc20967986eaecc7345b1d504e5f32"
+    },
+    "_extensions/insileco/insileco.lua": {
+      "checksum": "a5cd0b038789cf00706b09ee21ce41ec"
+    },
+    "_extensions/insileco/insileco.scss": {
+      "checksum": "ba821fc6b6d99b8a2cc71a9908d91a4b"
+    },
+    "_extensions/insileco/logos/insileco-logo-horizontal-blanc.svg": {
+      "checksum": "8233c8cb99c04983dfbd9150351ca2d7"
+    },
+    "_extensions/insileco/logos/insileco-logo-horizontal-bleu.svg": {
+      "checksum": "e7aca17779309edf3495f82f101e5671"
+    },
+    "_extensions/insileco/textures/terrain-dark.svg": {
+      "checksum": "cee454a06920c586181d76a9b051d156"
+    },
+    "_extensions/insileco/textures/terrain-light.svg": {
+      "checksum": "482e78cec5d955960ea8eb9aea864c03"
+    },
+    "_extensions/insileco/title-logo.html": {
+      "checksum": "90284fc3b8ca374e85284f0dddbea4f6"
+    },
+    "_extensions/insileco/typst-show.typ": {
+      "checksum": "590e18345944c08cf592790e2922a9e6"
+    },
+    "_extensions/insileco/typst-template.typ": {
+      "checksum": "f7000efd16236bee2faa0d38e841bd3d"
+    },
+    "check_setup.R": {
+      "checksum": "d8bb48fbbfb082793dc726536c06fba3"
+    },
+    "instructions.qmd": {
+      "checksum": "dafdb9129d204638e27c427c9c5f7b91"
+    }
+  },
+  "users": null
+}
