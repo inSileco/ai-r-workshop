@@ -23,8 +23,25 @@ format: insileco-revealjs
 
 [Wrap-up]{.kicker}
 
-[The take-home checklist, how to keep using AI once the workshop's keys are revoked, and links to the public material.]{.lead}
+[The take-home checklist, how to keep using AI once the workshop's access is removed, and links to the public material.]{.lead}
 
 ## A slide title that states a message
 
 - To write.
+
+## Three minutes of feedback shape the next edition
+
+:::: {.columns}
+::: {.column width="60%"}
+- How the two days went, and what to change.
+- In your own words, what you would tell a colleague: with your permission, we may quote it.
+- Every question but the first two is optional.
+:::
+::: {.column width="40%"}
+:::: {style="text-align: center;"}
+[![](img/qr-feedback.svg){width="300" fig-alt="QR code to the workshop feedback form"}](https://tally.so/r/Dqzd65)
+
+[tally.so/r/Dqzd65]{.kicker}
+::::
+:::
+::::
