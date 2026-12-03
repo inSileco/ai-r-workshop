@@ -10,4 +10,5 @@
 .DS_Store
 
 # Prepared data, hosted on the bucket, not committed
-data-prep/output/
+data-prep/
+notes/
