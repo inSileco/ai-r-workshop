@@ -7,27 +7,136 @@ footer: "Reproducible research with R and AI · Day 1"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-938. Copy layouts from _template.qmd. Each slide title states a message. -->
-
-# Project objective, afternoon plan, and how-to
+# Project objective and how-to
 
 [Instructions]{.kicker}
 
-[The case study's question, the exercise sheets, and the working loop: plan, review, implement, read the diff, run, commit.]{.lead}
+[The case study's question, the pipeline you build this afternoon, and the working loop: plan, review, implement, read the diff, run, commit.]{.lead}
 
-## A slide title that states a message
+<!-- Slides of CST-938. Copy layouts from _template.qmd. Each slide title states a message. -->
+<!-- Numbers come from exercises/pipeline.qmd. Change them there first, then here. -->
 
-- To write.
+## One question this afternoon: how did the round goby records change over time?
+
+:::: {.columns}
+::: {.column}
+- The round goby (*Neogobius melanostomus*) was **first found in the Great Lakes in 1990**, in the St. Clair River.
+- The data are its records in the USGS **Nonindigenous Aquatic Species** (NAS) database: a date, coordinates, a status, and a record type.
+- We added `hybas_id`, the **HydroBASINS watershed** of each record.
+- The file is frozen on an AWS bucket, so **everyone works with the same version**.
+:::
+::: {.column}
+::: {.figures}
+- **13,626** records in the frozen file
+- **1990–2026** the years they cover
+- **3** angles on the question: records, front, watersheds
+:::
+:::
+::::
+
+::: {.notes}
+The 1990 record: an angler's catch on the St. Clair River, near Sarnia, published by Jude, Reider & Smith (1992, Can. J. Fish. Aquat. Sci.). The three angles are steps 3, 4, and 5 of the sheet.
+:::
+
+## One command runs the pipeline, from raw file to map
+
+| Step | Functions | Writes |
+|------|-----------|--------|
+| **1. Download** | `download_data()` | `data-raw/occurrences.csv` |
+| **2. Clean** | `clean_occurrences()` | |
+| **3. Summarise the records** | `summarise_records()` | `outputs/records.csv` |
+| **4. The invasion front** | `summarise_front()`, `plot_front()` | `front.csv`, `front.png` |
+| **5. The spread across watersheds** | `summarise_spread()`, `fit_spread()` | `spread.csv`, `parameters.csv` |
+| **6. Plot the spread, map the records** | `plot_spread()`, `map_spread()` | `spread.png`, `map.png` |
+
+::: {.panel .push}
+`source("analysis/run.R")` runs every step in order. Each step is in the exercise sheet: the function's name, arguments, output, rules, and the numbers to expect.
+:::
+
+::: {.notes}
+Same interfaces for everyone, so that tomorrow's tests and manuscript draft work in every project. The prompts are theirs; the names, arguments, and outputs are the sheet's.
+:::
+
+## Every step goes through the same loop
+
+1. **Ask Claude for a plan, with no code yet.**[Point it to the step of the sheet: "Read step 2 of the exercise sheet and plan `clean_occurrences()`. Do not write code yet."]{.sub}
+2. **Review the plan.**[Does it follow every rule of the sheet, in order? Correct it before you go on.]{.sub}
+3. **Let Claude write the code.**[The function in `R/`, and its call in `analysis/run.R`.]{.sub}
+4. **Read the whole diff against the review checklist.**[In Positron's Git panel.]{.sub}
+5. **Run it, and compare with the expected numbers of the sheet.**[If yours differ, find out why before going on.]{.sub}
+6. **Commit, with a message saying what changed and why.**[One commit per step, not one at the end.]{.sub}
+
+::: {.flag .push label="Rule 1"}
+Commit only code you have read and understood. Claude's explanation of its own code is not a review.
+:::
+
+<!-- Live demo of a mistake caught in a diff (CST-938): not decided yet. If kept, it goes here, after the loop. Candidates in notes/demo-mistakes.md. -->
+
+## The review checklist says where Claude's mistakes hide
+
+| Check | What to look for in the diff |
+|------|---------------------------|
+| **Paths** | An absolute path, or `setwd()` |
+| **Rows lost without warning** | A `filter()` that also drops missing values; `drop_na()`; partial dates turned into `NA` |
+| **Hard-coded values** | A quantile or a list of statuses inside a function |
+| **Invented functions or arguments** | A function that does not exist; a misnamed argument silently ignored |
+| **Scope** | It also changed what you did not ask for: another function, raw data, a package |
+
+::: {.panel .push}
+The full checklist, with how to check each item, is in the exercise sheet and in your `CLAUDE.md`.
+:::
+
+::: {.notes}
+The two other items of the checklist, tests and claims, are for Day 2. The checklist is still under team review (CST-927): copy any change from the sheet.
+:::
+
+## Warm-up: change the README, and see it on GitHub
+
+1. **Open `README.md`** in your project, in Positron.
+2. **Change something:** add your name, and the question this project answers.
+3. **Read the diff** in Positron's Git panel: only the lines you meant to change.
+4. **Commit**, with a message saying what changed and why.
+5. **Push**, then open your repository on GitHub: the README shows your change.
+
+::: {.flag .push label="Push fails?"}
+Raise your hand.
+:::
+
+::: {.notes}
+About 15 minutes. Written as a manual edit, so that a failed push points at git or the token, not at Claude. Participants who want to can ask Claude for the change instead: the diff and the commit are the same. A message such as "docs: add my name and the question to the README".
+:::
 
 # Building the pipeline
 
 [Exercise]{.kicker}
 
-[Download, clean, analyse, plot, one function per step, then a clean-start run.]{.lead}
+[Steps 1 to 6 of the exercise sheet, one function at a time, each planned and reviewed with Claude. Then a clean-start run.]{.lead}
 
-## A slide title that states a message
+::: {.notes}
+Falling behind: each function has a reference version in exercises/catch-up/. How participants receive it is to confirm (helpers, a link, a branch). Whatever the way, they read it before committing it, and say in the message where it came from.
+:::
 
-- To write.
+## A clean start proves the pipeline needs nothing but its code
+
+1. **Restart R**, so that no object left in memory hides a missing step.
+2. **Empty the two folders,** and check that they are empty:
+
+    ``` r
+    unlink(list.files(c("data-raw", "outputs"), full.names = TRUE))
+    list.files(c("data-raw", "outputs"))
+    #> character(0)
+    ```
+
+3. **Run everything:** `source("analysis/run.R")`.
+4. **Check** that `outputs/` holds `records.csv`, `front.csv`, `front.png`, `spread.csv`, `parameters.csv`, `spread.png`, and `map.png`, with the expected numbers.
+
+::: {.flag .push label="Check the check"}
+While building this pipeline, Claude reported a clean-start run whose file had never been deleted. Look at the empty folders before you run.
+:::
+
+::: {.notes}
+list.files() skips hidden files, so the .gitkeep files stay and git status stays clean. The anecdote is mistake 3 of notes/demo-mistakes.md: rm was aliased to rm -i, asked for confirmation, and did not delete the file.
+:::
 
 # Close of Day 1
 
@@ -35,6 +144,25 @@ format: insileco-revealjs
 
 [What was built, and what Day 2 does with it.]{.lead}
 
-## A slide title that states a message
+## Today's pipeline is planned, reviewed, and rerunnable; tomorrow it gets tests and a manuscript
 
-- To write.
+:::: {.columns}
+::: {.column}
+### Today
+
+- **One command**, from the raw file to the map.
+- **Every function** read before it was committed.
+- **Every number** checked against an expected value you did not get from Claude.
+:::
+::: {.column}
+### Tomorrow
+
+- **Tests** from results you work out yourself, on paper.
+- **Methods and Results** drafted by Claude, checked sentence by sentence.
+- **A new analysis**, without a sheet. Behind? That block is your time to finish.
+:::
+::::
+
+::: {.flag .push label="Before you leave"}
+Commit and push. Your work is safe when it is on GitHub, not when it is on your laptop.
+:::
