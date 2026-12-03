@@ -1,0 +1,330 @@
+---
+title: "Exercise sheet: the pipeline, its tests, and the manuscript draft"
+subtitle: "Reproducible research with R and AI · Day 1, 13:00–16:30 · Day 2, 8:30–12:00"
+format:
+  insileco-html:
+    number-sections: false
+    toc-depth: 2
+    link-external-newwindow: true
+    link-external-icon: false
+---
+
+# The question
+
+**How did the round goby records of the USGS NAS database change over time?**
+
+The round goby (*Neogobius melanostomus*) was first found in the Great Lakes in 1990. The steps below look at its records from several sides: how many there are each year and where they come from, how far from the introduction point they reach, and how many watersheds they cover.
+
+The data are the round goby records of the USGS [Nonindigenous Aquatic Species (NAS) database](https://nas.er.usgs.gov). Each record has a date, coordinates, a status, and a record type. We processed the file beforehand to add `hybas_id`, the [HydroBASINS](https://www.hydrosheds.org/products/hydrobasins) watershed of each record, for the records from the United States and from Canada. The file is on an AWS bucket, at <https://insileco-workshop.s3.ca-central-1.amazonaws.com/ai-r-workshop/round_goby_occurrences.csv>, so that everyone works with the same version.
+
+# How to work
+
+For each step:
+
+1. Ask Claude for a plan, and review it before any code is written.
+2. Let Claude write the code. On Day 1, tell it not to write any tests: Claude tends to add them on its own, and you write them yourself on Day 2.
+3. Read the whole diff against the review checklist.
+4. Run it, and compare with the expected numbers below.
+5. Commit, with a message saying what changed and why.
+
+Every function that removes rows reports how many, and why. Compare those numbers with the ones below. If yours differ, find out why before going on: count the rows before and after each step, and look at a few of the rows that went missing.
+
+## The review checklist
+
+Read every change against this list. It is also in the `CLAUDE.md` of your project, so Claude checks the same things: ask it to say what it checked.
+
+| Check | Example | How to check |
+| --- | --- | --- |
+| Paths | `read.csv("C:/Users/.../occurrences.csv")`, `setwd()` | No absolute paths; everything relative to the project |
+| Rows lost without warning | `filter(status != "failed")` also drops every record with no status; `drop_na()`; `as.Date()` turns partial dates into missing values | Row counts before and after each step |
+| Hard-coded values | A quantile or a list of statuses inside a function; a count typed in the text | Values are arguments or computed |
+| Invented functions or arguments | A function that does not exist in the package; a misnamed argument silently ignored | Run it; read `?function` |
+| Tests | An expected value copied from the function's own output; a test nobody asked for | Work out the expected result yourself; break the code and see the test fail |
+| Claims | A cause stated in the Results; a method in the text that the code does not apply | Check every sentence against the code and `outputs/` |
+| Scope | Asked to fix the figure, it also rewrote cleaning, edited raw data, or added an unlisted package | Read the whole diff |
+
+# Day 1 · Building the pipeline
+
+## 1. Download
+
+Download the frozen file of round goby records and save it, unchanged, to `data-raw/`.
+
+```r
+download_data(
+  url = "https://insileco-workshop.s3.ca-central-1.amazonaws.com/ai-r-workshop/round_goby_occurrences.csv",
+  path = "data-raw/occurrences.csv"
+)
+```
+
+- **Arguments:** `url`, the address of the frozen file; `path`, the CSV file to write, whose folder is created when missing.
+- **Output:** writes the CSV file and returns its path, invisibly.
+- **Rules:** the file is saved exactly as downloaded. Nothing is changed.
+- **Expected:** 13,626 records and 32 columns. There is no `year`, `month`, or `day` column: you get the year from `date` in the next step.
+- **Check:** `tools::md5sum("data-raw/occurrences.csv")` gives `2495c116e38777539bd89c77ec3f91a7`. If not, the download is incomplete or the file was changed.
+
+## 2. Clean
+
+In `run.R`, read `data-raw/occurrences.csv` with every column as text, then convert `decimalLatitude` and `decimalLongitude` to numbers. Codes such as `hybas_id` and `key` stay text. Then clean the records:
+
+```r
+clean_occurrences(
+  occurrences,
+  exclude_status = c("failed", "extirpated", "eradicated")
+)
+```
+
+- **Arguments:** `occurrences`, the records as read; `exclude_status`, the statuses of the records to remove.
+- **Output:** a data frame with one row per record kept, and the columns `key`, `date`, `year`, `month`, `state`, `status`, `record_type`, `hybas_id`, `latitude`, and `longitude`. `date` is a real date (class `Date`); `year` and `month` are whole numbers.
+- **Rules,** in this order. The function reports how many records each rule removes.
+  1. `date` becomes a real date, with `lubridate::ymd(date, truncated = 2)`. Most dates look like `2004-7-15`, but some give only a year and a month (`2004-7`) or only a year (`2004`): `as.Date()` turns those into missing values, while `ymd()` sets them to the first day of the month, or of the year. The year comes from the date. The month comes from it too, but only when the date gives one (the text has a hyphen): otherwise the month is missing, not January.
+  2. Province codes are written in full: `ON` and `ONT` become `Ontario`, `QC` becomes `Quebec`.
+  3. Records whose status is in `exclude_status` are removed. Records with no status are kept, and their status stays missing: most records have none.
+  4. Records at the same coordinates on the same date are duplicates: only the first is kept.
+
+  No record is removed for where it is: the question is about every record of the database, including those far from the Great Lakes, such as the records on the Mississippi.
+- **Expected:**
+
+  | Rule | Removed | Records left |
+  |---|---:|---:|
+  | Read | | 13,626 |
+  | 3. Status | 1 | 13,625 |
+  | 4. Duplicates | 567 | 13,058 |
+
+- **Check:**
+  - every record has a year, from 1990 to 2026;
+  - 124 of the records kept have no month, because their date gives only a year: `sum(is.na(cleaned$month))` gives 124. January has 26 records: if it has 150, the year-only dates were counted as January;
+  - 9,073 have no status, 3,899 are `established`, 81 `unknown`, and 5 `locally established`;
+  - the records reach from 37.0° N, on the Mississippi, to 48.5° N;
+  - 18 have no watershed (`hybas_id` is missing): they are in the St. Lawrence estuary, which HydroBASINS treats as sea. They are kept here.
+
+## 3. Summarise the records
+
+Before asking how the round goby spread, look at the records themselves: how many there are each year, what they say about the population, and where they come from.
+
+```r
+summarise_records(cleaned)
+```
+
+- **Arguments:** `occurrences`, the cleaned records.
+- **Output:** a data frame with one row per combination of year, status, and record type found in the records, and the columns `year`, `status`, `record_type`, and `records`, the number of records. `run.R` writes it to `outputs/records.csv`.
+- **Rules:** records with no status are counted in a group of their own, with a missing status: they are not dropped. Years with no record are absent from the table.
+- **Expected:** 177 rows, over 35 years (no record in 1991 or 1992). The `records` column adds up to 13,058, the number of cleaned records.
+- **Check:**
+  - by record type: 12,172 `Literature`, 667 `Personal communication`, 118 `NAS sighting report`, 101 `Specimen`;
+  - the busiest year is 2021, with 1,109 records;
+  - the source of the records changed over time: personal communications are most of the records of the 1990s (248 of 344), and literature almost all of those since 2010 (10,743 of 11,001).
+
+## 4. The invasion front
+
+How far from where it was introduced had the round goby been recorded by the end of each year? Measure it, then plot it.
+
+```r
+summarise_front(cleaned, probs = 0.95, radius = 6371)
+plot_front(front)
+```
+
+- **`summarise_front()`** takes the cleaned records.
+  - **Arguments:** `occurrences`, the cleaned records; `probs`, the quantile of the distances taken as the front; `radius`, the radius of the Earth, in km.
+  - **Rules:**
+    1. The introduction point is the mean latitude and longitude of the records of the first year. It is computed from the data, not typed in.
+    2. The distance of each record from that point is the great-circle distance, by the [haversine formula](https://en.wikipedia.org/wiki/Haversine_formula), written in base R: no spatial package.
+    3. The front, each year, is the `probs` quantile of the distances of all the records up to the end of that year, for every year from the first record to the last, including the years with no record.
+    4. The change is the front minus the front of the year before; it is missing for the first year.
+  - **Output:** one row per year, with the columns `year`, `front` (km), and `change` (km). `run.R` writes it to `outputs/front.csv`.
+- **`plot_front()`** takes that summary and returns a ggplot of the front each year, as points joined by a line. `run.R` saves it to `outputs/front.png`, 7 by 4.5 inches, at 150 dpi, on a white background.
+- **Expected:** the function reports the introduction point, 42.789, −82.475, the mean of the 12 records of 1990, in the St. Clair River. Then 37 rows, from 1990 to 2026; the front is at 23 km in 1990, jumps to 421 km in 1993 (+398) and to 811 km in 2003 (+302), and stays between 859 and 879 km from 2004 on. It ends at 879 km in 2026.
+- **Check:**
+  - all 13,058 cleaned records are used: none has a missing coordinate or year;
+  - the front sometimes moves back a little (−11 km in 2005): it is a quantile, and a year with many new records near the introduction point lowers it. That is expected, not a bug;
+  - with `probs = 1`, the front is the farthest record, and one odd record can move it by hundreds of kilometres: try it, and compare.
+
+To discuss: the distances are straight lines, but the round goby travels along waterways and in ships' ballast water. The jumps of 1993 and 2003 are far longer than a fish swims in a year. The front has barely moved since 2008, yet the records keep coming, down the Illinois River and the Mississippi among others: what does the 95th percentile miss?
+
+## 5. The spread across watersheds
+
+Count the watersheds reached each year, then fit a logistic curve to the count.
+
+```r
+summarise_spread(cleaned)
+fit_spread(spread)
+```
+
+- **`summarise_spread()`** takes the cleaned records. It finds the first year the species was recorded in each watershed (`hybas_id`), then counts, for every year from the first record to the last, the watersheds first reached that year and the watersheds reached so far. Records with no watershed or no year are not used, and the function reports how many. Years with no new watershed are kept, with a count of 0.
+  - **Output:** one row per year, with the columns `year`, `new_watersheds`, and `watersheds`. `run.R` writes it to `outputs/spread.csv`.
+  - **Expected:** 18 records not used (no watershed); 37 rows, from 1 watershed in 1990 to 208 in 2026.
+  - **Check:** `new_watersheds` adds up to 208, the last value of `watersheds`; `length(unique(cleaned$hybas_id[!is.na(cleaned$hybas_id)]))` gives 208 too.
+- **`fit_spread()`** takes that summary and fits the logistic curve `watersheds = asym / (1 + exp((xmid - year) / scal))`, with `nlme::gnls()` and the self-starting model `stats::SSlogis()`. Each year's count includes the previous year's, so successive years are not independent: the model includes a first-order autoregressive correlation between them (`nlme::corAR1()`).
+  - **Output:** one row per parameter (`asym`, `xmid`, `scal`), with the columns `parameter`, `estimate`, and `std_error`. `run.R` writes it to `outputs/parameters.csv`.
+  - **Expected:** `asym` 211 (± 6.4), `xmid` 2006.8 (± 0.61), `scal` 5.46 (± 0.45).
+  - **Check:** the fit runs with no warning. If Claude drops the correlation to make a fit converge, the standard errors shrink to less than half (`asym` ± 2.7): that is a change of method, not a fix.
+
+## 6. Plot the spread, and map the records
+
+Plot the count and the fitted curve, and map the records over time.
+
+```r
+plot_spread(spread, parameters)
+map_spread(cleaned, by_years = c(1995, 2005, 2015, 2026))
+```
+
+- **`plot_spread()`** takes the outputs of step 5 and returns a ggplot: the watersheds reached each year as points, and the fitted curve as a line. `run.R` saves it to `outputs/spread.png`, 7 by 4.5 inches, at 150 dpi, on a white background.
+- **`map_spread()`** takes the cleaned records and returns a ggplot with one panel per year of `by_years`. Each panel shows every record up to the end of that year: those added since the previous panel in colour, the earlier ones in grey, over the land and lakes of the `maps` package. `run.R` saves it to `outputs/map.png`, 10 by 6 inches, at 150 dpi, on a white background.
+- **Expected:** the points rise slowly until about 1995, fastest around 2007, and level off near 210 watersheds; the curve follows them. On the map, the records reach the western end of Lake Superior by 1995, run down the St. Lawrence River by 2015, and down the Illinois River and the Mississippi, to 37° N, by 2026.
+- **Check:** both figures are saved with no warning. The map needs no spatial package: the land and lakes come from `maps`, drawn by ggplot2.
+
+On Day 2, the manuscript draft reads the files of `outputs/`. Keep their names and columns as given.
+
+## End of Day 1
+
+Empty `data-raw/` and `outputs/`, run `source("analysis/run.R")`, and check that every file comes back, with the expected numbers: `outputs/` then holds `records.csv`, `front.csv`, `front.png`, `spread.csv`, `parameters.csv`, `spread.png`, and `map.png`. Then commit and push.
+
+# Day 2 · Tests and the manuscript draft
+
+This morning, you write tests whose expected results you worked out yourself, then have Claude draft the methods and the results of the manuscript, and check every sentence. By the end, `run.R` renders a manuscript draft whose methods match the code and that states how AI was used.
+
+The working loop is the same as on Day 1, with one more step at the start: **work out the expected result yourself, on paper, before you ask Claude for anything.**
+
+## Tests
+
+A test states what a function must return, so that a later change cannot alter a result without you knowing. Writing one takes knowing the right answer first: that is your part. Claude writes the test code from your expectations; you review it.
+
+For each function below:
+
+1. Read the small made-up input, and work out on paper what the function must return.
+2. Ask Claude to write the test in `tests/testthat/test-<function>.R`, from your input and your expected result.
+3. Compare with the expected result below, then run `devtools::test()`.
+
+**Keep the tests minimal:** one made-up input per function, and a few expectations. Claude tends to add tests you did not ask for; read the diff, and remove any test you cannot explain. There are no tests for `download_data()` or for the plotting functions.
+
+### `clean_occurrences()`
+
+Five records, all with `state` `"Michigan"`, `recordType` `"Literature"`, `hybas_id` `"7070000000"`, and `decimalLongitude` −86:
+
+| key | date | status | decimalLatitude |
+|---|---|---|---:|
+| 1 | 2004-7-15 | established | 42 |
+| 2 | 2005-7 | *(missing)* | 43 |
+| 3 | 2006 | established | 44 |
+| 4 | 2007-1-1 | failed | 45 |
+| 5 | 2004-7-15 | established | 42 |
+
+What must come out? Three tests: the year and the month, the statuses, and the duplicates.
+
+- **Expected:** the years are 2004, 2005, and 2006, and the months 7, 7, and missing; the statuses are `"established"`, missing, and `"established"`; the keys kept are 1, 2, and 3. Record 4 has an excluded status, and record 5 is at the same place on the same date as record 1.
+
+### `summarise_records()`
+
+| year | status | record_type |
+|---:|---|---|
+| 2000 | established | Literature |
+| 2000 | established | Literature |
+| 2000 | *(missing)* | Literature |
+| 2001 | *(missing)* | Specimen |
+
+- **Expected:** three rows: 2000, `"established"`, `"Literature"`, 2 records; 2000, missing, `"Literature"`, 1 record; 2001, missing, `"Specimen"`, 1 record. The records with no status form a group of their own.
+
+### `summarise_front()`
+
+Two records at longitude −82: one at latitude 42 in 2000, the introduction point, and one at latitude 43 in 2002. Use `probs = 1`, so that the front is the farthest record.
+
+- **Expected:** one row per year, 2000, 2001, and 2002. The front is 0, 0, and 111.19 km: one degree of latitude on a sphere of radius 6371 km is 6371 × π / 180 = 111.19 km. The change is missing, 0, and 111.19.
+
+### `summarise_spread()`
+
+| hybas_id | year |
+|---|---:|
+| A | 2000 |
+| A | 2002 |
+| A | 2003 |
+| B | 2002 |
+| C | 2005 |
+
+- **Expected:** one row per year from 2000 to 2005; `new_watersheds` is 1, 0, 1, 0, 0, 1, and `watersheds` 1, 1, 2, 2, 2, 3. A is reached once, in 2000, however many times it is recorded after.
+- **Second test:** add a record with no watershed (in 1990): the result must not change.
+
+### `fit_spread()`
+
+A made-up spread that follows a logistic curve exactly, rounded to whole numbers: `watersheds = round(100 / (1 + exp((2005 - year) / 4)))`, for every year from 1990 to 2020.
+
+- **Expected:** the fit recovers the curve: `asym` close to 100, `xmid` close to 2005, and `scal` close to 4.
+
+### Check the tests
+
+- **Expected:** `devtools::test()` ends with `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 17 ]`: 9 tests, 17 expectations. If your count differs, find which tests you have that are not on this sheet, and why.
+- **Break it:** in `R/clean_occurrences.R`, comment out the line that removes the duplicates, and run the tests again. The three tests of `clean_occurrences()` fail: they share the same input, so the duplicate left in changes every result. A test that passes whatever the code does tests nothing. Put the line back, and check that the tests pass again.
+
+## The manuscript draft
+
+The draft, `manuscript/index.qmd`, already has its title and introduction. You fill in the Methods, the Results, and the use of AI. Claude drafts; you check every sentence. A draft that reads well is not a draft that is right.
+
+### Methods
+
+Ask Claude to draft the Methods from `R/` and `analysis/run.R`, then check each sentence against the code. They must state:
+
+- the data: the round goby records of the NAS database, frozen on December 3, 2026, with each record's HydroBASINS watershed;
+- the cleaning rules: the dates made real dates, with the year and, when the date gives one, the month, the province codes, the statuses removed (and that records with no status are kept), and the duplicates;
+- the record counts, by year, status, and record type;
+- the front: the introduction point, the great-circle distance, and the 95th percentile of the distances up to each year;
+- the watersheds: the first year in each, the count each year, and the logistic fit with its correlation between years.
+
+**Check:** every rule in the text is in the code, and every rule in the code is in the text. A rule the code does not apply is a typical AI mistake: it sounds right.
+
+### Results
+
+Ask Claude to draft the Results with the figures `outputs/front.png` and `outputs/spread.png`, reading every number from the files of `outputs/` in a setup chunk at the top of the draft. Then review them:
+
+- **No number typed:** every number in the text is computed inline from `outputs/`.
+- **No cause:** the records show where and when the round goby was reported, not why it spread or slowed.
+- **Presence, not abundance:** more records in a year means more reports, not more fish.
+- **The last year is incomplete:** 2026 has 9 records, against 680 in 2025. That is not a collapse.
+- **Uncertainty:** the fitted values come with their standard errors.
+- **A flat front is not the end of the invasion:** from 2017 to 2026, the front moved by 3 km a year at most, but the records reached 34 new watersheds.
+
+**Expected numbers**, to check your text against:
+
+| | Value |
+|---|---|
+| Records kept | 13,058, from 1990 to 2026 |
+| Busiest year | 2021, with 1,109 records |
+| Records of 2025 and 2026 | 680 and 9 |
+| From the literature | 12,172 of 13,058 |
+| Personal communications in the 1990s | 248 of 344 |
+| Front | 23 km in 1990, 879 km in 2026 |
+| Its two largest moves | 398 km in 1993, 302 km in 2003 |
+| Its largest move in the last ten years | 3 km |
+| Watersheds reached | 208 by 2026, of which 34 from 2017 to 2026 |
+| Logistic fit | `asym` 211 (± 6.4), `xmid` 2006.8 (± 0.6), `scal` 5.46 (± 0.45) |
+
+### Use of AI
+
+Write the AI-use statement yourself, or have Claude draft it and correct it. It names the tool, what it was used for (the code, the tests, the drafts of the Methods and Results), and what you did yourself: planned each function, worked out the expected results of the tests, reviewed every change, and checked the Methods against the code and the Results against the outputs. It claims nothing you did not do.
+
+### Render
+
+Add the last step of `run.R`:
+
+```r
+quarto::quarto_render("manuscript")
+```
+
+- **Expected:** the draft is written to `manuscript/_manuscript/`, as `index.html` and `index.docx`.
+
+## End of Day 2
+
+Empty `data-raw/` and `outputs/`, run `devtools::test()`, then `source("analysis/run.R")`. The tests pass, every file of `outputs/` comes back, and the manuscript draft renders with your Methods, Results, and use of AI. Then commit and push.
+
+# New analysis · Day 2, 11:00–12:00
+
+Pick one question and answer it with the whole method, without a sheet: plan it with Claude, review the plan, write the function and its test, add the step to `run.R`, and add a paragraph and a figure or a table to the Results. Nobody gives you the expected numbers: work out on a small made-up input what your function must return, and decide yourself what to do with the records that do not fit.
+
+## Seasonal pattern
+
+In which months of the year is the round goby recorded? Use the `month` column of step 2. 124 records give only a year, and have no month: decide what to do with them, count them, and say it in the Methods. Does the pattern say when the fish is around, or when people go out and look?
+
+## How sensitive is the front?
+
+The front of step 4 is the 95th percentile of the distances (`probs = 0.95`). Compute it with other values, for example 0.5, 0.95, and 1, and plot them together. How much of the answer, how far and how fast the round goby went, depends on that choice? Which value would you defend in the Methods, and why?
+
+## Status over time
+
+What did the records report about the population, year after year? Using the summary of step 3, follow the share of records reported as `established`, `unknown`, and with no status. Records with no status are most of the file: are they a status of their own, or missing information? Your answer decides how you plot and describe them.
