@@ -376,6 +376,7 @@ For one row, the network runs a chain of weighted sums and activations:
 [Package: `{nnet::nnet()}` for the weights, the calculation itself by hand in base R]{.small}
 
 ::: {.notes}
+-  Feedforward means information moves one way only: from the inputs, through any hidden layers, to the output, with no loops. A perceptron multiplies each input by its weight, adds them up with a bias, and puts the sum through a step function to get 0 or 1. Nothing is sent back into the neuron. That's the difference from a recurrent network, which feeds its outputs back in at the next step so it can handle sequences like text. Training does send errors backwards (backpropagation) to adjust the weights, but making a prediction is still one forward pass
 - Same row as the first row of the data table shown earlier. The numbers come from the fitted weights (`coef(nn)`); the script checks the hand calculation against `predict()`.
 - Left: each hidden neuron computes its own weighted sum `z` of the 6 inputs, and the sigmoid squeezes it between 0 and 1. Far from 0, the neuron is "off" (≈ 0) or "on" (≈ 1); near 0, it responds gradually.
 - Right: each output computes a weighted sum of the 5 hidden values; the softmax exponentiates the three sums and divides by their total, so they become probabilities that sum to 1. The largest sum wins by a wide margin.
@@ -397,6 +398,30 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
+## Neural network
+
+![Multi-layer perceptron: an input layer, two hidden layers and an output layer, every neuron connected to every neuron of the next layer](fig/mlp_architecture.png)
+
+::: {.notes}
+- A multi-layer perceptron (MLP) stacks perceptrons in layers. Each neuron computes a weighted sum of its inputs plus a bias, then applies a non-linear function σ (sigmoid, ReLU, ...).
+- Feedforward: information flows one way, from inputs to outputs; no neuron receives its own output back.
+- The network on `obs2` was an MLP with one hidden layer (6 → 5 → 3); "deep" learning means many hidden layers.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+## Neural network
+
+![Recurrent neural network: the hidden state loops back on itself (left); unrolled over time, it reads a sentence one word at a time and predicts the next word, reusing the same weights at every step (right)](fig/rnn_architecture.png)
+
+::: {.notes}
+- Unlike a feedforward network, a recurrent network (RNN) feeds its hidden state back in: h~t~ depends on the current input x~t~ (weights U) and on the previous state h~t−1~ (weights W). The state is the network's memory of what it has read so far.
+- Unrolled, it is a deep feedforward network with one layer per time step, all sharing the same weights U, W, V.
+- Made for sequences: text, speech, time series. Here it predicts the next word, the task language models are trained on.
+- Limits: steps are computed one after the other (slow to train), and the memory of early words fades over long sequences. Transformers (2017) replaced recurrence with attention, the basis of today's LLMs.
+:::
+
+
 ## 2012
 
 
@@ -407,28 +432,21 @@ Alex Krizhevsky
 > Starting in 2010, in field after field, deep neural networks have been causing the same disruption in computer science communities dealing with signals, voice, speech, or text. A machine learning method proposing the “rawest” possible processing of inputs, eliminating any explicit modelling of data features and optimizing prediction based on enormous sets of examples has produced spectacular results. A simple way of thinking about this upheaval is to describe it as the transition from hypothetical-deductive machines to inductive machines (Figure 1).
 
 
+## Fine tuning
+
+
+## The ULMFiT 3-step approach
+
+
 
 ## Agentic AI
 
+- Claude/Codex
+- https://mitsloan.mit.edu/ideas-made-to-matter/agentic-ai-explained
+-  breaks down how autonomous agents differ from standard chatbots
 
 
 
-# Claude Code on raw data
+## The larger the better
 
-[Exercise]{.kicker}
-
-[In an empty folder holding only sites.csv, the same one-line request for everyone, then the debrief: who made the decisions, and where is the code?]{.lead}
-
-## A slide title that states a message
-
-- To write.
-
-
-
-
-
-# AI and us
-
-[Discussion]{.kicker}
-
-[What would you never delegate to an AI? How would you know you understood a result Claude produced?]{.lead}
+##
