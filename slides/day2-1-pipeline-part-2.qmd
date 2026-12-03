@@ -7,24 +7,188 @@ footer: "Reproducible research with R and AI · Day 2"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-939. Copy layouts from _template.qmd. Each slide title states a message. -->
-
 # Testing what Claude wrote
 
 [Talk and hands-on]{.kicker}
 
-[Write down what a function must return, have Claude write the tests from it, review them, and run devtools::test().]{.lead}
+[Write down what a function must return, have Claude write the tests from it, review them, and run `devtools::test()`.]{.lead}
 
-## A slide title that states a message
+<!-- Slides of CST-939. Copy layouts from _template.qmd. Each slide title states a message. -->
+<!-- Nothing may come before the first heading: Quarto would make it an empty slide. -->
+<!-- Expected results come from exercises/pipeline.qmd. Change them there first. -->
 
-- To write.
+## A test states the right answer, so a later change cannot alter it unnoticed
 
-# Drafting the manuscript methods from the code
+- A test runs a function on a **small made-up input** and compares the result with **the answer you expect**.
+- Later, Claude changes the function for another reason: if a result moves, **the test fails**.
+- Writing a test takes **knowing the right answer first**. That is your part.
+- Claude writes the test code from your input and your answer. **You review it**, like any other change.
+
+::: {.flag .push label="Rule"}
+An expected value copied from the function's own output tests nothing: it checks that the function agrees with itself.
+:::
+
+## On paper first: what must `clean_occurrences()` return?
+
+| `key` | `date` | `status` | `decimalLatitude` |
+|---|---|---|---:|
+| 1 | 2004-7-15 | established | 42 |
+| 2 | 2005-7 | *(missing)* | 43 |
+| 3 | 2006 | established | 44 |
+| 4 | 2007-1-1 | failed | 45 |
+| 5 | 2004-7-15 | established | 42 |
+
+[All five records are in Michigan, from the literature, in the same watershed, at longitude −86.]{.small}
+
+::: {.panel .push}
+Which records are kept? What are their years, months, and statuses? Write it down before you open Claude.
+:::
+
+::: {.notes}
+Answer, from the exercise sheet: keys 1, 2, 3 are kept. Years 2004, 2005, 2006; months 7, 7, and missing (2006 gives only a year: missing, not January). Statuses "established", missing, "established". Record 4 has an excluded status; record 5 is at the same place on the same date as record 1. Give a minute, then ask a few people before showing the sheet.
+:::
+
+## Testing adds one step to the loop: the answer comes first
+
+1. **Work out the expected result yourself, on paper.**[From the made-up input of the sheet.]{.sub}
+2. **Ask Claude to write the test from your input and your answer.**[In `tests/testthat/test-<function>.R`. Tell it not to run the function to find the expected values.]{.sub}
+3. **Read the test.**[Are the expected values yours? Is there a test you did not ask for? Remove any test you cannot explain.]{.sub}
+4. **Run `devtools::test()`, and read the warnings, not only the PASS count.**[Then compare your count of tests with the sheet's.]{.sub}
+5. **Break the code, and see the test fail.**[Comment out a line the test depends on, run the tests, then put the line back.]{.sub}
+6. **Commit.**[The tests, with a message saying what they check.]{.sub}
+
+::: {.flag .push label="Checklist · Tests"}
+An expected value copied from the function's output; a test nobody asked for. Work out the result yourself; break the code and see the test fail.
+:::
+
+## Passing tests are not the end of the review
+
+:::: {.columns}
+::: {.column}
+### Caught while building this pipeline
+
+- **The tests passed, with 5 warnings.** Claude had used `case_match()`, deprecated in the installed dplyr. The result was right; only reading the warnings showed it.
+- **Missing values read as text.** In `run.R`, `na = ""` turned the missing months into the string `"NA"`. The numbers came out right by luck. No test could catch it: the reading is in `run.R`, not in a function of `R/`. Only a warning showed it.
+:::
+::: {.column}
+### What a test cannot tell you
+
+- Whether **the rule itself is right** for these data. A test checks what you decided.
+- Anything about the cases **you did not write down**.
+- Whether a function with **no test** still works.
+:::
+::::
+
+::: {.panel .push}
+Tests make your decisions explicit and keep them in place. Deciding well is still your job.
+:::
+
+::: {.notes}
+Both examples are real mistakes Claude made while we built the reference pipeline: entries 1 and 2 of notes/demo-mistakes.md. Entry 4 (the duplicate rule) is another instance of "a test checks what you decided": the tests passed, the rule as written was wrong for these data. Use it only once the sheet's duplicate rule is settled.
+:::
+
+# Drafting the manuscript from the code
 
 [Hands-on]{.kicker}
 
-[Claude drafts the methods from the code; participants check every sentence against it and add an AI-use statement.]{.lead}
+[Claude drafts the Methods and the Results from the code and `outputs/`; you check every sentence and add an AI-use statement.]{.lead}
 
-## A slide title that states a message
+## Claude drafts the Methods from the code; you check every sentence against it
 
-- To write.
+:::: {.columns}
+::: {.column}
+### The Methods must state
+
+- The data: the NAS records, the date of the frozen file, and the watershed of each record.
+- The cleaning rules, including what is kept.
+- The record counts by year, status, and record type.
+- The front: the introduction point, the distance, the quantile.
+- The watersheds, and the logistic fit with its correlation between years.
+:::
+::: {.column}
+### How to check
+
+- Open `R/` next to the draft, and **match each sentence to a line of code**.
+- **Every rule in the text is in the code**, and every rule in the code is in the text.
+- Methods describe **what the code does**, not what such an analysis usually does.
+:::
+::::
+
+::: {.flag .push label="Typical AI mistake"}
+A step the code does not apply, described in the Methods. It sounds right, so nobody looks for it.
+:::
+
+## The Results report what the records show, not why
+
+- **No number typed:** every number in the text is computed inline from `outputs/`.
+- **No cause:** the records show where and when the round goby was reported, not why it spread.
+- **Presence, not abundance:** more records in a year means more reports, not more fish.
+- **The last year is incomplete:** a drop in 2026 is not a collapse.
+- **Uncertainty:** fitted values come with their standard errors.
+- **A flat front is not the end of the invasion:** the records keep reaching new watersheds.
+
+::: {.flag .push label="Checklist · Claims"}
+Check every sentence against the code and `outputs/`. A draft that reads well is not a draft that is right.
+:::
+
+## Publishers want AI-written code disclosed in the Methods
+
+| Publisher | On code written with AI | Where to disclose |
+|------|------|------|
+| **Elsevier** | "declare this in detail in the Methods section" | The Methods; writing help in a declaration "immediately before the references" |
+| **Wiley** | Disclosure required for "code development, and data analysis" | The Methods; drafting help in the Acknowledgments |
+| **Taylor & Francis** | Allowed "as long as it has been reviewed and verified by the author for accuracy" | A disclosure statement, and the Methods: "The methods section must also fully detail the use of generative AI" |
+
+::: {.flag .push label="Springer Nature"}
+Not permitted: "Writing results or discussion independently". Requires caution: "drafting sections based on author input".
+:::
+
+::: {.notes}
+Every quote was checked verbatim on the publisher's page on 2026-12-03: notes/references-ai-policies.md. Sage, Canadian Science Publishing, and the nature.com policy page could not be read by our tools (blocked or login): they are not on the slide. The Springer Nature quotes come from its "AI Use in Manuscript Preparation" page, which sets the Green / Amber / Red framework.
+Wiley's own guidance gives an example statement that names Claude: "Analysis scripts for regression models were generated using Claude 3.5 Sonnet (accessed June 2025). All AI-generated code was reviewed, tested, and revised by the authors, who confirmed accuracy and reproducibility of results."
+:::
+
+## The AI-use statement: what the tool did, and what you did
+
+:::: {.columns}
+::: {.column}
+[In the Methods]{.kicker}
+
+::: {.panel}
+The R code of the analysis and its tests were written with Claude Code (Anthropic; model [name], [dates]). The authors planned each function, worked out the expected results of the tests, and reviewed every change before committing it. The code and its history are at [repository URL].
+:::
+:::
+::: {.column}
+[In the Use of AI section, before the references]{.kicker}
+
+::: {.panel}
+We used Claude Code (Anthropic) to draft the Methods and Results from our code and its outputs. We checked every sentence against the code and the outputs, wrote the interpretation ourselves, and take full responsibility for the content.
+:::
+:::
+::::
+
+- **Name the tool**, and what it was used for. **Say what you did yourself**, and claim nothing you did not do.
+- **Check your journal:** Elsevier wants the declaration before the references; Wiley, in the Acknowledgments.
+
+## End of the morning: tests pass, outputs come back, the draft renders
+
+1. **Add the last step of `run.R`:** `quarto::quarto_render("manuscript")`.
+2. **Restart R, and empty `data-raw/` and `outputs/`.**
+3. **Run `devtools::test()`:** every test passes.
+4. **Run `source("analysis/run.R")`:** every file of `outputs/` comes back, and the draft renders with your Methods, Results, and use of AI.
+5. **Commit and push.**
+
+::: {.flag .push label="At 11:00"}
+A new question, with the whole method and without a sheet. Behind? That block is your time to finish.
+:::
+
+## Policies change: cite the page you read, and when
+
+::: {.tight}
+- Elsevier. Generative AI policies for journals. Policy updated June 2026. <https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals>
+- Springer Nature. AI use in manuscript preparation. <https://www.springernature.com/gp/policies/editorial-policies/ai-manuscript-preparation>
+- Taylor & Francis. Using artificial intelligence (AI) in your research and manuscript preparations. <https://authorservices.taylorandfrancis.com/editorial-policies/using-ai-in-your-research-and-manuscript-preparations/>
+- Wiley. Using AI tools in your research. <https://www.wiley.com/en-us/publishing/article/ai-guidelines>
+:::
+
+[All pages read on December 3, 2026.]{.small}
