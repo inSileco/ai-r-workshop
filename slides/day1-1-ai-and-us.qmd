@@ -13,7 +13,7 @@ format: insileco-revealjs
 
 [Welcome]{.kicker}
 
-[Round of introduction]{.lead}
+[Round of introduction + why are you here? + are you using AI?]{.lead}
 
 
 ## About this workshop
@@ -47,22 +47,10 @@ format: insileco-revealjs
 :::
 
 
-## What are your AI usage?
-
-- How frequently?
-- Do you talk about it?
-- How do you feel about it?
-
-
-## Before we start
-
-- Everyone copies the template and clones it from Positron
 
 
 
-
-
-# Historical eleemnts about AI
+# Historical elements about AI
 
 [Talk]{.kicker}
 
@@ -71,41 +59,57 @@ format: insileco-revealjs
 
 ## Founding fathers -- 1940's
 
+::: {.fragment}
 - Alan Turing: *computation theory*
     - *On Computable Numbers, with an Application to the Entscheidungsproblem*.(1937): Turing's machine (universal computing machine)
     - *Intelligent Machinery* (1948) --> Can a machine think?
     - *Computers and intelligence* (1950) --> Turing test (imitation game)
+:::
+
+
+::: {.fragment}
+- **Claude** Shannon
+    - A Mathematical Theory of Communication (1948)
+        - Shanon entropy
+        - how information can be trasmitted to noisy channel
+        - compression and redundancy
+:::
+
+::: {.fragment}
 
 - Norbert Wiener
     - *Cybernetics: Or Control and Communication in the Animal and the Machine* (1948)
     - Machine-to-machine communication:
     - feedback loop
 
-- **Claude** Shannon
-    - A Mathematical Theory of Communication (1948)
-    - > If the base 2 is used the resulting units may be called binary digits, or more briefly bits, a word suggested by
-    J. W. Tukey (Bell Lab's -> S --> R)
+:::
 
 
-## Founding papers
+
+## Neuron and Turing machine
 
 - McCulloch and Pitts: *A Logical Calculus of the Ideas Immanent in Nervous Activity* 1942
 
-- a cyclic Nets (cneural networks.
-- cyclic net
-    - equivalence
-- every neuron does something simple but together that can achive
-just like electrical circuits (Shanon)
+- neuron -> 0/1 (activated/not activated; synaptic transmission)
+- a cyclic nets (net = neural networks) can  perform all logical functions
+- cyclic nets
+    - circles provide memeory
+    - equivalent to Turing machine
+
+- every neuron does something simple, but together that can achieve a lot
+- just like electrical circuits (Shannon)!
+
 
 
 ## Founding fathers -- 1950 the Darthmouth workshop
 
+- McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon
+
 > We propose that a 2-month, 10-man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College in Hanover, New Hampshire.
 
-They got 7,500$ from the Rockefeller foundation
+- They got 7,500$ from the Rockefeller foundation
 
-- McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon coined the term "artificial intelligence" rather than automata studies
-
+- McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon coined the term "artificial intelligence"; automata studies
 
 - <https://en.wikipedia.org/wiki/Dartmouth_workshop>
 - <https://raysolomonoff.com/dartmouth/>
@@ -140,6 +144,29 @@ TD-GAMMON in 1992, one of the world’s best backgammon players [33], and AlphaG
 Written in FORTRAN, their “geometry machine” program is regarded as one of the first AI programs that could perform a task as well as a human
 :::
 
+
+
+## AI definitions
+
+
+- Minsky:
+
+> “the science of making machines do things that would require intelligence if done by men”
+
+- McCarthy:
+
+> "the science and engineering of making intelligent machines"
+
+
+
+
+## AI definitions
+
+![Adapted from <https://www.instagram.com/p/DHyIdR4pkTy/>
+](fig/ia_all.png)
+
+
+
 ## A Brief History of AI
 
 ![Adapted from Toosi et al. A Brief History of AI: How to Prevent Another Winter (A Critical Review) (2021). <https://doi.org/10.1016/j.cpet.2021.07.001>.](img/three_tildes.png)
@@ -154,85 +181,67 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 -. The US government, by establishing the Microelectronics and Computer Technology Corporation in 1982, revived AI research in hardware, chip design, and software research.
 :::
 
-## AI definitions
-
-Minsky:
-
-> “the science of making machines do things that would require intelligence if done by men”
-
-McCarthy:
-
-> "the science and engineering of making intelligent machines"
-
-
-## God fathers of AI
-
-Jointly won the 2018 ACM A.M. Turing Award for foundational breakthroughs in deep learning and neural networks
-
-- Geoffrey Hinton (UoT)
-     - backpropagation (1986)
-     - Boltzmann machines
-     - Deep Belief Networks
-     - AlexNet
-- Yann LeCun
-    - [Convolutional Network Demo](https://www.youtube.com/watch?v=H0oEr40YhrQ)
-
-- Yoshua Bengio
 
 
 
-## November 30, 2022
+## ChatGPT 3.5
 
-when NVIDIA released the GeForce 256 and marketed it as the world's first GPU.
-- general law
+<hr>
+<hr>
 
-ChatGPT
+::: {.fragment}
 
-- https://www.instagram.com/p/DHyIdR4pkTy/
+### December 2015: Sam Altman, Elon Musk, Greg Brockman, and Ilya Sutskever funded OpenAI
 
-:::{.notes}
-• 1990s: Dedicated 2D and 3D graphics accelerators became common for PCs, workstations, and consoles. For example, the Mitsubishi 3Dpro/2MP (used in ATi's FireGL 4000) arrived in 1997 with transform and lighting capabilities.
-• 1999: The GeForce 256 integrated hardware transform and lighting directly on a single consumer chip, cementing the modern definition of a GPU
+:::
+
+<hr>
+
+::: {.fragment}
+
+### June 2018: ChatGPT 1
+
+- Radford, Alec, Karthik Narasimhan, Tim Salimans, and Ilya Sutskever. *Improving Language Understanding by Generative Pre-Training*. 2018. <https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf>
+
+:::
+
+<hr>
+
+::: {.fragment}
+
+### December 29, 2020: Dario Amodi leaves Open AI
+
+### January, 2021: Dario Amodi co-founds Anthropic
+
 :::
 
 
+<hr>
 
-## Now
 
+::: {.fragment}
 
-https://ai-timeline.org/
+### November 30, 2022: ChatGPT 3.5 released <https://openai.com/index/chatgpt/>
 
-- AGI: Artificial Gneral Intelligence
-- Agentic AI
-- Erdos probels
-- OpenAI agents hack Huggin Face
-- Navier & Stokes
-- pub / image everywhere
-- Anhropic in
-
-## Now
-
-![From Artificial Intelligence Index Report 2025; <https://hai.stanford.edu/ai-index/2025-ai-index-report/economy>](slides/img/AI_invest.png)
-
-## Now
-
-- more frequent AI hack
-    - https://www.cbc.ca/news/canada/livestory/cyberattack-canadian-federal-government-black-october-ai-assisted-9.7442930
-Push back againt data centers
-- gruond is shaking after massive change, post pertubation ripples.
-
-:::{.notes}
-- facts only
-- Jeremy Howard on Machine Learning Street Talk
-Machine Learning Street Talk https://www.youtube.com/watch?v=dHBEQ-Ryo24
-- Mathematics https://www.youtube.com/watch?v=IRJDwtAreB4
 :::
 
 
+## Timeline
 
-# How does it work
+### <https://ai-timeline.org/>
 
-[Raw data and computational power]{.lead}
+- OpenAI / Hugging Face hacking incident: <https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/>
+- September 8th, Navier-Stokes probelm solved: https://openai.com/index/navier-stokes-solution/
+- November 19, 2026: Anthopic IPO (https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic)
+
+
+
+
+
+
+# How does it work?
+
+[Raw data, a lot. Computational power, a lot.]{.lead}
 
 
 ## Classical regressions
@@ -383,6 +392,39 @@ For one row, the network runs a chain of weighted sums and activations:
 - Training (`nnet` uses the BFGS optimiser): minimise the cross-entropy, −log P(observed category) summed over rows, plus the weight decay penalty (decay × sum of squared weights).
 :::
 
+## Neural network fit
+
+![The `obs2` network at three moments of its training by mini-batches of 10 rows: line width = size of the weight, colour = sign; loss and accuracy on the 100 rows](fig/neural_network_training.png)
+
+[Base R: mini-batch gradient descent written by hand, since `{nnet::nnet()}` fits all the rows at once]{.small}
+
+::: {.notes}
+- Same network as before (6 → 5 → 3, sigmoid then softmax), trained step by step: shuffle the rows, cut them into batches of 10; for each batch, forward pass, cross-entropy loss, backpropagation, and every weight moves a small step against its gradient (learning rate 0.5). 10 batches = one pass over the data (an epoch); 200 epochs = 2,000 batches.
+- Batch 1: the weights are still the random starting values, all small; the network guesses (40%, about the share of the most common category).
+- Batch 50 (5 epochs): a few weights grow, mostly from `var4`–`var6`; loss 0.62, accuracy 75%.
+- Batch 2,000: large weights from `var4`–`var6`, while those from the noise inputs (`var1`–`var3`, shaded) stay thin: the network found the useful variables by itself. Loss 0.02, accuracy 100%: on the rows it was trained on, so an optimistic figure (cross-validation gave 93%).
+- An LLM learns the same way, with batches of millions of tokens and billions of weights.
+- Script: `scripts/neural_network_training.R`.
+:::
+
+
+## Neural network: activation functions
+
+![Common activation functions: the non-linear function a neuron applies to its weighted sum z, with its formula and where it is typically used](fig/activation_functions.png)
+
+[In R: `{nnet::nnet()}` uses the sigmoid; `{torch}` offers them all (`nnf_sigmoid()`, `nnf_tanh()`, `nnf_relu()`, `nnf_leaky_relu()`, `nnf_gelu()`)]{.small}
+
+::: {.notes}
+- Every neuron computes a weighted sum z, then applies one of these functions. Without them, stacking layers would still give one weighted sum, i.e. a linear model: the activation is what lets a network bend.
+- Step: the original perceptron, on or off. It cannot be trained by gradient descent (its slope is 0 everywhere), hence the smooth versions.
+- Sigmoid (green): the one in our `nnet` example, between 0 and 1. Tanh: same S shape, between −1 and 1, centred on 0; classic in recurrent networks.
+- Problem with S shapes in deep networks: far from 0 the curve is flat, the slope is almost 0, and the error signal fades as it goes back through many layers (vanishing gradient).
+- ReLU: 0 below 0, z above. Cheap to compute and does not flatten for large z; it made deep networks (AlexNet, 2012) practical and is the default in CNNs.
+- Leaky ReLU: a small slope below 0 (0.1 here for visibility, often 0.01) so a neuron never gets stuck at 0. GELU: a smooth ReLU (z times the normal CDF), used in GPT and BERT.
+- Script: `scripts/activation_functions.R`.
+:::
+
+
 ## Neural network
 
 ![Neural network on `obs2`: fitted weights, cross-validated confusion matrix, and predicted P(`obs2` = "cat1") along `var4`](fig/neural_network_obs2.png)
@@ -398,7 +440,7 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
-## Neural network
+## Neural network MLP
 
 ![Multi-layer perceptron: an input layer, two hidden layers and an output layer, every neuron connected to every neuron of the next layer](fig/mlp_architecture.png)
 
@@ -407,10 +449,92 @@ For one row, the network runs a chain of weighted sums and activations:
 - Feedforward: information flows one way, from inputs to outputs; no neuron receives its own output back.
 - The network on `obs2` was an MLP with one hidden layer (6 → 5 → 3); "deep" learning means many hidden layers.
 - Script: `scripts/neural_network_architectures.R`.
+- https://www.linkedin.com/pulse/activation-functions-heba-al-haddad/
 :::
 
 
-## Neural network
+## Convolutional Neural Networks (CNN)
+
+![One convolution layer on a handwritten "3": each 3 × 3 filter slides over the image and gives a feature map, ReLU keeps the positive responses, max pooling halves the size](fig/cnn_convolution.png)
+
+::: {.notes}
+- A filter is a small grid of weights (here 3 × 3). It slides over the image; at each position, multiply each pixel by the weight on top of it and add up: one number, one pixel of the feature map (worked example at the bottom, for the green window).
+- Same filter everywhere in the image: 9 weights only, whatever the image size, and a vertical edge is detected wherever it is.
+- One feature map per filter: the first filter responds to vertical edges (strokes of the right side of the "3"), the second to horizontal edges (the three bars). Green = positive response, dark = negative.
+- ReLU, max(0, x): the activation function of modern networks (instead of the sigmoid of `nnet`); keeps only the positive responses.
+- Max pooling: keeps the maximum of each 2 × 2 block, so the map is 4 times smaller but the feature is still there, a little less sensitive to its exact position.
+- Here the filters are set by hand (Sobel filters). In a CNN, their weights are learned from the data, like the weights of `nnet`: the network finds by itself which edges and motifs are useful.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+
+
+## More than 2 layers: deep learning
+
+![A convolutional neural network (CNN) reading a handwritten digit: each layer builds on the features of the previous one, from pixels to edges, motifs, parts, and the digit](fig/deep_network_architecture.png)
+
+[Deep networks in R: `{torch}`, `{keras3}`]{.small}
+
+::: {.notes}
+- Deep learning = many hidden layers, each one learning features from the features of the previous layer. Nobody tells the network what an edge or a loop is: it learns them from labelled examples.
+- Convolution: a small filter (here 3 × 3) slides over the image and computes a weighted sum at each position, giving one feature map per filter. The same few weights are reused everywhere in the image, which keeps the number of weights manageable.
+- The first map is real: the digit convolved with a vertical-edge filter (Sobel), dark where the strokes have vertical edges. Deeper maps (layers 2–3) are drawn empty: their features (motifs, parts) are only learned in a trained network.
+- At each step the maps get smaller (fewer pixels) but more numerous (more features); a dense layer then combines them, and a softmax gives one probability per digit, exactly like the outputs of our `nnet` network.
+- Scale: our `nnet` network had 1 hidden layer and 53 weights. AlexNet (2012, next slide) had 8 layers (5 convolution + 3 dense), about 60 million weights, trained on 1.2 million images with GPUs.
+- Script: `scripts/neural_network_architectures.R`.
+On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
+- In total it has about 60 million weights and needs roughly 0.7 billion multiply-adds per image.
+- Its convolution layers hold only about 5–10% of the weights but do about 90% of the computation.
+- Its fully connected layers at the end hold most of the weights but do little of the computation.
+- A single fully connected layer of 4,096 neurons on the raw image would need about 600 million weights, ten times the whole of AlexNet, for that one layer alone.
+:::
+
+
+## CNN
+
+- One of the main reason to develop CNN was to automate the reading of banck check
+
+-  **Lecun, Y.**, L. Bottou, **Y. Bengio**, and P. Haffner. “Gradient-Based Learning Applied to Document Recognition.” Proceedings of the IEEE 86, no. 11 (1998): 2278–324. https://doi.org/10.1109/5.726791.
+
+
+
+## ImageNet 2012: AlexNet Deep learning big win
+
+
+- ImageNet important copetition: model nust classify images
+- For several years:
+    - SIFT: in each small patch of the image, measure the direction of the edges and summarise them as a histogram. That's robust to lighting, size and small shifts.
+    - Encode: compare each patch to a "dictionary" of typical patches ("visual words"), and describe the image by how often each one appears, like counting words in a text. Fisher vectors are a refined version of this.
+    - Classify: only at this last step does a model learn from the data. It was typically a linear classifier such as an SVM, trained on those summaries.
+- team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton**
+    - Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. “ImageNet Classification with Deep Convolutional Neural Networks.” Communications of the ACM 60, no. 6 (2017): 84–90. https://doi.org/10.1145/3065386.
+    - beat them all by far using LeCun models...
+
+- Cardon, Dominique, Jean-Philippe Cointet, Antoine Mazières, and Liz Carey-Libbrecht. “Neurons Spike Back: The Invention of Inductive Machines and the Artificial Intelligence Controversy.” Réseaux No 211, no. 5 (2018): 173–220. https://doi.org/10.3917/res.211.0173.
+
+
+## GPU
+
+>  We trained the network for roughly 90 cycles through the
+training set of 1.2 million images, which took five to six days on two NVIDIA GTX 580 3GB GPUs
+
+
+- August 1999: NVDIA GeForce 256 and marketed it as the world's first GPU https://en.wikipedia.org/wiki/GeForce_256
+- https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
+- https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/
+- Cuda https://fr.wikipedia.org/wiki/Compute_Unified_Device_Architecture
+
+
+:::{.notes}
+• 1990s: Dedicated 2D and 3D graphics accelerators became common for PCs, workstations, and consoles. For example, the Mitsubishi 3Dpro/2MP (used in ATi's FireGL 4000) arrived in 1997 with transform and lighting capabilities.
+• 1999: The GeForce 256 integrated hardware transform and lighting directly on a single consumer chip, cementing the modern definition of a GPU
+:::
+
+
+
+
+## Recurrent neural network
 
 ![Recurrent neural network: the hidden state loops back on itself (left); unrolled over time, it reads a sentence one word at a time and predicts the next word, reusing the same weights at every step (right)](fig/rnn_architecture.png)
 
@@ -422,31 +546,144 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
-## 2012
+
+## Attention Is All You Need
+
+> The dominant sequence transduction models are based on complex recurrent or
+convolutional neural networks that include an encoder and a decoder. The best
+performing models also connect the encoder and decoder through an attention
+mechanism. We propose a new simple network architecture, the Transformer,
+based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
 
 
-Geek maximus
-Alex Krizhevsky
+- Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. “Attention Is All You Need.” Version 7. Preprint, arXiv, 2017. https://doi.org/10.48550/ARXIV.1706.03762.
 
 
-> Starting in 2010, in field after field, deep neural networks have been causing the same disruption in computer science communities dealing with signals, voice, speech, or text. A machine learning method proposing the “rawest” possible processing of inputs, eliminating any explicit modelling of data features and optimizing prediction based on enormous sets of examples has produced spectacular results. A simple way of thinking about this upheaval is to describe it as the transition from hypothetical-deductive machines to inductive machines (Figure 1).
 
 
-## Fine tuning
+## Transformers
+
+![A decoder-only transformer, as in LLMs: the same sentence as the RNN, read all at once; each layer combines masked self-attention and a feed-forward network (left). Attention: each word weighs the words before it (right, illustrative weights)](fig/transformer_architecture.png)
+
+::: {.notes}
+- Bottom: each word (in practice a token, a piece of a word) becomes a vector (embedding), plus its position in the sentence, since there is no more order built into the network.
+- Self-attention: each word produces a query (Q, what it looks for), a key (K, what it offers) and a value (V, what it passes on). The query of a word is compared with the keys of the others (QKᵀ), a softmax turns the scores into weights that sum to 1, and the word receives the weighted sum of their values.
+- Right: "on" spreads its attention mostly over "cat" and "sat", to predict "the". Masked: a word cannot look at the words after it, since it has to predict them. These weights are illustrative, not those of a trained model.
+- Multi-head: several attentions in parallel, each free to learn a different relation (grammar, meaning, references...). Then a feed-forward network (an MLP, like `nnet`) processes each word on its own. Residual connections and normalisation keep deep stacks trainable.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+## Transformers
+
+- × N layers: GPT-3 (2020) stacks 96 of them, 175 billion weights. Our `nnet` network: 53.
+- ChatGPT and Claude are both built on the transformer, and specifically on the decoder-only kind in your slide: they predict the next token from all the previous ones, one token at a time. Beyond that, the details are only partly public.
+
 
 
 ## The ULMFiT 3-step approach
 
 
+ULMFiT (Howard & Ruder, January 2018) was built on an LSTM, not a Transformer. Its three steps were:
+1. Pre-train a language model on general text (Wikipedia).
+2. Fine-tune that language model on text from the target domain (for example, movie reviews).
+3. Fine-tune a classifier on the labelled task.
 
-## Agentic AI
 
-- Claude/Codex
-- https://mitsloan.mit.edu/ideas-made-to-matter/agentic-ai-explained
--  breaks down how autonomous agents differ from standard chatbots
+:::{.notes}
+Jeremy Howard, a ULMFiT co-author, has pointed out that ChatGPT's three steps follow the same structure as ULMFiT's. The steps aren't identical, though: ULMFiT's second step adapts the model to a domain, ChatGPT's teaches it instructions, and the third steps differ too (a classifier versus RLHF).
+
+- Inductive transfer learning has greatly impacted computer vision, but existing approaches in NLP still require task-specific modifications and training from scratch. We propose Universal Language Model Fine-tuning (ULMFiT), an effective transfer learning method that can be applied to any task in NLP, and introduce techniques that are key for fine-tuning a language model. Our method significantly outperforms the state-of-the-art on six text classification tasks, reducing the error by 18-24% on the majority of datasets
+
+
+The Transformer architecture appeared in 2017, in the paper "Attention Is All You Need" by Vaswani et al. at Google. It was posted on arXiv in June 2017 and presented at NeurIPS that December.
+
+Its key idea was to drop recurrence (RNNs, LSTMs) and convolutions and rely only on self-attention. This let models process a whole sequence in parallel, so they could be trained at much larger scale. The paper applied it to machine translation.
+
+Milestones that followed:
+- 2018: GPT-1 (OpenAI) and BERT (Google), the first large pretrained Transformer language models.
+- 2019: GPT-2.
+- 2020: GPT-3, and Vision Transformers (ViT), which brought the architecture to images.
+- 2022: ChatGPT, built on GPT-3.5.
+
+In the figure, Transformers sit in the Deep Learning ring, and BERT, GPT and LLM are all built on them. If it would help the slide, I can add the year next to the label, for example "Transformers (2017)".
+
+:::
+
+
+## God fathers of AI
+
+Jointly won the 2018 ACM A.M. Turing Award for foundational breakthroughs in deep learning and neural networks
+
+- Geoffrey Hinton (UoT)
+     - backpropagation (1986)
+     - AlexNet
+     - Boltzmann machines (1983–1985). With Terry Sejnowski he created the Boltzmann machine, a network of stochastic units that learns a probability distribution over data. Its simpler form, the restricted Boltzmann machine, has random hidden units: the true latent variables mentioned earlier.
+
+     3. Deep belief networks and the deep learning revival (2006). Deep networks were considered untrainable until Hinton showed they could be pre-trained one layer at a time with stacked RBMs, the deep belief network. The same year, with Salakhutdinov in Science, he showed deep autoencoders reduce dimensions far better than PCA.
+
+- Yann LeCun (NYU)
+    - [Convolutional Network Demo](https://www.youtube.com/watch?v=H0oEr40YhrQ)
+    - "Efficient BackProp", 1998
+    -  Energy-based models:
+    - Founded Facebook AI Research (FAIR) in 2013 and was Meta's Chief AI Scientist. FAIR produced PyTorch (2016) and the open-weight Llama models (2023), which matter for the local LLMs session.
+
+- Yoshua Bengio (UdM)
+    - "A Neural Probabilistic Language Model"
+    - Why RNNs struggle with long sequences (1994)
+    - Attention (2014). Bahdanau, Cho & Bengio
+    - Founded Mila
+    Neural language models & NLP: In 2003, he laid groundwork for modern language models by showing neural networks can learn language patterns by predicting the next word, alongside work on word embeddings and machine translation.
+
+
 
 
 
 ## The larger the better
 
-##
+[From Kaplan, Jared, Sam McCandlish, Tom Henighan, et al. “Scaling Laws for Neural Language Models.” arXiv:2001.08361. Preprint, arXiv, January 23, 2020. https://doi.org/10.48550/arXiv.2001.08361.](fig/themorethebetter.png)
+
+
+
+## Number of operations
+
+Generating one token ≈ 2 operations per (active) weight: a multiplication and an addition.
+
+| | `nnet` on `obs2` | `qwen3.5:4b` | Good open model<br>DeepSeek-V3 | Frontier model |
+|---|---:|---:|---:|---:|
+| Weights used per token | 53 | 4 billion | 37 billion<br>(of 671 billion) | hundreds of billions? |
+| Operations per token | ~100 | ~10^10^ | ~10^11^ | ~10^12^ |
+| A 1,000-token answer | | ~10^13^ | ~10^14^ | ~10^15^ |
+| Training (total) | ~10^7^ | ~10^24^ ? | ~3 × 10^24^ | ~10^26^ |
+
+[By hand, at one operation per second: one token of `qwen3.5:4b` takes ~250 years, one token of a frontier model ~30,000 years.]{.small}
+
+[Sources: [Qwen3.5-4B model card](https://huggingface.co/Qwen/Qwen3.5-4B) · [DeepSeek-V3 technical report](https://arxiv.org/abs/2412.19437) · Epoch AI: [Grok 4](https://epoch.ai/data-insights/grok-4-training-resources), [GPT-5](https://epochai.substack.com/p/notes-on-gpt-5-training-compute), [compute trends](https://epoch.ai/trends/compute). Frontier sizes are not disclosed: orders of magnitude only.]{.small}
+
+::: {.notes}
+- Rule of thumb: a forward pass costs ≈ 2 × (active parameters) operations per token (multiply + add), plus attention, which grows with the length of the context. Training ≈ 6 × parameters × training tokens (forward + backward pass).
+- `qwen3.5:4b` (Alibaba, March 2026): a dense 4B model, the size that runs on a laptop with Ollama. 2 × 4 × 10^9^ ≈ 8 × 10^9^ operations per token. Training data not disclosed; if it saw about as many tokens as Qwen3 (36 trillion): 6 × 4 × 10^9^ × 36 × 10^12^ ≈ 10^24^, hence the "?".
+- DeepSeek-V3 (Dec. 2024): mixture of experts, 671B weights but only 37B used per token; trained on 14.8 trillion tokens, 2.8 million H800 GPU-hours (≈ $5.6M of rental, according to its authors).
+- Frontier (GPT-5, Claude, Gemini, Grok): sizes are not disclosed; "hundreds of billions of active weights" is an order of magnitude, not a fact. Epoch AI estimates: Grok 4 ≈ 5 × 10^26^ FLOP, the largest known run; GPT-5 ≈ 5 × 10^25^. Frontier training compute has grown about 5× per year since 2020.
+- Reasoning models write thousands of "thinking" tokens before answering: multiply the answer cost accordingly.
+- Scale: one GPU (H100) does ~10^15^ operations per second, so a frontier answer costs about a GPU-second; a frontier training run, ~10^26^ / 10^15^ = 10^11^ GPU-seconds, i.e. about 3,000 years of a single GPU, compressed into weeks or months on 100,000 GPUs.
+- Sources: Qwen3.5-4B model card (huggingface.co/Qwen/Qwen3.5-4B); DeepSeek-V3 technical report (arXiv 2412.19437); Epoch AI (epoch.ai, Grok 4 training resources; Notes on GPT-5 training compute; trends, Feb. 2026).
+:::
+
+
+
+
+## LLM
+
+- Lare model
+
+
+
+
+## Agentic AI
+
+- LLM + Tools
+- Claude/Codex
+- https://mitsloan.mit.edu/ideas-made-to-matter/agentic-ai-explained
+-  breaks down how autonomous agents differ from standard chatbots
+- Vde coding
