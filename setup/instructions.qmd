@@ -11,7 +11,7 @@ format:
 
 Set up your laptop before the workshop, which runs on December 10 and 11, 2026, at the University of Guelph. Setup takes about an hour, most of it downloads. There is nothing to read and no exercise.
 
-When you are done, run the setup check (step 10) and send its result through the setup form by **DATE**. If a step fails, write to **SUPPORT ADDRESS**, or join the online drop-in session on **DATE**.
+When you are done, run the setup check (step 10) and send its result through the setup form by **Tuesday, December 8**. If a step fails, write to [info@insileco.io](mailto:info@insileco.io).
 
 ## Requirements
 
