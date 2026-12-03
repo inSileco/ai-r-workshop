@@ -16,8 +16,8 @@ local({
     "pak", "gh", "jsonlite"
   )
 
-  # The two local models, pulled with Ollama
-  models <- c("SMALL-MODEL", "LARGE-MODEL") # set when the models are chosen (CST-929)
+  # The local model, pulled with Ollama
+  models <- "qwen3.5:4b"
 
   results <- list()
   record <- function(step, ok, detail = "", hint = "") {
@@ -82,22 +82,22 @@ local({
     record("Quarto", FALSE, "the quarto package is missing", "Run step 6 of the instructions again.")
   }
 
-  # 6. Ollama and the two models
+  # 6. Ollama and the local model
   tags <- attempt(suppressWarnings(jsonlite::fromJSON("http://localhost:11434/api/tags")))
   if (failed(tags)) {
     record("Ollama", FALSE, "not running",
-           paste("Install Ollama from https://ollama.com and open it (step 7 of the instructions).", restart_hint))
+           paste("Install Ollama and open it, or on Linux run: sudo systemctl start ollama (step 7 of the instructions).", restart_hint))
   } else {
     record("Ollama", TRUE, "running")
     pulled <- if (length(tags$models)) tags$models$name else character(0)
     absent <- models[!models %in% pulled & !paste0(models, ":latest") %in% pulled]
-    record("Local models", length(absent) == 0,
+    record("Local model", length(absent) == 0,
            if (length(absent)) paste("missing:", paste(absent, collapse = ", ")) else paste(models, collapse = ", "),
            paste0("In a terminal, run: ", paste0("ollama pull ", absent, collapse = " ; ")))
     if (length(absent) == 0 && requireNamespace("ellmer", quietly = TRUE)) {
       answer <- attempt(ellmer::chat_ollama(model = models[1], echo = "none")$chat("Reply with the single word OK."))
       record("Local model from R", !failed(answer),
-             if (failed(answer)) conditionMessage(answer) else trimws(as.character(answer)))
+             substr(trimws(if (failed(answer)) conditionMessage(answer) else as.character(answer)), 1, 100))
     }
   }
 

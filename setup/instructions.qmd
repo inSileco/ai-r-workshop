@@ -68,15 +68,22 @@ pak::pak(c(
 ))
 ```
 
-### 7. Ollama and the two local models
+### 7. Ollama and the local model
 
-1. Install [Ollama](https://ollama.com/download) and open it.
-2. In a terminal (in Positron: **Terminal > New Terminal**), pull the two models, about 4 GB together:
+Ollama runs a language model on your laptop. During the workshop, we use one model, Qwen 3.5 with 4 billion parameters (`qwen3.5:4b`).
+
+1. Install Ollama:
+   - **macOS and Windows:** download it from [ollama.com](https://ollama.com/download), install it, and open it. It keeps running in the background, with an icon in the menu bar (macOS) or the system tray (Windows). Open it again whenever you restart your laptop.
+   - **Linux:** in a terminal, run `curl -fsSL https://ollama.com/install.sh | sh`. It installs Ollama as a service that starts on its own.
+2. In a terminal (in Positron: **Terminal > New Terminal**), download the model, about 3.5 GB:
 
    ```sh
-   ollama pull SMALL-MODEL
-   ollama pull LARGE-MODEL
+   ollama pull qwen3.5:4b
    ```
+
+3. Check that it is there: `ollama list` shows `qwen3.5:4b`.
+
+If `ollama` reports that it cannot connect to the Ollama server, Ollama is not running: open the Ollama app, or on Linux run `sudo systemctl start ollama`. You do not need to run `ollama serve` yourself.
 
 ### 8. Claude Code
 
