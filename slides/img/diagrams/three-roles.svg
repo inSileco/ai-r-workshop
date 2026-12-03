@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470" font-family="Poppins, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#07485e"/>
+  </marker>
+  <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#9aa9b0"/>
+  </marker>
+</defs>
+<rect x="30" y="40" width="300" height="190" rx="14" fill="#dbefff" stroke="#a4d8ff" stroke-width="2.5"/>
+<text x="180" y="90.0" font-size="26" font-weight="600" fill="#07485e" text-anchor="middle">AI · architect</text>
+<text x="180" y="135.0" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">Drafts the plan</text>
+<text x="180" y="162.3" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">and the code</text>
+<rect x="450" y="40" width="300" height="190" rx="14" fill="#ebf8bf" stroke="#ceee60" stroke-width="2.5"/>
+<text x="600" y="90.0" font-size="26" font-weight="600" fill="#07485e" text-anchor="middle">Code · executor</text>
+<text x="600" y="135.0" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">R runs it the same</text>
+<text x="600" y="162.3" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">way every time</text>
+<rect x="870" y="40" width="300" height="190" rx="14" fill="#edf3f7" stroke="#396d7e" stroke-width="2.5"/>
+<text x="1020" y="90.0" font-size="26" font-weight="600" fill="#07485e" text-anchor="middle">Result</text>
+<text x="1020" y="135.0" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">Figures, tables,</text>
+<text x="1020" y="162.3" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">numbers in the paper</text>
+<line x1="330" y1="135" x2="446" y2="135" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="388" y="120.0" font-size="17" font-weight="400" fill="#396d7e" text-anchor="middle">writes</text>
+<line x1="750" y1="135" x2="866" y2="135" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="808" y="120.0" font-size="17" font-weight="400" fill="#396d7e" text-anchor="middle">produces</text>
+<text x="180" y="208.0" font-size="18" font-weight="600" fill="#9aa9b0" text-anchor="middle">not reproducible</text>
+<text x="600" y="208.0" font-size="18" font-weight="600" fill="#2e8b57" text-anchor="middle">reproducible</text>
+<text x="1020" y="208.0" font-size="18" font-weight="600" fill="#2e8b57" text-anchor="middle">reproducible</text>
+<rect x="30" y="330" width="1140" height="110" rx="16" fill="#07485e"/>
+<text x="600" y="378.0" font-size="26" font-weight="600" fill="#ffffff" text-anchor="middle">You · principal investigator</text>
+<text x="600" y="415.0" font-size="20" font-weight="400" fill="#ffffff" text-anchor="middle">Owns the question, the method, and the claim</text>
+<line x1="180" y1="330" x2="180" y2="236" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="192" y="302.0" font-size="17" font-weight="600" fill="#07485e" text-anchor="start">review the plan</text>
+<line x1="600" y1="330" x2="600" y2="236" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="612" y="302.0" font-size="17" font-weight="600" fill="#07485e" text-anchor="start">read the diff, write the tests</text>
+<line x1="1020" y1="330" x2="1020" y2="236" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1032" y="302.0" font-size="17" font-weight="600" fill="#07485e" text-anchor="start">check the numbers</text>
+</svg>
