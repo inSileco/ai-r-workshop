@@ -15,9 +15,61 @@ format: insileco-revealjs
 
 [The warm-up compared with the method, and AI use in research: what participants will delegate, what they will keep, and how to disclose it.]{.lead}
 
-## A slide title that states a message
 
-- To write.
+## Don't be a reverse centaur
+
+- https://pluralistic.net/2025/12/05/pop-that-bubble/
+- https://www.theguardian.com/books/2026/jun/22/the-reverse-centaurs-guide-to-life-after-ai-by-cory-doctorow-review-the-real-price-of-artificial-intelligence
+- https://aiedusimplified.substack.com/p/the-reverse-centaurs-guide-to-life
+- https://www.forbes.com/sites/niritcohen/2026/10/22/will-ai-work-for-us-or-will-we-work-for-ai/
+
+
+> This is a reverse centaur, and it's a specific kind of reverse-centaur: it's what Dan Davies calls an "accountability sink." The radiologist's job isn't really to oversee the AI's work, it's to take the blame for the AI's mistakes.
+
+## Be a horse keeper ?
+
+- https://openclaw.ai/
+- https://www.youtube.com/watch?v=7rzYDM6vMtI
+
+
+# Mathemetic crisis and One piece
+
+- Erdos problems
+- Navier and Stoked
+
+
+- Gol D. Roger
+- Final island of the Grand Line
+
+- https://www.theguardian.com/science/2026/nov/29/mathematicians-finding-meaning-amid-ai-solutions
+
+
+## Deskill
+
+- https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#going-forward
+
+
+## Old job; new jobs?
+
+- the end of the ork as it was?
+- The end of the Creative destruction (Joseph Schumpeter)
+
+
+## Relationship
+
+
+
+## Impact on biodiversity/economy
+
+- https://lactualite.com/magazine/2027-01-01/
+
+
+# Slope and dark flow
+
+
+https://www.fast.ai/posts/2026-01-28-dark-flow/
+
+
 
 # Wrap-up and feedback form
 
