@@ -14,7 +14,9 @@
 # the network on all 100 rows at that moment.
 #
 # Run from anywhere inside the project: Rscript slides/scripts/neural_network_training.R
-# Output: slides/fig/neural_network_training.png
+# Output: slides/fig/neural_network_training_1.png (first snapshot only),
+#         slides/fig/neural_network_training_2.png (first two),
+#         slides/fig/neural_network_training_3.png (all three)
 
 library(ggplot2)
 
@@ -152,54 +154,76 @@ edges <- edges[order(abs(edges$weight)), ]  # largest weights drawn on top
 
 nodes_all <- merge(nodes, data.frame(panel = factor(panels, levels = panels)))
 
-p <- ggplot() +
-  geom_segment(
-    data = edges,
-    aes(x, y, xend = xend, yend = yend, linewidth = abs(weight), colour = sign),
-    alpha = 0.8
-  ) +
-  geom_point(
-    data = nodes_all, aes(x, y, fill = fill), size = 13, shape = 21, stroke = 1.1,
-    colour = insileco_colours[["dark-800"]]
-  ) +
-  geom_text(
-    data = nodes_all, aes(x, y, label = label),
-    family = .insileco_family, size = 3.8, colour = insileco_colours[["dark-800"]]
-  ) +
-  facet_wrap(~panel, nrow = 1) +
-  scale_colour_manual(
-    values = c(
-      Positive = insileco_colours[["green-500"]],
-      Negative = insileco_colours[["dark-800"]]
-    ),
-    name = "Weight"
-  ) +
-  scale_fill_manual(
-    values = c(
-      Noise = insileco_colours[["dark-200"]],
-      Other = insileco_colours[["light-200"]]
-    ),
-    guide = "none"
-  ) +
-  # One scale for the three panels, so that the growth of the weights shows.
-  scale_linewidth(
-    range = c(0.1, 4), limits = c(0, max(abs(edges$weight))),
-    breaks = c(1, 3, 5), name = "Size of the weight",
-    guide = guide_legend(nrow = 1)
-  ) +
-  scale_x_continuous(expand = expansion(add = 0.3)) +
-  scale_y_continuous(expand = expansion(add = 0.6)) +
-  labs(x = NULL, y = NULL) +
-  theme_insileco_light(base_size = 18, grid = "") +
-  theme(
-    axis.text = element_blank(),
-    axis.line = element_blank(),
-    axis.line.x = element_blank(),
-    axis.ticks = element_blank(),
-    legend.position = "top",
-    legend.justification = "left"
-  )
+# One drawing per snapshot, on shared scales, so that the growth of the
+# weights shows from one panel to the next.
+# With `visible = FALSE` everything is drawn transparent: the panel keeps its
+# exact size and place, so the figures line up when shown one after the other.
+plot_snapshot <- function(panel, visible = TRUE) {
+  ink <- if (visible) insileco_colours[["dark-800"]] else "transparent"
+  ggplot() +
+    geom_segment(
+      data = edges[edges$panel == panel, ],
+      aes(x, y, xend = xend, yend = yend, linewidth = abs(weight), colour = sign),
+      alpha = if (visible) 0.8 else 0
+    ) +
+    geom_point(
+      data = nodes_all[nodes_all$panel == panel, ], aes(x, y, fill = fill),
+      size = 13, shape = 21, stroke = 1.1, colour = ink,
+      alpha = if (visible) 1 else 0
+    ) +
+    geom_text(
+      data = nodes_all[nodes_all$panel == panel, ], aes(x, y, label = label),
+      family = .insileco_family, size = 3.8, colour = ink
+    ) +
+    facet_wrap(~panel) +
+    scale_colour_manual(
+      values = c(
+        Positive = insileco_colours[["green-500"]],
+        Negative = insileco_colours[["dark-800"]]
+      ),
+      limits = c("Negative", "Positive"),
+      name = "Weight"
+    ) +
+    scale_fill_manual(
+      values = c(
+        Noise = insileco_colours[["dark-200"]],
+        Other = insileco_colours[["light-200"]]
+      ),
+      guide = "none"
+    ) +
+    scale_linewidth(
+      range = c(0.1, 4), limits = c(0, max(abs(edges$weight))),
+      breaks = c(1, 3, 5), name = "Size of the weight",
+      guide = guide_legend(nrow = 1)
+    ) +
+    scale_x_continuous(limits = c(0, 2), expand = expansion(add = 0.3)) +
+    scale_y_continuous(limits = range(nodes$y), expand = expansion(add = 0.6)) +
+    labs(x = NULL, y = NULL) +
+    theme_insileco_light(base_size = 18, grid = "") +
+    theme(
+      axis.text = element_blank(),
+      axis.line = element_blank(),
+      axis.line.x = element_blank(),
+      axis.ticks = element_blank()
+    ) +
+    if (!visible) {
+      list(
+        guides(colour = "none", linewidth = "none"),
+        theme(
+          strip.background = element_blank(),
+          strip.text = element_text(colour = "transparent")
+        )
+      )
+    }
+}
 
-out <- here::here("slides", "fig", "neural_network_training.png")
-ggsave(out, p, width = 18, height = 6.75, dpi = 150, device = ragg::agg_png)
-message("Figure saved to ", out)
+# Figure k shows the first k snapshots; the others are drawn invisible.
+for (k in seq_along(panels)) {
+  shown <- lapply(seq_along(panels), function(j) plot_snapshot(panels[j], visible = j <= k))
+  p <- patchwork::wrap_plots(shown, nrow = 1) +
+    patchwork::plot_layout(guides = "collect") &
+    theme(legend.position = "top", legend.justification = "left")
+  out <- here::here("slides", "fig", sprintf("neural_network_training_%d.png", k))
+  ggsave(out, p, width = 18, height = 6.75, dpi = 150, device = ragg::agg_png)
+  message("Figure saved to ", out)
+}

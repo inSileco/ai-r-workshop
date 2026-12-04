@@ -29,7 +29,7 @@ format: insileco-revealjs
 - https://aiedusimplified.substack.com/p/the-reverse-centaurs-guide-to-life
 
 
-## Be a horse keeper ?
+## Be a horse keeper?
 
 - <https://openclaw.ai/>
 - <https://www.youtube.com/watch?v=7rzYDM6vMtI>
@@ -38,11 +38,11 @@ format: insileco-revealjs
 
 
 
-## Mathemetic crisis -- the One piece parallel
+## Mathematics crisis -- the One Piece parallel
 
 ::: {.fragment}
 
-- Erdős problems (>1,100 probelms)
+- Erdős problems (>1,100 problems)
     - <https://github.com/teorth/erdosproblems>
     - <https://teorth.github.io/erdosproblems/>
     - <https://terrytao.wordpress.com/2025/12/08/the-story-of-erdos-problem-126/>
@@ -53,28 +53,28 @@ format: insileco-revealjs
 
 - Navier-Stokes
     - <https://openai.com/index/navier-stokes-solution/>
-    - one of the Millennium Prize Problems 'solved' by openAI
+    - one of the Millennium Prize Problems 'solved' by OpenAI
 :::
 
 
 ::: {.fragment}
 
-- Machne Learning Street talk <https://www.youtube.com/watch?v=IRJDwtAreB4>
+- Machine Learning Street Talk <https://www.youtube.com/watch?v=IRJDwtAreB4>
 
 :::
 
 ::: {.notes}
 - Gol D. Roger: Final island of the Grand Line
-- what matters is ethe quest
+- what matters is the quest
 :::
 
 
 ## New world
 
-### Old job; new jobs?
+### Old jobs, new jobs?
 
 - What are the new jobs?
-- The end of the Creative destruction (Joseph Schumpeter)?
+- The end of creative destruction (Joseph Schumpeter)?
 
 ### New cyberattacks
 
@@ -89,16 +89,16 @@ format: insileco-revealjs
 
 ## The more the better
 
-- Destorying books: <https://www.theguardian.com/commentisfree/2026/aug/05/anthropic-ai-destroying-books>
+- Destroying books: <https://www.theguardian.com/commentisfree/2026/aug/05/anthropic-ai-destroying-books>
 - Destroying our environment
-    - C02 emission
-    - Oposition to data centers
+    - CO~2~ emissions
+    - Opposition to data centers
 - Destroying the way we learn
     - Deskilling:
-            - <https://cacm.acm.org/news/the-ai-deskilling-paradox/>
-            - <https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#going-forward>
-- Using token for nothing?
-    - Slope: <https://substack.hadley.nz/p/what-is-slop>
+        - <https://cacm.acm.org/news/the-ai-deskilling-paradox/>
+        - <https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#going-forward>
+- Using tokens for nothing?
+    - Slop: <https://substack.hadley.nz/p/what-is-slop>
     - Dark flow: <https://www.fast.ai/posts/2026-01-28-dark-flow/>
 - Destroying relationships among humans?
     - Eric Sadin: *Le Désert de nous-mêmes : Le tournant intellectuel et créatif de l'intelligence artificielle*
