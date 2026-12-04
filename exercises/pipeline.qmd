@@ -188,13 +188,15 @@ The working loop is the same as on Day 1, with one more step at the start: **wor
 
 A test states what a function must return, so that a later change cannot alter a result without you knowing. Writing one takes knowing the right answer first: that is your part. Claude writes the test code from your expectations; you review it.
 
-For each function below:
+The tests use the [testthat](https://testthat.r-lib.org/) package. Each test is a `test_that()` block of expectations, such as `expect_equal(result, answer)`: the function's result, then the answer you worked out. The [list of expectations](https://testthat.r-lib.org/reference/) says what each one checks, and the chapter [Testing basics](https://r-pkgs.org/testing-basics.html) of *R Packages* (2e) shows how tests are organised.
+
+**Start with `clean_occurrences()`.** The other functions are optional: test them if you have time, or go on to the manuscript draft. For each function:
 
 1. Read the small made-up input, and work out on paper what the function must return.
 2. Ask Claude to write the test in `tests/testthat/test-<function>.R`, from your input and your expected result.
 3. Compare with the expected result below, then run `devtools::test()`.
 
-**Keep the tests minimal:** one made-up input per function, and a few expectations. Claude tends to add tests you did not ask for; read the diff, and remove any test you cannot explain. There are no tests for `download_data()` or for the plotting functions.
+**Keep the tests minimal:** one made-up input per function, and a few expectations. Claude tends to add tests you did not ask for; read the diff, and remove any test you cannot explain. When a test fails, decide yourself whether the test or the function is wrong before Claude changes either: it may change the function until a wrong test passes. There are no tests for `download_data()` or for the plotting functions.
 
 ### `clean_occurrences()`
 
@@ -250,7 +252,7 @@ A made-up spread that follows a logistic curve exactly, rounded to whole numbers
 
 ### Check the tests
 
-- **Expected:** `devtools::test()` ends with `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 17 ]`: 9 tests, 17 expectations. If your count differs, find which tests you have that are not on this sheet, and why.
+- **Expected,** with every function tested: `devtools::test()` ends with `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 17 ]`: 9 tests, 17 expectations. If your count differs, find which tests you have that are not on this sheet, and why.
 - **Break it:** in `R/clean_occurrences.R`, comment out the line that removes the duplicates, and run the tests again. The three tests of `clean_occurrences()` fail: they share the same input, so the duplicate left in changes every result. A test that passes whatever the code does tests nothing. Put the line back, and check that the tests pass again.
 
 ## The manuscript draft
