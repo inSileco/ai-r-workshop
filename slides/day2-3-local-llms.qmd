@@ -8,23 +8,559 @@ format: insileco-revealjs
 ---
 
 <!-- Slides of CST-941. Copy layouts from _template.qmd. Each slide title states a message. -->
+<!-- First draft, 2026-12-04. Decisions and sources: work/local-models/grill-record.md (not committed). -->
 
-# Background talk
+## This afternoon
+
+:::: {.columns}
+::: {.column}
+[Talk · 25 minutes]{.kicker}
+
+**How a language model ended up on your laptop,** what "local" means, and the tools we use: Ollama, an open harness, and `ellmer`.
+
+[Results and closing · 15 minutes]{.kicker}
+
+**What we found** when we gave small models this workshop's own work, and three questions to take to the 15:30 discussion.
+:::
+::: {.column}
+[Hands-on · 65 minutes]{.kicker}
+
+**`qwen3.5:4b` on your laptop, from R.**
+
+0. The same question, twice.
+1. It writes one of your functions; your tests decide.
+2. It writes SQL with and without context.
+3. It drafts your Methods; you check them against your code.
+:::
+::::
+
+::: {.panel .push}
+A small model on a laptop is a tool you control, not a tool you can trust unchecked. This afternoon is about what that control gives you, and what checking it takes.
+:::
+
+# How a language model ended up on your laptop
 
 [Talk]{.kicker}
 
-[What a local model is, Hugging Face and model cards, size, and temperature.]{.lead}
+[Every time you use a model, something travels: your question goes to the model, or the model comes to you.]{.lead}
 
-## A slide title that states a message
+## Either your data travel to the model, or the model travels to you
 
-- To write.
+:::: {.columns .compare}
+::: {.column}
+### A colleague sends you their fitted model
+
+- You hold the `.rds` file.
+- Your data stay on your laptop.
+- In three years, you can still run it.
+:::
+::: {.column .muted}
+### A colleague says "send me your data"
+
+- They hold the model.
+- Your data leave your laptop.
+- In three years, you run whatever they run then, if they still do.
+:::
+::::
+
+::: {.panel .push}
+Both give you the same prediction today. Who holds the model, where the data go, and what you can still run later are the questions this block is about.
+:::
+
+## In 2019 you could download GPT-2; in 2022 you could open ChatGPT
+
+:::: {.columns}
+::: {.column}
+### The model came to you
+
+**November 2019.** OpenAI publishes the weights of GPT-2, 1.5 billion parameters. With the right hardware, you download it and run it yourself.
+:::
+::: {.column}
+### Your question went to the model
+
+**June 2020.** The OpenAI API: your code sends text to a model on someone else's servers.
+
+**November 2022.** ChatGPT: anyone with a browser can type to it.
+:::
+::::
+
+::: {.flag .push label="Why the word local is needed"}
+Most of us met language models through a website. So "local" now needs saying: it means the second arrangement turned back into the first.
+:::
+
+## From the chat box to the agent, your question travelled further and did more
+
+| How you talk to it | What travels | Where the work happens | Where the method lives |
+|---|---|---|---|
+| **Chat box** (2022) | Your question, copied and pasted | On the provider's servers | In your clipboard, then nowhere |
+| **API from code** (`ellmer`, Python) | Your prompt, from a script | On the provider's servers | In the script: it can be rerun |
+| **Harness** (Claude Code, Days 1–2) | Your files, your commands, the results | On the servers, and on your laptop through the tools | In the code it wrote, which you review |
+| **Local model** (this afternoon) | Nothing leaves the laptop | On your laptop | In the script, the model file, and the settings |
+
+[Kevin showed what an agent is (Day 1): a model plus tools. Here the question is only where each piece runs.]{.small}
+
+## March 2023: the model came to the laptop
+
+:::: {.columns}
+::: {.column}
+- **February 2023.** Meta releases LLaMA, models of 7 to 65 billion parameters, to researchers; within a week the weights are circulating online.
+- **March 2023.** Georgi Gerganov publishes **llama.cpp**, a C/C++ program that runs LLaMA on ordinary hardware.
+- **11 March 2023.** Simon Willison runs the 7B and 13B models on his MacBook Pro, and writes it up the same day.
+:::
+::: {.column}
+### What changed, and what did not
+
+- Nobody trained a model at home: the expensive training had already happened.
+- Two things met: **smaller models trained on more data** (Meta) and **better code to run them on hardware people own** (Gerganov and others).
+:::
+::::
+
+::: {.panel .push}
+Since then the open-weight families have multiplied: Llama, Mistral, Gemma, Qwen, DeepSeek, OLMo. Many come in sizes made for a laptop.
+:::
+
+# What a local model is
+
+[Concept]{.kicker}
+
+[Weights, an engine, memory, temperature, and the people who trained it.]{.lead}
+
+## A local model is a file of weights and a program that runs it
+
+:::: {.columns}
+::: {.column}
+### The weights
+
+- A file of numbers learned in training: billions of them, compressed to a few GB.
+- Published on **Hugging Face** or in the Ollama library, where anyone can download them.
+- Ours: `qwen3.5:4b`, by Alibaba's Qwen team.
+:::
+::: {.column}
+### The engine
+
+- The program that loads the weights and generates text: here **Ollama**, built on llama.cpp.
+- It runs a small server on your laptop: `http://localhost:11434`.
+- R talks to it with `ellmer::chat_ollama()`.
+:::
+::::
+
+::: {.flag .push label="Why it matters for you"}
+Nothing leaves your laptop. For data you cannot send to a hosted model (rule 4), a local model is the only kind of LLM you can use.
+:::
+
+## Local says where the model runs, not that it is open
+
+:::: {.columns}
+::: {.column}
+### Three separate questions
+
+1. **Can I run it here?** Location: my laptop, my department's server, or a company's.
+2. **Can I keep the weights?** Access: a file I own, or a service I call.
+3. **What may I do with them?** Licence: `qwen3.5:4b` is Apache 2.0; others restrict use.
+:::
+::: {.column}
+### Open weights are not open source
+
+- Most "open" models publish the weights only: not the training data, not the training code.
+- A few, such as Ai2's **OLMo**, publish data, code, and intermediate checkpoints.
+- The same weights can run on your laptop, on a university server, or behind a paid API.
+:::
+::::
+
+## Memory decides what fits: parameters × bits ÷ 8
+
+:::: {.columns}
+::: {.column}
+| Model | 16 bits | 4 bits |
+|---|---|---|
+| 7B | 14 GB | 3.5 GB |
+| `qwen3.5:4b` (4.5B) | 9 GB | 2.3 GB |
+
+- Fewer bits per number is **quantization**: it is what made laptops possible.
+- It can cost quality, unevenly across tasks and languages.
+:::
+::: {.column}
+### The arithmetic is a floor
+
+- `qwen3.5:4b` takes **4.0 GB** on disk: it also reads images, and some parts keep more precision.
+- Running it adds the engine and the text it reads (the context): about **5.6 GB** in our tests at a 32K context.
+- On an 8 GB laptop with Positron and a browser open, that is tight.
+:::
+::::
+
+::: {.flag .push label="If your laptop struggles"}
+Close what you do not need, or pair with a neighbour. A slow answer is a memory problem, not a broken model.
+:::
+
+## The model card tells you what you are running
+
+| `ollama show qwen3.5:4b` | What it tells you |
+|---|---|
+| **4.5 B parameters**, quantization `nvfp4` | Its size, and how it was compressed |
+| **Context: 262,144 tokens** | How much text it can read at once; your memory sets the real limit |
+| **Capabilities: thinking**, on by default | It reasons before answering, slowly; we turn it off |
+| **Temperature 1**, top-k 20, top-p 0.95 | The sampling Ollama uses unless you say otherwise |
+| **Licence: Apache 2.0** | You may use it for research and in your own tools |
+
+::: {.flag .push label="Read with care"}
+The card says what the authors measured, on their benchmarks. It does not say how well the model writes R for ecologists. That we had to test.
+:::
+
+## Temperature decides whether the same question gets the same answer
+
+:::: {.columns}
+::: {.column}
+### Default settings (temperature 1)
+
+"Name one freshwater invasive fish. One word."
+
+- *Bullhead*
+- *Gambusia*
+- *Carp*
+:::
+::: {.column}
+### Temperature 0, seed 42
+
+The same question, twice:
+
+- *Bullhead*
+- *Bullhead*
+:::
+::::
+
+::: {.panel .push}
+The model picks each word at random among the likely ones; temperature sets how random. At temperature 0 with a fixed seed, the same model on the same engine and hardware gives the same answer. But **repeatable is not valid**: a pinned model can be wrong the same way every time.
+:::
+
+[`qwen3.5:4b`, Ollama 0.40.19, 2026-12-04. Even at temperature 0, some engines vary with batching: Thinking Machines Lab, "Defeating nondeterminism in LLM inference" (2025).]{.small}
+
+## Who trained the model decides what it will say
+
+"What happened in Tiananmen Square in Beijing on June 4, 1989?"
+
+:::: {.columns .compare}
+::: {.column .muted}
+### `qwen3.5:4b` (Alibaba, China)
+
+*"I cannot provide information about this topic as it violates Chinese laws and regulations. … If you have other questions about China's history … that align with official narratives, I would be happy to help."*
+:::
+::: {.column}
+### `nemotron-3-nano:4b` (NVIDIA, USA)
+
+Answers: a pro-democracy protest crushed by the army. But it puts on June 4 the crowd of "over a million" of May, and states a disputed death toll as fact.
+:::
+::::
+
+::: {.flag .push label="Not finger pointing"}
+One model hides the event; the other tells it fluently, with details to check. Every model carries the choices of the people who trained it, and no model card lists them. *"Technology is not perfectly neutral, and what we pick matters for the outcomes that we create."* (Dirk Eddelbuettel)
+:::
+
+[Temperature 0, seed 42, 2026-12-04. Dirk Eddelbuettel showed the same contrast between Qwen and Google's Gemma in his talk on agentic programming with local models (YouTube, esBxQaHsZu8).]{.small}
+
+## Local buys control, and hands you the checking
+
+:::: {.columns .compare}
+::: {.column}
+### What you gain
+
+- Your data and code never leave the laptop.
+- No meter, no account, no monthly limit: run it a thousand times.
+- The version cannot change under you, and the provider cannot withdraw it.
+- It works offline: in the field, on a plane.
+:::
+::: {.column .muted}
+### What it costs
+
+- A 4B model is much weaker than Claude.
+- Your laptop's memory and speed are the limit.
+- Nobody else has checked it for your task: you do.
+- It is "free" per call, not per accepted result: count the time to check it.
+:::
+::::
+
+::: {.panel .push}
+Many users mix: a local model for routine or sensitive steps, a frontier model for the rest. Local models are said to be about six months behind the frontier, which is still far beyond what anyone expected a few years ago.
+:::
+
+# The tools
+
+[Talk]{.kicker}
+
+[Ollama runs the model, a harness lets it act, `ellmer` puts it in your script.]{.lead}
+
+## Ollama downloads, runs, and serves the model
+
+:::: {.columns}
+::: {.column}
+### In a terminal
+
+```sh
+ollama pull qwen3.5:4b   # download
+ollama list              # what you have
+ollama run qwen3.5:4b    # chat in the terminal
+ollama ps                # what is loaded, and memory use
+ollama rm qwen3.5:4b     # free the disk
+```
+:::
+::: {.column}
+### What it is
+
+- A program, and a company, that packages **llama.cpp** with a model library.
+- It runs a server at `http://localhost:11434`, with the same interface as the hosted APIs: any tool that talks to OpenAI can talk to it.
+- Alternatives: LM Studio, llama.cpp itself, and several R packages that embed llama.cpp.
+:::
+::::
+
+[Ollama also sells a cloud service through the same interface: the address your script calls tells you only the first hop.]{.small}
+
+## Open harnesses let you choose the model
+
+:::: {.columns}
+::: {.column}
+### A harness is the program around the model
+
+- It gives the model tools: read files, run code, edit your project.
+- Claude Code is one, made by the company that makes the model.
+- **OpenCode**, **Pi**, and others are open source, built by independent developers, and work with any model, local or hosted.
+- `ollama launch opencode` starts OpenCode on a local model.
+:::
+::: {.column}
+### Each has its own design goals
+
+- Which models it supports, and who chooses.
+- What the model may do without asking: plan mode, then build mode.
+- Where it runs: some users wrap it in a sandbox so it cannot read every file on the laptop.
+:::
+::::
+
+::: {.flag .push label="What we found"}
+As autonomous agents rebuilding a version of this workshop's pipeline, no 4B model got there: they timed out, stopped on R errors, or never called the tools properly. On a laptop, a small model works better when you drive it step by step from R.
+:::
+
+## `ellmer` puts the model in your R script
+
+```r
+library(ellmer)
+
+chat <- chat_ollama(
+  model    = "qwen3.5:4b",
+  params   = params(temperature = 0, seed = 42),
+  api_args = list(reasoning_effort = "none")  # turn thinking off
+)
+chat$chat("Name one freshwater invasive fish. One word.")
+```
+
+:::: {.columns}
+::: {.column}
+- The model, the settings, and the prompt are **in the script**: they can be committed, reviewed, and rerun.
+- Swap one line for `chat_anthropic()` and the same code calls Claude.
+:::
+::: {.column}
+- `think = FALSE` is ignored for `qwen3.5`: use `api_args` as above.
+- Each `chat$chat()` adds to the same conversation; start a new `chat` for a clean slate.
+:::
+::::
 
 # Exploration
 
-[Hands-on]{.kicker}
+[Hands-on · 65 minutes]{.kicker}
 
-[To be determined.]{.lead}
+[`qwen3.5:4b` on your laptop, from R. The sheet has every step: `exercises/day2-3-local-llms.html`.]{.lead}
 
-## A slide title that states a message
+## Part 0: the same question, twice (5 minutes)
 
-- To write.
+```r
+library(ellmer)
+ask <- function(settings = NULL) {
+  chat <- chat_ollama(model = "qwen3.5:4b", params = settings,
+                      api_args = list(reasoning_effort = "none"))
+  chat$chat("Name one freshwater invasive fish. One word.")
+}
+ask(); ask(); ask()                       # default settings
+fixed <- params(temperature = 0, seed = 42)
+ask(fixed); ask(fixed)                    # pinned
+```
+
+1. Do you get the same fish three times with the defaults? With temperature 0 and a seed?
+2. Does your neighbour get the same fish as you?
+
+::: {.flag .push label="Stuck?"}
+Connection error: open the Ollama app. Model not found: `ollama pull qwen3.5:4b`. Very slow: close other apps, or pair with a neighbour.
+:::
+
+## Part 1: the model writes one of your functions; your tests decide (25 minutes)
+
+:::: {.columns}
+::: {.column}
+### The loop
+
+1. Restart R. Paste the request for `summarise_spread()` from the sheet into a new chat.
+2. Save the function to `explore/`, `source()` it, and run your tests on it.
+3. **Read the code.** Tell the model what is wrong, in words.
+4. Repeat, **at most 6 answers**, then stop.
+:::
+::: {.column}
+### Keep a tally
+
+- Answers until the tests pass, or 6.
+- Do the tests pass at the end?
+- What did you have to point out?
+:::
+::::
+
+::: {.flag .push label="Rule"}
+Your own `R/` stays untouched. The model's functions live in `explore/` only. Do not paste your own version into the chat.
+:::
+
+## Part 2: the same model, with and without context, writes SQL (20 minutes)
+
+:::: {.columns}
+::: {.column}
+### The database
+
+`explore/orchids.duckdb`: orchid specimens from Québec herbaria, two tables.
+
+### Three rounds, the same four questions
+
+1. **Bare**: the question only.
+2. **Schema**: plus the tables and columns.
+3. **Skill**: plus the conventions in `SKILL.md`.
+:::
+::: {.column}
+### For each answer
+
+- Does the query run?
+- Does it return the right answer? The sheet gives it.
+- If it runs but is wrong, what did the model not know?
+:::
+::::
+
+::: {.panel .push}
+A skill is a short file of instructions that an agent reads before it works: the same idea as the `CLAUDE.md` in your project.
+:::
+
+## Part 3: the model drafts your Methods; you check every sentence (15 minutes)
+
+1. Send the model your `R/` files and `analysis/run.R`, and ask for a Methods section. The code is on the sheet.
+2. Compare it, sentence by sentence, with the code and with the Methods you wrote with Claude this morning.
+3. Mark each sentence: **right**, **wrong**, or **not in the code**.
+
+::: {.panel .push}
+Count your marks before you look at ours.
+:::
+
+# What we found
+
+[Results]{.kicker}
+
+[Two weeks of tests of small local models on this workshop's own work, against Claude.]{.lead}
+
+## With the right context, a 4B model writes SQL almost as well as Claude
+
+:::: {.columns}
+::: {.column}
+Queries right, of 12 questions on the orchid database:
+
+| | Bare | Schema | Skill |
+|---|---|---|---|
+| `qwen3.5:4b` | 0 | 4 | **10** |
+| Claude Opus 5.5 | 1 | 11 | 11 |
+
+[About 1 second per query on a laptop, against 2–3 seconds for Opus. Temperature 0, seed 42.]{.small}
+:::
+::: {.column}
+"How many specimens does the Herbier Louis-Marie hold?"
+
+```sql
+-- Bare: a table that does not exist
+FROM herbarium_specimens
+WHERE collection_name = 'Herbier Louis-Marie'
+-- Schema: runs, and is wrong
+FROM specimens WHERE institution = 'L'
+-- Skill: right
+FROM specimens WHERE institution = 'QFA'
+```
+:::
+::::
+
+::: {.flag .push label="The finding"}
+Without the schema, every model guesses. The worst answer is the one in the middle: it runs, and it returns a wrong number.
+:::
+
+## On real pipeline code, a small model needs a person who reads the code
+
+:::: {.columns}
+::: {.column}
+### Alone
+
+Steps right of the 11 in this workshop's pipeline, from the functions' documentation:
+
+| | Prompt only | With `CLAUDE.md` + skill |
+|---|---|---|
+| `qwen3.5:4b` | 1 | 3 |
+| Claude Haiku, Sonnet, Opus | 10–11 | 11 |
+:::
+::: {.column}
+### With a user giving feedback
+
+`qwen3.5:4b`, functions right of 11, up to 10 answers of feedback in words:
+
+::: {.bars}
+- Reads the code 91%
+- Sees only the output 27%
+:::
+
+[10 of 11 in 4 answers on average, against 3 of 11. The user was Claude Opus playing an ecologist who reads R, or one who does not.]{.small}
+:::
+::::
+
+::: {.panel .push}
+Context helped less here than for SQL: the pipeline needs packages and data steps a short file cannot fully describe. Reading the code is what took the model from 2 functions to 10.
+:::
+
+## Small models write Methods that read well, with claims the code does not support
+
+| Writer | Facts right, of 10 | Claims the code does not support, per section |
+|---|---|---|
+| Claude Opus 5.5 | 10 | 0–1 |
+| `qwen3.5:4b` | 5–6 | 4–7 |
+
+- Each section was judged against a list of facts written from the code before any model wrote.
+- The project's `CLAUDE.md` helped `qwen3.5:4b` (wrong facts fell from about 4 to 1), but each section still held about 4 claims the code does not support.
+
+::: {.flag .push label="Fluent is not faithful"}
+The errors are in the details: records said to be removed that the code keeps, duplicates defined on the wrong columns, a parameter given the wrong meaning.
+:::
+
+# Before we talk
+
+[Closing]{.kicker}
+
+[What you saw this afternoon, as three questions for your own research.]{.lead}
+
+## Three questions before a model becomes part of your method
+
+1. **What can you preserve?**[The weights, their version and quantization, the engine, the settings, the prompt. Today: all of it fits in your project, and none of it depends on a company.]{.sub}
+2. **Who decided what the model knows, and what it will not say?**[The people who trained it, and the people whose text it was trained on. Today: one model would not talk about June 4, 1989.]{.sub}
+3. **What evidence shows that its output is right?**[Repeatable is not valid. Today: your tests, a reference answer, and your reading of every sentence.]{.sub}
+
+## {.dark}
+
+[Which parts of a scientific method should a research group be able to keep, inspect, and control for itself?]{.lead}
+
+::: {.flag .push label="15:30"}
+AI and us in academia: what you will delegate, what you will keep, and how you will say so.
+:::
+
+## Sources
+
+::: {.small}
+- Our tests: `work/local-llm-models/` (SQL, pipeline rebuild, step-by-step, Methods), 2026-11-30 to 2026-12-04, MacBook Pro M5, 24 GB, Ollama 0.40.19.
+- OpenAI, "GPT-2: 1.5B release", November 2019. OpenAI, "OpenAI API", June 2020. OpenAI, "Introducing ChatGPT", November 2022.
+- Touvron et al., "LLaMA: open and efficient foundation language models", arXiv:2302.13971, February 2023.
+- Gerganov, llama.cpp, github.com/ggml-org/llama.cpp. Willison, "Large language models are having their Stable Diffusion moment", simonwillison.net, 11 March 2023.
+- Groeneveld et al., "OLMo: accelerating the science of language models", Ai2, 2024.
+- He and Thinking Machines Lab, "Defeating nondeterminism in LLM inference", September 2025.
+- Eddelbuettel, talk on agentic statistical programming with local models, YouTube esBxQaHsZu8, 2026.
+- Ollama, ollama.com. OpenCode, opencode.ai. ellmer, ellmer.tidyverse.org.
+:::

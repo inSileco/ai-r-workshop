@@ -2,3 +2,4 @@ project:
   render:
     - setup/instructions.qmd
     - slides/*.qmd
+    - exercises/*.qmd
