@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 416" width="1200" height="416" font-family="Poppins, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#07485e"/>
+  </marker>
+  <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#9aa9b0"/>
+  </marker>
+</defs>
+<rect x="400" y="0" width="400" height="92" rx="16" fill="#ceee60"/>
+<text x="600" y="40.0" font-size="26" font-weight="600" fill="#07485e" text-anchor="middle">AI agent · 2025</text>
+<text x="600" y="72.0" font-size="19" font-weight="400" fill="#07485e" text-anchor="middle">drafts the code, files and commits</text>
+<path d="M600 92 C600 140 108 130 108 182" fill="none" stroke="#9aa9b0" stroke-width="2.5" marker-end="url(#arrow-grey)"/>
+<rect x="0" y="190" width="216" height="140" rx="14" fill="#edf3f7"/>
+<text x="108" y="236.0" font-size="30" font-weight="600" fill="#07485e" text-anchor="middle">2000</text>
+<text x="108" y="274.0" font-size="20" font-weight="600" fill="#07485e" text-anchor="middle">Scripts</text>
+<text x="108" y="304.0" font-size="16" font-weight="400" fill="#396d7e" text-anchor="middle">R</text>
+<path d="M600 92 C600 140 354 130 354 182" fill="none" stroke="#9aa9b0" stroke-width="2.5" marker-end="url(#arrow-grey)"/>
+<rect x="246" y="190" width="216" height="140" rx="14" fill="#edf3f7"/>
+<text x="354" y="236.0" font-size="30" font-weight="600" fill="#07485e" text-anchor="middle">2002</text>
+<text x="354" y="274.0" font-size="20" font-weight="600" fill="#07485e" text-anchor="middle">Literate reports</text>
+<text x="354" y="304.0" font-size="16" font-weight="400" fill="#396d7e" text-anchor="middle">Sweave, now Quarto</text>
+<path d="M600 92 C600 140 600 130 600 182" fill="none" stroke="#9aa9b0" stroke-width="2.5" marker-end="url(#arrow-grey)"/>
+<rect x="492" y="190" width="216" height="140" rx="14" fill="#edf3f7"/>
+<text x="600" y="236.0" font-size="30" font-weight="600" fill="#07485e" text-anchor="middle">2005</text>
+<text x="600" y="274.0" font-size="20" font-weight="600" fill="#07485e" text-anchor="middle">Version control</text>
+<text x="600" y="304.0" font-size="16" font-weight="400" fill="#396d7e" text-anchor="middle">git</text>
+<path d="M600 92 C600 140 846 130 846 182" fill="none" stroke="#9aa9b0" stroke-width="2.5" marker-end="url(#arrow-grey)"/>
+<rect x="738" y="190" width="216" height="140" rx="14" fill="#edf3f7"/>
+<text x="846" y="236.0" font-size="30" font-weight="600" fill="#07485e" text-anchor="middle">2011</text>
+<text x="846" y="274.0" font-size="20" font-weight="600" fill="#07485e" text-anchor="middle">Tests</text>
+<text x="846" y="304.0" font-size="16" font-weight="400" fill="#396d7e" text-anchor="middle">testthat</text>
+<path d="M600 92 C600 140 1092 130 1092 182" fill="none" stroke="#9aa9b0" stroke-width="2.5" marker-end="url(#arrow-grey)"/>
+<rect x="984" y="190" width="216" height="140" rx="14" fill="#edf3f7"/>
+<text x="1092" y="236.0" font-size="30" font-weight="600" fill="#07485e" text-anchor="middle">2018</text>
+<text x="1092" y="274.0" font-size="20" font-weight="600" fill="#07485e" text-anchor="middle">Project structure</text>
+<text x="1092" y="304.0" font-size="16" font-weight="400" fill="#396d7e" text-anchor="middle">research compendium</text>
+<rect x="0" y="352" width="1200" height="64" rx="14" fill="#07485e"/>
+<text x="600" y="393.0" font-size="22" font-weight="600" fill="white" text-anchor="middle">Your project: reproducible with or without the AI</text>
+</svg>

@@ -577,6 +577,37 @@ $code-color: $ins-dark-800;
   color: $ins-dark-700 !important;
 }
 
+// References: ::: {.references} on a slide puts its text on the footer line, centred
+// between the footer and the slide number.
+.reveal .slides section .references {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  width: 760px;
+  margin: 0;
+  text-align: center;
+  font-family: $ins-text-font;
+  font-size: 15px;
+  line-height: 1.35;
+  color: $ins-dark-700;
+}
+
+.reveal .slides section .references p {
+  margin: 0;
+}
+
+.reveal .slides section .references a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.reveal.has-dark-background .slides section .references {
+  color: $ins-light-200;
+}
+
 .reveal.has-dark-background :is(.footer, .slide-number) {
   color: $ins-light-200 !important;
 }

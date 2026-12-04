@@ -12,7 +12,7 @@ Slides of CST-937. Layouts come from _template.qmd. Each slide title states a me
 
 Parts and estimated time:
 1. Why reproducibility: 10 minutes
-2. The duality, and our answer: 12 minutes
+2. Reproducibility & AI, and how we work with AI: 12 minutes
 3. Tool 1, the project structure: 6 minutes
 4. Tool 2, git and GitHub: 15 minutes, with a hands-on
 5. Tool 3, Positron: 8 minutes, with the git hands-on
@@ -36,12 +36,13 @@ To do:
 - Time the deck in a dry run.
 -->
 
-## This hour turns this morning's question into a way of working
+## In this part of the workshop
 
 1. **Why reproducibility.**[What it is, and why science, clients, and academia need it.]{.sub}
-2. **The duality, and our answer.**[AI does the work; we still need to reproduce and understand it.]{.sub}
-3. **The tools.**[The project structure, git and GitHub, Positron, Claude Code, and `CLAUDE.md`.]{.sub}
-4. **A first change made with the workflow.**[Planned, reviewed, committed, and pushed.]{.sub}
+2. **Reproducibility & AI.**[AI does the work; we still need to reproduce and understand it.]{.sub}
+3. **How we work with AI.**[AI inside the tools that already make research reproducible, and the workflow we follow.]{.sub}
+4. **The tools of the trade.**[The project structure, git and GitHub, Positron, Claude Code, and `CLAUDE.md`.]{.sub}
+5. **An initial modification to the project.**[Planned, reviewed, committed, and pushed.]{.sub}
 
 ::: {.notes}
 Agenda. Link to the warm-up: this morning, Claude wrote a report from sites.csv; the report looked right, but nobody could say how zeros, spelling variants, and repeated visits were counted, and nothing in the folder recorded it. This hour is the answer.
@@ -53,17 +54,20 @@ Agenda. Link to the warm-up: this morning, Claude wrote a report from sites.csv;
 
 [What reproducible means, and why it matters to science, to the people who pay for analyses, and to academia in particular.]{.lead}
 
-## Reproducible means the same data and code give the same result
+## Reproducibility 
 
 :::: {.columns}
-::: {.column width="40%"}
+::: {.column width="20%"}
 **Reproducibility:** consistent results from the **same data, code, and conditions of analysis** as the original study.
 
 **Replicability:** consistent results across studies of the same question, each with **its own data**.
 
-Reproducibility is the floor: if an analysis cannot be rerun, it cannot be checked, extended, or replicated with confidence.
+::: {.flag}
+Reproducibility is the floor: if an analysis cannot be rerun, it cannot be checked, extended, or replicated with confidence. This will be our focus.
 :::
-::: {.column width="60%"}
+
+:::
+::: {.column width="80%"}
 ![](img/turing-way/reproducible-definitions.svg){fig-alt="Four panels: reproducible (same data, same analysis), replicable (different data, same analysis), robust (same data, different analysis), generalisable (different data, different analysis)"}
 
 [Illustration: The Turing Way Community and Scriberia, CC BY 4.0]{.small}
@@ -74,7 +78,9 @@ Reproducibility is the floor: if an analysis cannot be rerun, it cannot be check
 Definitions from the National Academies of Sciences, Engineering, and Medicine (2019), "Reproducibility and Replicability in Science", doi:10.17226/25303, chapter 3. The illustration adds two more terms from The Turing Way: robust (same data, different analysis) and generalisable (different data, different analysis). Terms are used inconsistently across fields; this workshop uses the National Academies' meaning. This workshop is about reproducibility: your own data and code, giving your own result again.
 :::
 
-## A paper is the summary; the code and data are the analysis
+## Reproducibility
+
+***A paper is the summary; the code and data are the analysis***
 
 :::: {.columns}
 ::: {.column style="flex: 1.3 1 0;"}
@@ -93,7 +99,9 @@ Definitions from the National Academies of Sciences, Engineering, and Medicine (
 The illustration shows what a reproducible study shares: the data, the code, the tools, and the results they produce. The line from Buckheit and Donoho (1995), often quoted: an article about computational science is advertising, not the scholarship itself; the scholarship is the complete software environment and code that produced the figures. Reproducibility is a spectrum, from a publication alone to code and data that run from end to end (Peng 2011, Science, doi:10.1126/science.1213847). The workshop aims for the far end.
 :::
 
-## Science has a reproducibility problem, and ecology shares it
+## Reproducibility
+
+### Reproducibility crisis
 
 ::: {.figures}
 - **>70%** of 1,576 researchers had failed to reproduce another scientist's experiment
@@ -101,122 +109,220 @@ The illustration shows what a reproducible study shares: the data, the code, the
 - **27%** of ecology articles in journals with code policies shared any code
 :::
 
-- Nature survey of researchers across fields (Baker 2016).
-- 346 ecology articles, 2015–2019, in journals that required or encouraged code sharing (Culina et al. 2020).
+- Nature survey of researchers across fields.
+- 346 ecology articles, 2015–2019, in journals that required or encouraged code sharing.
 
 ::: {.flag .push label="Read with care"}
 The survey measures researchers' experience, not a rate of irreproducible papers. Code sharing does not guarantee the code runs.
+:::
+
+::: {.references}
+[Baker 2016](https://doi.org/10.1038/533452a){target="_blank"}; [Culina et al. 2020](https://doi.org/10.1371/journal.pbio.3000763){target="_blank"}
 :::
 
 ::: {.notes}
 Baker, M. (2016). 1,500 scientists lift the lid on reproducibility. Nature 533: 452–454, doi:10.1038/533452a. Culina, A., van den Berg, I., Evans, S., Sánchez-Tójar, A. (2020). Low availability of code in ecology: a call for urgent action. PLOS Biology 18(7): e3000763, doi:10.1371/journal.pbio.3000763: 27% shared some code (22% all of it), up from 23% in 2015–2016 to 30% in 2018–2019; data were available for 79% of articles.
 :::
 
-## An unchecked analysis can change policy
+## Reproducibility
 
-- Reinhart and Rogoff (2010) reported that growth falls sharply when public debt exceeds 90% of GDP. The result was cited in austerity debates in the US and Europe.
-- A graduate student, Thomas Herndon, could not reproduce it for a class assignment. With the authors' spreadsheet, he found rows left out of an average, excluded data, and an unusual weighting.
-- Corrected, average growth above 90% debt went from −0.1% to 2.2%.
+### An unchecked analysis can change policy
+
+::: {.figures}
+- **90%** public debt to GDP, above which growth was said to fall sharply
+- **−0.1%** average growth above that threshold, as published in 2010
+- **2.2%** the same average, once the spreadsheet was corrected
+:::
+
+- Reinhart and Rogoff's result was cited in austerity debates in the US and Europe.
+- A graduate student, Thomas Herndon, could not reproduce it for a class assignment. In the authors' spreadsheet, he found rows left out of an average, excluded data, and an unusual weighting.
 
 ::: {.panel .push}
 The error was found only because the spreadsheet was shared, and it was hard to find because the analysis lived in cells, not in readable code.
+:::
+
+::: {.references}
+[Reinhart & Rogoff 2010](https://doi.org/10.1257/aer.100.2.573){target="_blank"}; [Herndon et al. 2014](https://doi.org/10.1093/cje/bet075){target="_blank"}
 :::
 
 ::: {.notes}
 Herndon, T., Ash, M., Pollin, R. (2014). Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. Cambridge Journal of Economics 38(2): 257–279, doi:10.1093/cje/bet075. Use it as a story, not as an attack: the authors shared their file, which is what made the correction possible.
 :::
 
-## For anyone who pays for an analysis, reproducibility is cost and trust
+## Reproducibility
 
-- **Rerun:** a new year of data, a corrected input, a reviewer's request. Rerun in minutes, or redo by hand.
-- **Hand over:** a project changes hands when a student graduates or a contractor leaves. The code and its history are the handover.
-- **Audit:** a client, a regulator, or a court asks how a number was produced. The answer is a commit, not a recollection.
-- **Cost of not doing it:** an estimated US$28 billion a year in the United States is spent on preclinical research that cannot be reproduced.
+### For anyone who pays for an analysis, reproducibility is cost and trust
+
+:::: {.columns}
+::: {.column}
+![](img/diagrams/icon-rerun.svg){width="110px" style="vertical-align: middle; margin: 0 14px 0 0;" fig-alt=""}[Rerun]{style="font-weight: 600; font-size: 1.15em; vertical-align: middle;"}
+
+New data, a corrected input, a reviewer's request: rerun in minutes, or redo by hand.
+:::
+::: {.column}
+![](img/diagrams/icon-handover.svg){width="110px" style="vertical-align: middle; margin: 0 14px 0 0;" fig-alt=""}[Hand over]{style="font-weight: 600; font-size: 1.15em; vertical-align: middle;"}
+
+When a student graduates or a contractor leaves, the code and its history are the handover.
+:::
+::: {.column}
+![](img/diagrams/icon-audit.svg){width="110px" style="vertical-align: middle; margin: 0 14px 0 0;" fig-alt=""}[Audit]{style="font-weight: 600; font-size: 1.15em; vertical-align: middle;"}
+
+When a client or a regulator asks how a number was produced, the answer is a commit, not a recollection.
+:::
+::::
+
+::: {.panel .push}
+Without reproducibility, each of these is paid for again: someone redoes the work, rebuilds what was in a person's head, or reconstructs how a number was produced.
+:::
 
 ::: {.notes}
-Freedman, L.P., Cockburn, I.M., Simcoe, T.S. (2015). The economics of reproducibility in preclinical research. PLOS Biology 13(6): e1002165, doi:10.1371/journal.pbio.1002165. The estimate is uncertain (US$10–50 billion a year), and most of it comes from lab materials and study design, not code; use it as an order of magnitude, not as a measure of code problems. To add: an inSileco example, such as a client analysis rerun with new data, or a project taken over from someone else.
+Three situations every client, funder, or supervisor meets. To add: an inSileco example, such as a client analysis rerun with new data, or a project taken over from someone else.
 :::
 
-## In academia, reproducibility is how understanding is shown
-
-- **Your future self:** a thesis chapter, revised 18 months later for a reviewer, is an analysis you no longer remember.
-- **Peer review:** a reviewer can only check what they can see. Journals and funders increasingly ask for code and data.
-- **Training:** a degree certifies that you understand your analysis well enough to defend it, decision by decision.
-- **Building on each other:** the next student starts from your code, not from your methods section.
-
-::: {.flag .push label="Read with care"}
-Reproducible research can still be wrong. Reproducibility makes the work checkable; it does not check it.
-:::
-
-::: {.notes}
-Leek, J.T., Peng, R.D. (2015). Reproducible research can still be wrong: adopting a prevention approach. PNAS 112(6): 1645–1646, doi:10.1073/pnas.1421412111. This is why the workshop adds review and tests on top of reproducibility. Sandve et al. (2013), "Ten simple rules for reproducible computational research", PLOS Computational Biology, doi:10.1371/journal.pcbi.1003285, is the short reference to give participants.
-:::
-
-# The duality, and our answer
+# Reproducibility & AI
 
 [Part 2]{.kicker}
 
 [AI can do the work, often well. We still need to reproduce it and to understand it.]{.lead}
 
-## AI can now do most of an analysis from a one-line request
+
+## Reproducibility & AI
+
+### A model's answer cannot be reproduced
+
+[Same prompt, same model, asked twice: "model species richness as a function of temperature"]{.small}
+
+:::: {.columns}
+::: {.column}
+[Run 1: region as a random effect]{.kicker}
+
+```r
+m_nb  <- glm.nb(richness ~ temp, data = sites)
+m_mix <- glmer(richness ~ scale(temp) + (1 | region),
+               family = poisson, data = sites)
+```
+:::
+::: {.column}
+[Run 2: region as a fixed effect, curved response]{.kicker}
+
+```r
+m_nb2 <- glm.nb(richness ~ temp + I(temp^2) + region,
+                data = sites)
+```
+:::
+::::
+
+::: {.panel .push}
+A prompt is not a method. The code the model wrote, once reviewed and committed, is.
+:::
+
+
+## Reproducibility & AI
+
+### A model's answer cannot be reproduced
+
+[Same prompt, same model: "Tell me about Richard Feynman"]{.small}
+
+![](img/diagrams/temperature-zero-fork.svg){.nostretch width="60%" fig-align="center" fig-alt="1,000 identical requests at temperature 0 give the same first 102 tokens, 'Feynman was born on May 11, 1918, in'. Then 992 continue 'Queens, New York' and 8 'New York City'; 80 different texts in all."}
+
+::: {.panel .push}
+A prompt is not a method. The code the model wrote, once reviewed and committed, is.
+:::
+
+::: {.references}
+[He 2025, Thinking Machines Lab (blog)](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/){target="_blank"}
+:::
+
+::: {.notes}
+The two scripts: one prompt ("I have a data frame `sites` in R with columns site, richness (number of species), temp (mean annual temperature, °C) and region. Write R code to model species richness as a function of temperature. Reply with the code only, under 25 lines.") sent three times to Claude Opus 5.5 through Claude Code on 2026-12-04; the slide shows the model lines of runs 1 and 3, labelled Run 1 and Run 2 (run 2 was close to run 1, so the variation is not always this large). Run 1 plots a temperature-only negative binomial and treats region as a random intercept; run 3 keeps region as a fixed effect and a quadratic temperature term, and plots one curve per region. Different models, different conclusions, from the same words. Full scripts: slides/examples/same-prompt/. He, H., and Thinking Machines Lab (10 September 2025). Defeating nondeterminism in LLM inference. A technical blog post, not peer reviewed. thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference (accessed 2026-12-03): Qwen3-235B, prompt "Tell me about Richard Feynman", 1,000 completions at temperature 0, 80 unique; with batch-invariant kernels, all 1,000 were identical, which hosted services do not offer by default. Model retirement: providers publish deprecation schedules for their models.
+:::
+
+## Reproducibility & AI
+
+### AI can now do most of an analysis from a one-line request
 
 - This morning, one sentence produced a complete, formatted report.
 - For routine code, the result is often as good as, or better than, what we would write ourselves, and much faster.
 - Refusing to use it is not a serious option for most researchers.
-- The work changes with it: "users' roles have shifted from producing output to evaluating it" (Simkute et al. 2024).
+- The work changes with it: "users' roles have shifted from producing output to evaluating it".
 
 ::: {.panel .push}
 The question is not whether to use AI, but how to use it without losing what makes research research.
+:::
+
+::: {.references}
+[Simkute et al. 2024](https://doi.org/10.1080/10447318.2024.2405782){target="_blank"}
 :::
 
 ::: {.notes}
 State the first side of the duality plainly. Participants experienced it at 10:00. Do not undersell the tools: credibility depends on admitting they are good. Simkute, A. et al. (2024). Ironies of generative AI. International Journal of Human–Computer Interaction, doi:10.1080/10447318.2024.2405782 (arXiv:2402.11364). The authors hedge it themselves: the shift "is relative rather than absolute". Writing the plan and the requests is still production.
 :::
 
-## A model's answer cannot be reproduced
+## Reproducibility & AI
 
-- **Sampling:** the model picks each word from a probability distribution. The same prompt gives different code, as in this morning's reports.
-- **Even at temperature 0:** 1,000 identical requests to an open model gave 80 different completions, because of how servers batch requests.
-- **Versions:** hosted models are updated and retired. The model that wrote your code may not exist when a reviewer asks.
+### Delegating a task does not build understanding of it
 
-::: {.panel .push}
-A prompt is not a method. The code the model wrote, once reviewed and committed, is.
+:::: {.columns}
+::: {.column style="flex: 1.35 1 0;"}
+![](img/diagrams/practice-exam-bastani.svg){.nostretch width="100%" fig-alt="About 1,000 high-school students practised maths with GPT-4. With a standard chatbot, practice grades were 48% above the control group, then exam grades without AI were 17% below it. With a tutor that gave hints rather than answers, practice grades were 127% above the control, and exam grades did not differ from it."}
 :::
-
-::: {.notes}
-He, H., and Thinking Machines Lab (2025). Defeating nondeterminism in LLM inference. thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference (accessed 2026-12-03): Qwen3-235B, prompt "Tell me about Richard Feynman", 1,000 completions at temperature 0, 80 unique; with batch-invariant kernels, all 1,000 were identical, which hosted services do not offer by default. Model retirement: providers publish deprecation schedules for their models.
+::: {.column}
+- **About 1,000 high-school students:** AI raised practice grades, then a standard chatbot left them worse than the control group on the exam.
+- **52 developers learning a new library:** 50% on a quiz with AI, against 67% without, and no significant time saved.
 :::
-
-## Delegating a task does not build understanding of it
-
-::: {.figures}
-- **−17%** quiz score for developers who learned a new library with AI help
-- **−17%** exam grades for students who had practised with an unrestricted chatbot
-:::
-
-- 52 developers, randomized: the AI group scored 17% lower on concepts they had just used, with no significant time saved (Shen and Tamkin 2026).
-- About 1,000 high-school students: practice grades rose 48% with GPT-4, then exam grades fell 17% once it was taken away (Bastani et al. 2025).
+::::
 
 ::: {.flag .push label="What protected learning"}
 In both studies, people who used AI to ask questions and explain, rather than to produce answers, kept most of the learning.
 :::
 
-::: {.notes}
-Shen, J.H., Tamkin, A. (2026). How AI assistance impacts the formation of coding skills. Anthropic, anthropic.com/research/AI-assistance-coding-skills, and arXiv:2601.20245. Small sample (52), one library. Bastani, H. et al. (2025). Generative AI without guardrails can harm learning: evidence from high school mathematics. PNAS 122, doi:10.1073/pnas.2422633122. The "GPT Tutor" version, designed to give hints rather than answers, largely avoided the loss. In research, understanding is the product: a PhD certifies it.
+::: {.references}
+[Shen & Tamkin 2026](https://doi.org/10.48550/arXiv.2601.20245){target="_blank"}; [Bastani et al. 2025](https://doi.org/10.1073/pnas.2422633122){target="_blank"}
 :::
 
-## Our answer: AI removes the friction, code keeps the method
+::: {.notes}
+Shen, J.H., Tamkin, A. (2026). How AI impacts skill formation. arXiv:2601.20245 (preprint, not peer reviewed), summarized at anthropic.com/research/AI-assistance-coding-skills. Small sample (52), one library (Trio). Quiz: 50% with AI versus 67% without, a gap of 17 percentage points (about a quarter lower in relative terms); Cohen's d = 0.74, p = 0.01; time saved about 2 minutes, not significant. Bastani, H. et al. (2025). Generative AI without guardrails can harm learning: evidence from high school mathematics. PNAS 122, doi:10.1073/pnas.2422633122. Field experiment in Turkey. The "GPT Tutor" version, designed to give hints rather than answers, raised practice grades by 127%, and its exam result was statistically indistinguishable from the control group. In research, understanding is the product: a PhD certifies it.
+:::
 
-- The tools of reproducible research are decades old: scripts, version control, project structure, tests.
-- Researchers skip them because they cost time and skill to set up and maintain.
-- An AI agent is good at exactly that work: scaffolding, boilerplate, syntax, documentation.
+## Reproducibility & AI
+
+### In academia, understanding is the product
+
+- **You answer for every line.** A model cannot be an author because it cannot be held accountable. The researcher who signs the paper is, including for what the model wrote.
+- **A thesis examines the student, not the output.** The committee asks why this model and not another. "The AI chose it" is not an answer.
+
+![](img/diagrams/three-illusions.svg){.nostretch width="68%" fig-align="center" fig-alt="Three illusions of understanding. Explanatory depth: you think you understand the analysis; in fact you understand the model's explanation of it. Exploratory breadth: you think you explore every question; in fact you explore the questions the tool can test. Objectivity: you think the tool has no standpoint; in fact it carries those of its training data and makers."}
 
 ::: {.panel .push}
-Use AI to make reproducible practice cheap, and keep for yourself the decisions that need understanding.
+The risk is a phase of research "in which we produce more but understand less".
+:::
+
+::: {.references}
+[Nature editorial 2023](https://doi.org/10.1038/d41586-023-00191-1){target="_blank"}; [Messeri & Crockett 2024](https://doi.org/10.1038/s41586-024-07146-0){target="_blank"}
 :::
 
 ::: {.notes}
-This is the thesis of the workshop. The friction that kept people from git, functions, and tests is what Claude removes. What remains with the researcher is what was always the point: the question, the method, and the judgement. An honest caveat: "The time saved in text generation might be offset by the time required to verify the text generated" (Marelli et al., in Binz, M. et al. 2025, How should the advancement of large language models affect the practice of science? PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121). Review takes time; the workflow budgets for it.
+Nature (2023). Tools such as ChatGPT threaten transparent science; here are our ground rules for their use. Nature 613: 612, doi:10.1038/d41586-023-00191-1. Two rules: no language model is credited as an author, because authorship carries accountability; use of a model is documented in the methods or acknowledgements. Most publishers and COPE now hold the same position. Messeri, L., Crockett, M.J. (2024). Artificial intelligence and illusions of understanding in scientific research. Nature 627: 49–58, doi:10.1038/s41586-024-07146-0. A perspective, not an experiment: it names illusions of explanatory depth (believing we understand an explanation we only received), of exploratory breadth (believing we explore all hypotheses when we explore only those the tool can test), and of objectivity; and "monocultures of knowing". Link to the previous slide: the experiments show the loss of learning; this slide says why, in research, that loss is the loss of the product itself. Check the participants' own university rules on AI in theses before the workshop.
+:::
+
+# How we work with AI
+
+[Part 3]{.kicker}
+
+[AI is one more tool in an ecosystem that already makes research reproducible. This is how we use it at inSileco.]{.lead}
+
+## How we work with AI
+
+### AI works through the tools that already make research reproducible
+
+![](img/diagrams/ai-ecosystem.svg){.nostretch width="92%" fig-align="center" fig-alt="An AI agent, 2025, drafts the code, files and commits, through five older tools: scripts in R (2000), literate reports with Sweave and now Quarto (2002), version control with git (2005), tests with testthat (2011), and the research compendium as project structure (2018). Together they make the project reproducible with or without the AI."}
+
+::: {.panel .push}
+The AI writes into the project; R, git and the tests keep it reproducible. If the AI disappeared tomorrow, the analysis would still run.
+:::
+
+::: {.notes}
+The thesis of the workshop. These tools are decades old, and researchers skip them because they cost time and skill to set up and maintain. An AI agent is good at exactly that work: scaffolding, boilerplate, syntax, documentation. So we use the AI to make reproducible practice cheap, and keep for ourselves the decisions that need understanding. This is how inSileco works day to day. Years: R 1.0.0 (February 2000); Sweave, Leisch, F. (2002), Compstat proceedings; git (2005); testthat, Wickham, H. (2011), R Journal 3(1): 5–10; research compendium, Marwick, B., Boettiger, C., Mullen, L. (2018), The American Statistician 72(1): 80–88, doi:10.1080/00031305.2017.1375986. An honest caveat: "The time saved in text generation might be offset by the time required to verify the text generated" (Marelli et al., in Binz, M. et al. 2025, How should the advancement of large language models affect the practice of science? PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121). Review takes time; the workflow budgets for it.
 :::
 
 ## Three roles: AI drafts, code runs, you decide
@@ -310,6 +416,10 @@ These questions are what the "GPT Tutor" and the high-scoring developers did in 
 Claude's explanation of its own code is not a review. You check it yourself, against the review checklist.
 :::
 
+::: {.references}
+[Binz et al. 2025](https://doi.org/10.1073/pnas.2401227121){target="_blank"}; [Simkute et al. 2024](https://doi.org/10.1080/10447318.2024.2405782){target="_blank"}; [Naddaf 2025](https://doi.org/10.1038/d41586-025-03390-0){target="_blank"}
+:::
+
 ::: {.notes}
 The quotes behind each point. Bender, Bergstrom and West, in Binz, M. et al. (2025), PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121: "we are ill-positioned to effectively evaluate LLM output because we can't help but make sense of it." Simkute, A. et al. (2024), International Journal of Human–Computer Interaction, doi:10.1080/10447318.2024.2405782, citing studies of programmers using Copilot: programmers "reported skimming through the output rather than reading and evaluating the code rigorously". Naddaf, M. (2025). AI chatbots are sycophants — and it's harming science. Nature 647: 13–14: a news article, not a study; it reports preprints we have not read. Jasper Dekoninck, in the article: "Sycophancy essentially means that the model trusts the user to say correct things." Ecologists coding in R make the same point: "Working code does not necessarily imply that the code performs the tasks intended" (Merow, C., Serra-Diaz, J.M., Enquist, B.J., Wilson, A.M. 2023. AI chatbots can boost scientific coding. Nature Ecology & Evolution 7: 960–962, doi:10.1038/s41559-023-02063-3). Bainbridge (1983) made the same point about automated plants: "The human monitor has been given an impossible task."
 :::
@@ -321,7 +431,7 @@ The quotes behind each point. Bender, Bergstrom and West, in Binz, M. et al. (20
 - **Unused skills fade:** reviewing relies on skills built by doing the work, which the next generation may not have (Bainbridge 1983).
 
 ::: {.panel .push}
-The risk is a science that will "produce more but understand less" (Messeri and Crockett 2024). Keep writing and reading R yourself: it is what makes you able to review.
+Keep writing and reading R yourself: it is what makes you able to review.
 :::
 
 ::: {.notes}
@@ -356,7 +466,7 @@ Wording to confirm after the team review (CST-927). This slide stays visible for
 
 # The tools
 
-[Part 3]{.kicker}
+[Part 4]{.kicker}
 
 [Five tools, each answering one part of the problem: the project structure, git and GitHub, Positron, Claude Code, and CLAUDE.md.]{.lead}
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="980" height="250" font-family="Poppins, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#07485e"/>
+  </marker>
+  <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#9aa9b0"/>
+  </marker>
+</defs>
+<text x="20" y="34.0" font-size="20" font-weight="600" fill="#07485e" text-anchor="start">1,000 identical requests · temperature 0</text>
+<rect x="20" y="70" width="430" height="96" rx="14" fill="#edf3f7" stroke="#07485e" stroke-width="2.5"/>
+<text x="40" y="108.0" font-size="22" font-weight="400" fill="#07485e" text-anchor="start">“… Feynman was born on</text>
+<text x="40" y="140.0" font-size="22" font-weight="400" fill="#07485e" text-anchor="start">May 11, 1918, in”</text>
+<text x="235" y="196.0" font-size="17" font-weight="400" fill="#396d7e" text-anchor="middle">Tokens 1 to 102: the same in all 1,000</text>
+<path d="M450 118 C520 118 520 70 590 70" fill="none" stroke="#07485e" stroke-width="14"/>
+<path d="M450 118 C520 118 520 166 590 166" fill="none" stroke="#07485e" stroke-width="3"/>
+<rect x="590" y="40" width="300" height="60" rx="12" fill="#ceee60"/>
+<text x="740" y="79.0" font-size="22" font-weight="600" fill="#07485e" text-anchor="middle">Queens, New York</text>
+<rect x="590" y="140" width="300" height="52" rx="12" fill="#edf3f7" stroke="#9aa9b0" stroke-width="2.5"/>
+<text x="740" y="173.0" font-size="21" font-weight="400" fill="#07485e" text-anchor="middle">New York City</text>
+<text x="905" y="79.0" font-size="26" font-weight="600" fill="#07485e" text-anchor="start">992</text>
+<text x="905" y="175.0" font-size="26" font-weight="600" fill="#07485e" text-anchor="start">8</text>
+<text x="740" y="230.0" font-size="17" font-weight="400" fill="#396d7e" text-anchor="middle">Token 103 onwards: 80 different texts</text>
+</svg>

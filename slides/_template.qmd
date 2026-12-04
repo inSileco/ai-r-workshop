@@ -43,6 +43,11 @@ The short version in two or three sentences, so that someone who sees only this 
 A caveat the audience must keep in mind while reading the figures above.
 :::
 
+<!-- References sit on the footer line, centred. Link each one to its DOI; target="_blank" opens it in a new tab. -->
+::: {.references}
+[Author 2016](https://doi.org/10.xxxx/xxxxx){target="_blank"}; [Author et al. 2020](https://doi.org/10.xxxx/xxxxx){target="_blank"}
+:::
+
 ## Bars compare the answers to one question
 
 :::: {.columns}
