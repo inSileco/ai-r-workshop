@@ -163,13 +163,14 @@ Leek, J.T., Peng, R.D. (2015). Reproducible research can still be wrong: adoptin
 - This morning, one sentence produced a complete, formatted report.
 - For routine code, the result is often as good as, or better than, what we would write ourselves, and much faster.
 - Refusing to use it is not a serious option for most researchers.
+- The work changes with it: "users' roles have shifted from producing output to evaluating it" (Simkute et al. 2024).
 
 ::: {.panel .push}
 The question is not whether to use AI, but how to use it without losing what makes research research.
 :::
 
 ::: {.notes}
-State the first side of the duality plainly. Participants experienced it at 10:00. Do not undersell the tools: credibility depends on admitting they are good.
+State the first side of the duality plainly. Participants experienced it at 10:00. Do not undersell the tools: credibility depends on admitting they are good. Simkute, A. et al. (2024). Ironies of generative AI. International Journal of Human–Computer Interaction, doi:10.1080/10447318.2024.2405782 (arXiv:2402.11364). The authors hedge it themselves: the shift "is relative rather than absolute". Writing the plan and the requests is still production.
 :::
 
 ## A model's answer cannot be reproduced
@@ -215,7 +216,7 @@ Use AI to make reproducible practice cheap, and keep for yourself the decisions 
 :::
 
 ::: {.notes}
-This is the thesis of the workshop. The friction that kept people from git, functions, and tests is what Claude removes. What remains with the researcher is what was always the point: the question, the method, and the judgement.
+This is the thesis of the workshop. The friction that kept people from git, functions, and tests is what Claude removes. What remains with the researcher is what was always the point: the question, the method, and the judgement. An honest caveat: "The time saved in text generation might be offset by the time required to verify the text generated" (Marelli et al., in Binz, M. et al. 2025, How should the advancement of large language models affect the practice of science? PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121). Review takes time; the workflow budgets for it.
 :::
 
 ## Three roles: AI drafts, code runs, you decide
@@ -269,7 +270,7 @@ Blue steps are where Claude leads and you steer; lime steps are where you lead, 
 6. **Commit with a message.**[What changed and why, in your words.]{.sub}
 
 ::: {.notes}
-This is the working loop of the afternoon, introduced here so that the tools have a purpose. Anthropic's own guidance for Claude Code recommends the same order: explore, plan, then code, then commit (code.claude.com/docs/en/best-practices, accessed 2026-12-03).
+This is the working loop of the afternoon, introduced here so that the tools have a purpose. Step 2 is also where the criteria are set: "have clear quality criteria and verification methods defined before using LLMs" (Marelli et al., in Binz et al. 2025). Step 6 leaves the trail that makes AI-assisted work traceable, one level of the PROOF Ladder of Barnes, R. (2026), Integrating AI coding agents into scientific research, arXiv:2611.23334 (preprint). Anthropic's own guidance for Claude Code recommends the same order: explore, plan, then code, then commit (code.claude.com/docs/en/best-practices, accessed 2026-12-03).
 :::
 
 ## Challenging Claude is where you learn
@@ -296,7 +297,35 @@ This is the working loop of the afternoon, introduced here so that the tools hav
 ::::
 
 ::: {.notes}
-These questions are what the "GPT Tutor" and the high-scoring developers did in the two studies: they used AI to explain, not only to produce. Claude's answers are themselves to be checked: a confident explanation is not a review.
+These questions are what the "GPT Tutor" and the high-scoring developers did in the two studies: they used AI to explain, not only to produce. Claude's answers are themselves to be checked: a confident explanation is not a review. Ask open questions rather than suggesting the answer, because the model tends to agree: "Sycophancy essentially means that the model trusts the user to say correct things" (Jasper Dekoninck); "When I have a different opinion than what the LLM has said, it follows what I said instead of going back to the literature" (Yanjun Gao). Both in Naddaf, M. (2025). AI chatbots are sycophants — and it's harming science. Nature 647: 13–14 (news).
+:::
+
+## Checking is hard, and the AI will not do it for you
+
+- **Fluent code looks right:** we can't help making sense of what we read, so plausible output gets through (Bender et al., in Binz et al. 2025).
+- **People skim:** programmers report skimming AI output instead of reading it carefully (Simkute et al. 2024).
+- **The AI agrees with you:** give it a wrong premise and it often builds on it instead of pushing back (Nature news, Naddaf 2025).
+
+::: {.flag .push label="Not a review"}
+Claude's explanation of its own code is not a review. You check it yourself, against the review checklist.
+:::
+
+::: {.notes}
+The quotes behind each point. Bender, Bergstrom and West, in Binz, M. et al. (2025), PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121: "we are ill-positioned to effectively evaluate LLM output because we can't help but make sense of it." Simkute, A. et al. (2024), International Journal of Human–Computer Interaction, doi:10.1080/10447318.2024.2405782, citing studies of programmers using Copilot: programmers "reported skimming through the output rather than reading and evaluating the code rigorously". Naddaf, M. (2025). AI chatbots are sycophants — and it's harming science. Nature 647: 13–14: a news article, not a study; it reports preprints we have not read. Jasper Dekoninck, in the article: "Sycophancy essentially means that the model trusts the user to say correct things." Ecologists coding in R make the same point: "Working code does not necessarily imply that the code performs the tasks intended" (Merow, C., Serra-Diaz, J.M., Enquist, B.J., Wilson, A.M. 2023. AI chatbots can boost scientific coding. Nature Ecology & Evolution 7: 960–962, doi:10.1038/s41559-023-02063-3). Bainbridge (1983) made the same point about automated plants: "The human monitor has been given an impossible task."
+:::
+
+## You can only review code you could have written yourself
+
+- **Outside your expertise, errors get through:** you can't tell when a result is too good to be true (Messeri and Crockett 2024).
+- **Trust lowers vigilance:** the more people trust the AI, the less critical thinking they report (Lee et al. 2025).
+- **Unused skills fade:** reviewing relies on skills built by doing the work, which the next generation may not have (Bainbridge 1983).
+
+::: {.panel .push}
+The risk is a science that will "produce more but understand less" (Messeri and Crockett 2024). Keep writing and reading R yourself: it is what makes you able to review.
+:::
+
+::: {.notes}
+Checking is hard, and it only works on code you understand: this is why the slide on learning (delegating does not build understanding) matters for research. It leads to the checklist on the next slide. "Keep writing and reading R yourself" is our conclusion, not a finding of these papers. The quotes behind each point. Messeri, L., Crockett, M.J. (2024). Artificial intelligence and illusions of understanding in scientific research. Nature 627: 49–58, doi:10.1038/s41586-024-07146-0: users outside their field "lack the expertise to know when the results are too good to be true"; the title comes from their remark that risks may be low for "tasks within one's domain of expertise (such as developing code that one is capable of programming oneself, given enough time)". Lee, H.-P. et al. (2025). The impact of generative AI on critical thinking. CHI '25, doi:10.1145/3706598.3713778, a self-reported survey of 319 knowledge workers: "higher confidence in GenAI is associated with less critical thinking, while higher self-confidence is associated with more critical thinking." Bainbridge, L. (1983). Ironies of automation. Automatica 19(6): 775–779, written about process-plant operators: "automated systems, which are monitored by former manual operators, are riding on their skills, which later generations of operators cannot be expected to have." Applying it to code review is ours.
 :::
 
 ## The review checklist says what to look for in every diff
@@ -322,7 +351,7 @@ Handed out this afternoon, and part of the template's CLAUDE.md. Invented functi
 5. AI use is disclosed.
 
 ::: {.notes}
-Wording to confirm after the team review (CST-927). This slide stays visible for the two days. Rule 4: sensitive species locations, data under agreements, Indigenous data, collaborators' unpublished data. Claude Code reads the files in the project, so rule 4 applies to everything in the folder. On sensitive species: Lindenmayer and Scheele (2017), "Do not publish", Science, doi:10.1126/science.aan1362. On Indigenous data: the CARE principles, Carroll et al. (2020), Data Science Journal, doi:10.5334/dsj-2020-043.
+Wording to confirm after the team review (CST-927). This slide stays visible for the two days. Rules 1 and 5 rest on accountability: LLMs "are not eligible for (co-)authorship [...] as they cannot be held accountable" (Binz et al. 2025); the code and the claim are yours. Rule 4: sensitive species locations, data under agreements, Indigenous data, collaborators' unpublished data. Claude Code reads the files in the project, so rule 4 applies to everything in the folder. On sensitive species: Lindenmayer and Scheele (2017), "Do not publish", Science, doi:10.1126/science.aan1362. On Indigenous data: the CARE principles, Carroll et al. (2020), Data Science Journal, doi:10.5334/dsj-2020-043.
 :::
 
 # The tools
