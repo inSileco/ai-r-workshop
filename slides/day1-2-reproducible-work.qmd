@@ -28,6 +28,7 @@ Images: git-snapshots.png comes from inSileco's git_markdown (2022), CC BY 4.0.
 img/turing-way/ (including reproducibility.jpg): The Turing Way Community and Scriberia, CC BY 4.0 (Zenodo record of the illustrations to confirm: 10.5281/zenodo.3332807).
 img/logos/git.svg: Jason Long, CC BY 3.0. img/logos/r.svg: The R Foundation, CC BY-SA 4.0.
 img/logos/devtools.svg: Posit hex stickers, CC0.
+img/logos/positron.svg: Positron icon, Posit Software, PBC, from the posit-dev/positron repository (src/vs/workbench/browser/media/positron-icon.svg); a trademark of Posit, used to name the product.
 img/diagrams/: drawn by slides/img/make_diagrams.py.
 
 To do:
@@ -54,7 +55,7 @@ Agenda. Link to the warm-up: this morning, Claude wrote a report from sites.csv;
 
 [What reproducible means, and why it matters to science, to the people who pay for analyses, and to academia in particular.]{.lead}
 
-## Reproducibility 
+## Reproducibility
 
 :::: {.columns}
 ::: {.column width="20%"}
@@ -311,20 +312,6 @@ Nature (2023). Tools such as ChatGPT threaten transparent science; here are our 
 
 [AI is one more tool in an ecosystem that already makes research reproducible. This is how we use it at inSileco.]{.lead}
 
-## How we work with AI
-
-### AI works through the tools that already make research reproducible
-
-![](img/diagrams/ai-ecosystem.svg){.nostretch width="92%" fig-align="center" fig-alt="An AI agent, 2025, drafts the code, files and commits, through five older tools: scripts in R (2000), literate reports with Sweave and now Quarto (2002), version control with git (2005), tests with testthat (2011), and the research compendium as project structure (2018). Together they make the project reproducible with or without the AI."}
-
-::: {.panel .push}
-The AI writes into the project; R, git and the tests keep it reproducible. If the AI disappeared tomorrow, the analysis would still run.
-:::
-
-::: {.notes}
-The thesis of the workshop. These tools are decades old, and researchers skip them because they cost time and skill to set up and maintain. An AI agent is good at exactly that work: scaffolding, boilerplate, syntax, documentation. So we use the AI to make reproducible practice cheap, and keep for ourselves the decisions that need understanding. This is how inSileco works day to day. Years: R 1.0.0 (February 2000); Sweave, Leisch, F. (2002), Compstat proceedings; git (2005); testthat, Wickham, H. (2011), R Journal 3(1): 5–10; research compendium, Marwick, B., Boettiger, C., Mullen, L. (2018), The American Statistician 72(1): 80–88, doi:10.1080/00031305.2017.1375986. An honest caveat: "The time saved in text generation might be offset by the time required to verify the text generated" (Marelli et al., in Binz, M. et al. 2025, How should the advancement of large language models affect the practice of science? PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121). Review takes time; the workflow budgets for it.
-:::
-
 ## Three roles: AI drafts, code runs, you decide
 
 ![](img/diagrams/three-roles.svg){fig-alt="The AI drafts the plan and the code, which is not reproducible; the code, run by R, produces the result, which is reproducible; you review the plan, read the diff, write the tests, and check the numbers" width="92%"}
@@ -360,23 +347,22 @@ The model never touches the result directly: it writes code, and the code produc
 
 ## Healthy habits turn the three roles into a workflow
 
-![](img/diagrams/workflow-loop.svg){fig-alt="A loop of six steps: plan with Claude, review the plan, implement one step, read the diff and run it, challenge the decisions, commit with a message" width="80%"}
-
-::: {.notes}
-Blue steps are where Claude leads and you steer; lime steps are where you lead, and where understanding is built. The next slide gives the purpose of each step.
+:::: {.columns}
+::: {.column style="flex: 1.1 1 0;"}
+![](img/diagrams/workflow-loop.svg){width="100%" fig-alt="A loop of six steps: plan with Claude, review the plan, implement one step, read the diff and run it, challenge the decisions, commit with a message"}
 :::
-
-## Each step of the workflow has a purpose
-
+::: {.column style="flex: 1 1 0;"}
 1. **Plan with Claude.**[Ask for a plan before any code. Claude reads the project and proposes the steps.]{.sub}
 2. **Review the plan.**[Correct the method before it becomes code: this is where your expertise goes.]{.sub}
 3. **Implement one step at a time.**[Small changes, each one small enough to read.]{.sub}
 4. **Read the diff and run it.**[Against the review checklist. Check the numbers, not only that it runs.]{.sub}
 5. **Challenge the decisions.**[Ask what Claude decided that you did not ask for, and what it changes in the results.]{.sub}
 6. **Commit with a message.**[What changed and why, in your words.]{.sub}
+:::
+::::
 
 ::: {.notes}
-This is the working loop of the afternoon, introduced here so that the tools have a purpose. Step 2 is also where the criteria are set: "have clear quality criteria and verification methods defined before using LLMs" (Marelli et al., in Binz et al. 2025). Step 6 leaves the trail that makes AI-assisted work traceable, one level of the PROOF Ladder of Barnes, R. (2026), Integrating AI coding agents into scientific research, arXiv:2611.23334 (preprint). Anthropic's own guidance for Claude Code recommends the same order: explore, plan, then code, then commit (code.claude.com/docs/en/best-practices, accessed 2026-12-03).
+Blue steps in the loop are where Claude leads and you steer; lime steps are where you lead, and where understanding is built. This is the working loop of the afternoon, introduced here so that the tools have a purpose. Step 2 is also where the criteria are set: "have clear quality criteria and verification methods defined before using LLMs" (Marelli et al., in Binz et al. 2025). Step 6 leaves the trail that makes AI-assisted work traceable, one level of the PROOF Ladder of Barnes, R. (2026), Integrating AI coding agents into scientific research, arXiv:2611.23334 (preprint). Anthropic's own guidance for Claude Code recommends the same order: explore, plan, then code, then commit (code.claude.com/docs/en/best-practices, accessed 2026-12-03).
 :::
 
 ## Challenging Claude is where you learn
@@ -583,8 +569,8 @@ Ask the room who has a folder like this. Version control answers each question o
 - It runs on your computer and works offline. The history lives in a hidden `.git` folder inside the project.
 - A folder tracked by git is a **repository**.
 :::
-::: {.column width="22%"}
-![](img/logos/git.svg){fig-alt="Git logo" width="180"}
+::: {.column width="22%" style="text-align: center;"}
+![](img/logos/git.svg){fig-alt="Git logo" width="260"}
 
 [Logo: Jason Long, CC BY 3.0]{.small}
 :::
@@ -753,10 +739,19 @@ Claude Code can write commit messages and commit on its own. We do not let it du
 
 ## Positron is a data science IDE from the makers of RStudio
 
+:::: {.columns}
+::: {.column width="78%"}
 - A free IDE from **Posit**, the company behind RStudio, the tidyverse, and Quarto.
 - Built on Code OSS, the open-source base of VS Code: it inherits its editor, extensions, terminal, and git tools.
 - Runs R and Python in the same window, with a console, a variables pane, a data explorer, and a plots pane.
 - We use it because the editor, the R console, the terminal where Claude runs, and git sit in one window.
+:::
+::: {.column width="22%" style="text-align: center;"}
+![](img/logos/positron.svg){fig-alt="Positron logo" width="240"}
+
+[Logo: Posit Software, PBC]{.small}
+:::
+::::
 
 ::: {.notes}
 positron.posit.co (accessed 2026-12-03). Participants who know RStudio: most panes have an equivalent; Posit publishes a migration guide, "Migrating from RStudio". Other IDEs work for advanced participants but are not supported during the workshop.

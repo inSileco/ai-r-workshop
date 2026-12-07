@@ -110,7 +110,7 @@ steps = [
     ("5", "Challenge", "the decisions"),
     ("6", "Commit", "with a message"),
 ]
-cx, cy, R = 600, 330, 235
+cx, cy, R = 380, 300, 235
 b = []
 b.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{LIGHT}" stroke-width="28"/>')
 pos = []
@@ -133,11 +133,11 @@ for (n, t1, t2), (x, y, _) in zip(steps, pos):
     b.append(text(x, y + 26, t2, 18))
 b.append(text(cx, cy - 18, "One function", 26, 600))
 b.append(text(cx, cy + 18, "at a time", 26, 600))
-b.append(box(80, 660, 26, 18, BLUE_LIGHT, BLUE, r=4))
-b.append(text(116, 675, "Claude leads, you steer", 17, 400, DARK, "start"))
-b.append(box(410, 660, 26, 18, LIME_LIGHT, LIME, r=4))
-b.append(text(446, 675, "You lead: this is where understanding is built", 17, 400, DARK, "start"))
-save("workflow-loop.svg", svg(1200, 700, "\n".join(b)))
+b.append(box(150, 630, 26, 18, BLUE_LIGHT, BLUE, r=4))
+b.append(text(186, 645, "Claude leads, you steer", 17, 400, DARK, "start"))
+b.append(box(150, 662, 26, 18, LIME_LIGHT, LIME, r=4))
+b.append(text(186, 677, "You lead: this is where understanding is built", 17, 400, DARK, "start"))
+save("workflow-loop.svg", svg(760, 700, "\n".join(b)))
 
 
 # 3. Chat versus agent ----------------------------------------------------
