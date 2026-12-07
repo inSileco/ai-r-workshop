@@ -19,6 +19,8 @@
 # Run from anywhere inside the project:
 #   Rscript slides/scripts/neural_network_architectures.R
 # Output: slides/fig/mlp_architecture.png
+#         slides/fig/mlp_parameters.png
+#         slides/fig/neural_network_parameters.png
 #         slides/fig/deep_network_architecture.png
 #         slides/fig/cnn_convolution.png
 #         slides/fig/transformer_architecture.png
@@ -169,6 +171,132 @@ p_mlp <- ggplot() +
   theme_diagram()
 
 save_fig(p_mlp, "mlp_architecture.png")
+
+# 1b. Number of parameters of an MLP ---------------------------------------------
+# One weight per connection (n inputs x n outputs between two layers) and one
+# bias per neuron after the input layer. Drawn for the MLP above (4-5-5-3) and
+# for the network fitted on obs2 in neural_network.R (6-5-3, 53 parameters).
+#
+# `n`: neurons per layer; `names`: layer names; `labels`: one vector of
+# plotmath labels per layer; `r`: radius of a neuron.
+
+plot_mlp_parameters <- function(n, names, labels, r = 0.32, label_size = 5.5) {
+  n_layers <- length(n)
+  xs <- (seq_len(n_layers) - 1) * 4
+  nodes <- do.call(rbind, lapply(seq_len(n_layers), function(l) {
+    data.frame(
+      layer = l,
+      x = xs[l],
+      y = (n[l] + 1) / 2 - seq_len(n[l]),
+      label = labels[[l]]
+    )
+  }))
+  edges <- do.call(rbind, lapply(seq_len(n_layers - 1), function(l) {
+    from <- nodes[nodes$layer == l, ]
+    to <- nodes[nodes$layer == l + 1, ]
+    pairs <- expand.grid(f = seq_len(nrow(from)), t = seq_len(nrow(to)))
+    data.frame(
+      x = from$x[pairs$f], y = from$y[pairs$f],
+      xend = to$x[pairs$t], yend = to$y[pairs$t],
+      block = l
+    )
+  }))
+  edges <- shorten(edges, r, r)
+
+  n_weights <- n[-n_layers] * n[-1]
+  n_biases <- n[-1]
+
+  block_line <- c(col[["green-500"]], col[["dark-600"]], col[["blue-500"]])
+  block_fill <- c(col[["green-200"]], col[["dark-200"]], col[["blue-500"]])
+  blocks <- data.frame(
+    x = (xs[-n_layers] + xs[-1]) / 2,
+    y = max(nodes$y) + 0.85,
+    label = sprintf("%d × %d = %d weights", n[-n_layers], n[-1], n_weights)
+  )
+  layer_labels <- data.frame(
+    x = xs,
+    name = names,
+    detail = c(
+      sprintf("%d inputs, no parameter", n[1]),
+      sprintf("%d neurons: %d biases", n_biases, n_biases)
+    )
+  )
+  y_names <- min(nodes$y) - 0.9
+
+  ggplot() +
+    geom_segment(
+      data = edges,
+      aes(x, y, xend = xend, yend = yend, colour = factor(block)),
+      linewidth = 0.7
+    ) +
+    ggforce::geom_circle(
+      data = nodes,
+      aes(x0 = x, y0 = y, r = r, fill = ifelse(layer == 1, "input", "bias")),
+      colour = col[["dark-800"]], linewidth = 0.8
+    ) +
+    geom_text(
+      data = nodes, aes(x, y, label = label), parse = TRUE,
+      family = .insileco_family, size = label_size, colour = col[["dark-800"]]
+    ) +
+    # Weights between two layers.
+    geom_label(
+      data = blocks, aes(x, y, label = label),
+      fill = block_fill[seq_len(n_layers - 1)], family = .insileco_family,
+      size = 5.5, colour = col[["dark-800"]], linewidth = 0,
+      label.padding = unit(0.5, "lines")
+    ) +
+    # Layer names, and the biases of each layer.
+    geom_text(
+      data = layer_labels, aes(x, y_names, label = name),
+      family = .insileco_family, size = 5.5, colour = col[["dark-600"]]
+    ) +
+    geom_text(
+      data = layer_labels, aes(x, y_names - 0.5, label = detail),
+      family = .insileco_family, size = 5, colour = col[["dark-800"]]
+    ) +
+    # The total.
+    annotate(
+      "label", x = mean(range(xs)), y = y_names - 1.5,
+      label = sprintf(
+        "(%s) weights + (%s) biases = %d + %d = %d parameters",
+        paste(n_weights, collapse = " + "), paste(n_biases, collapse = " + "),
+        sum(n_weights), sum(n_biases), sum(n_weights) + sum(n_biases)
+      ),
+      family = .insileco_family, size = 6, fontface = "bold",
+      colour = col[["dark-800"]], fill = col[["light-200"]], linewidth = 0,
+      label.padding = unit(0.6, "lines")
+    ) +
+    scale_colour_manual(
+      values = block_line[seq_len(n_layers - 1)], guide = "none"
+    ) +
+    scale_fill_manual(
+      values = c(input = col[["light-200"]], bias = col[["light-100"]]),
+      guide = "none"
+    ) +
+    coord_fixed(clip = "off") +
+    scale_x_continuous(expand = expansion(add = 3)) +
+    theme_diagram()
+}
+
+# The MLP above: neurons after the input layer are marked b, for their bias.
+p_mlp_params <- plot_mlp_parameters(
+  n = layers$n,
+  names = layers$name,
+  labels = list(
+    paste0("x[", 1:4, "]"), rep("italic(b)", 5), rep("italic(b)", 5),
+    rep("italic(b)", 3)
+  )
+)
+save_fig(p_mlp_params, "mlp_parameters.png")
+
+# The network fitted on obs2 (neural_network.R), with the same node names.
+p_nn_params <- plot_mlp_parameters(
+  n = c(6, 5, 3),
+  names = c("Input", "Hidden", "Output"),
+  labels = list(paste0("var", 1:6), paste0("h", 1:5), paste0("cat", 1:3)),
+  r = 0.4, label_size = 4.5
+)
+save_fig(p_nn_params, "neural_network_parameters.png")
 
 # 2. Recurrent neural network --------------------------------------------------
 

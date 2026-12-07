@@ -151,9 +151,12 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 
 - Minsky:
 
+
 > “the science of making machines do things that would require intelligence if done by men”
 
+
 - McCarthy:
+
 
 > "the science and engineering of making intelligent machines"
 
@@ -470,6 +473,19 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
+## Number of parameters
+
+![The `obs2` network (6-5-3): one weight per connection, one bias per hidden and output neuron](fig/neural_network_parameters.png)
+
+::: {.notes}
+- Parameters = everything training adjusts: the weights (one per connection) and the biases (one per neuron, except the inputs, which only pass the data on).
+- Input to hidden: each of the 6 variables is connected to each of the 5 hidden neurons, 6 × 5 = 30 weights. Hidden to output: 5 × 3 = 15 weights. Total 45, the lines of the previous slide.
+- Biases (not drawn on the previous slide): one per hidden neuron and one per output, 5 + 3 = 8.
+- 45 + 8 = 53: the "53 weights" that `nnet` reports (it calls every parameter a weight), fitted on 100 rows.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
 ## Multi-layer perceptron (MLP)
 
 ![Multi-layer perceptron: an input layer, two hidden layers and an output layer, every neuron connected to every neuron of the next layer](fig/mlp_architecture.png)
@@ -483,7 +499,22 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
-## Multi-layer perceptron (MLP)
+## Number of parameters
+
+![The same network: one weight per connection, one bias (*b*) per neuron after the input layer](fig/mlp_parameters.png)
+
+::: {.notes}
+- Parameters = everything training adjusts: the weights (one per connection) and the biases (one per neuron, except the inputs, which only pass the data on).
+- Between two fully connected layers: (neurons in) × (neurons out) weights. Here 4 × 5 + 5 × 5 + 5 × 3 = 60 weights, plus 5 + 5 + 3 = 13 biases: 73 parameters.
+- Same count as for the `obs2` network (6 → 5 → 3): 6 × 5 + 5 × 3 = 45 weights + 8 biases = 53.
+- The weights grow with the product of the layer sizes, the biases only with their sum: with wide layers, the weights dominate. Two layers of 1,000 neurons already share 1 million weights.
+- An LLM is counted the same way, with layers thousands of neurons wide stacked dozens of times: billions of parameters.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+
+## Multi-Layer Perceptron (MLP)
 
 ![How the network learns: backpropagation computes the gradient of every weight (left), and gradient descent moves each weight a small step down the slope of the loss (right, for the weight from `var6` to `h1`)](fig/backpropagation.png)
 
@@ -530,11 +561,10 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
-## Convolutional Neural Networks (CNN)
+## Recognizing patterns: Convolutional Neural Networks (CNN)
 
 ![A convolutional neural network (CNN) reading a handwritten digit: each layer builds on the features of the previous one, from pixels to edges, motifs, parts, and the digit](fig/deep_network_architecture.png)
 
-[Deep networks in R: `{torch}`, `{keras3}`]{.small}
 
 ::: {.notes}
 - Deep learning = many hidden layers, each one learning features from the features of the previous layer. Nobody tells the network what an edge or a loop is: it learns them from labelled examples.
@@ -554,30 +584,39 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 ## ImageNet 2012: AlexNet big win
 
+:::{.fragment}
 - ImageNet: a software competition to classify images
     - <https://www.tensorflow.org/datasets/catalog/imagenet2012>
+:::
+
+:::{.fragment}
 - For several years:
     - hand-crafted models
-    - SIFT: in each small patch of the image, measure the direction of the edges and summarise them as a histogram. That's robust to lighting, size and small shifts.
-    - Encode: compare each patch to a "dictionary" of typical patches ("visual words"), and describe the image by how often each one appears, like counting words in a text. Fisher vectors are a refined version of this.
-    - Classify: only at this last step does a model learn from the data. It was typically a linear classifier such as an SVM, trained on those summaries.
+    - deriving meaning data images
+    - compare to a reference data base
+    - then classify
+:::
+
+:::{.fragment}
 - team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton**
-    - Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. “ImageNet Classification with Deep Convolutional Neural Networks.” Communications of the ACM 60, no. 6 (2017): 84–90. https://doi.org/10.1145/3065386.
-    - beat them all by far using LeCun's models...
+    - beat them all by Deep Convolutional Neural Networks
+    - models developped by **LeCun**
 
 - Cardon, Dominique, Jean-Philippe Cointet, Antoine Mazières, and Liz Carey-Libbrecht. “Neurons Spike Back: The Invention of Inductive Machines and the Artificial Intelligence Controversy.” Réseaux No 211, no. 5 (2018): 173–220. https://doi.org/10.3917/res.211.0173.
+- Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. “ImageNet Classification with Deep Convolutional Neural Networks.” Communications of the ACM 60, no. 6 (2017): 84–90. https://doi.org/10.1145/3065386.
+:::
 
 
-## GPU
+## Graphics Processing Unit (GPU)
 
->  We trained the network for roughly 90 cycles through the
-training set of 1.2 million images, which took five to six days on two NVIDIA GTX 580 3GB GPUs
+>  We trained the network for roughly 90 cycles through the training set of 1.2 million images, which took five to six days on two NVIDIA GTX 580 3GB GPUs
 
 ::: {.incremental}
 - Pixel shaders
-- August 1999: NVIDIA released the GeForce 256 and marketed it as the world's first Graphics Processing Unit (GPU)
-- lots of small computations
+- August 1999: NVIDIA released the GeForce 256 and marketed it as the world's first GPU
+- Lots of small computations
 - Compute Unified Device Architecture (CUDA) released in 2007
+    - making GPUs versatile
     - <https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/>
 - AI needs GPUs, so AI needs NVIDIA.
 :::
@@ -592,27 +631,29 @@ training set of 1.2 million images, which took five to six days on two NVIDIA GT
 
 
 
-## Adding memory: Recurrent neural network
+## Adding memory: Recurrent Neural Network (RNN)
+
+:::{.incremental}
+- 1943: McCulloch and Pitts:
+    - theory: neurons with loops = memory
+- 1982: Hopfield network.
+    - A fully recurrent network that stores patterns and recovers a whole pattern from a partial or noisy one (associative memory).
+    - Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences 79, no. 8 (1982): 2554–58. https://doi.org/10.1073/pnas.79.8.2554.
+- 1990: Elman network,
+    - Finding Structure in Time. The hidden state is copied back as input at the next step. This is the "simple RNN" that textbooks show.
+- 1991–1994: Hochreiter (1991) and **Bengio** et al. (1994) show that RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
+:::
 
 
+## Adding memory: Recurrent Neural Network (RNN)
+
+- Sutskever, Ilya, Oriol Vinyals, and Quoc V. Le. “Sequence to Sequence Learning with Neural Networks.” arXiv:1409.3215. Preprint, arXiv, December 14, 2014. https://doi.org/10.48550/arXiv.1409.3215.
 - To predict words
 - translations
 - byte pair encoding (BPE) -> WordPiece -> tokens
     - GPT-2 / GPT-3: 50,257
     - BERT (2018): 30,522
     - GPT-4 (cl100k_base): ~100,000
-
-
-## Adding memory: Recurrent neural network
-
-:::{.incremental}
-- 1943: McCulloch and Pitts already consider networks of neurons with loops, so activity could circulate and act as memory. This was theory, with no learning.
-- 1982: Hopfield network. A fully recurrent network that stores patterns and recovers a whole pattern from a partial or noisy one (associative memory). It was not yet a sequence model. Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences 79, no. 8 (1982): 2554–58. https://doi.org/10.1073/pnas.79.8.2554.
-- 1990: Elman network, in the paper Finding Structure in Time. The hidden state is copied back as input at the next step. This is the "simple RNN" that textbooks show.
-- Sutskever, Ilya, Oriol Vinyals, and Quoc V. Le. “Sequence to Sequence Learning with Neural Networks.” arXiv:1409.3215. Preprint, arXiv, December 14, 2014. https://doi.org/10.48550/arXiv.1409.3215.
-- 1991–1994: Hochreiter (1991) and Bengio et al. (1994) show that RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
-:::
-
 
 
 
@@ -622,16 +663,38 @@ training set of 1.2 million images, which took five to six days on two NVIDIA GT
 - attention looks back at all the words of the source sentence, scores how relevant each one is, and turns the scores into weights with a softmax
 - Context windows
 
-
-
-> We propose a new simple network architecture, the Transformer,
-based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
+> We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
 
 
 - Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. “Attention Is All You Need.” Version 7. Preprint, arXiv, 2017. https://doi.org/10.48550/ARXIV.1706.03762.
 
 
+## Attention in practice
 
+
+:::{.incremental}
+1. Token are represented as a vector: embedding of dimension `d` (hidden size)
+2. Attention mechanism:
+    - Query Q: W_Q (dxd): related with what we encode
+    - Key K: W_K (dxd): related with what we use as input to output
+    - V V: W_V (dxd): as a result of calculations
+:::
+
+- https://en.wikipedia.org/wiki/Attention_(machine_learning)
+
+
+
+## Transformers
+
+1. Vocabulary (fixed size): set of token -> tokenizer
+2. dimension `d` (hidden size)
+3. per layer:
+    - W_Q. W_K, W_V, W_O matrices: d²
+    - MLP parameters ~ d -> 4d hidden layer
+    - weights: dx4d * dx4d d²
+
+
+parameters ≈ 12 × layers × d_model²  +  vocabulary × d_model
 
 ## Transformers
 
@@ -662,6 +725,28 @@ ULMFiT (Howard & Ruder, January 2018) was built on an LSTM, not a Transformer. I
 
 A similar approach is used in ChatGPT.
 :::
+
+
+## Transformers
+
+Let's say a 100 tokens reques, what happens?
+
+::: {.incremental}
+1. Tokenize: your text is split into 100 tokens, each replaced by its ID.
+2. Embed: each ID is looked up in the embedding table, giving 100 vectors of length d_model, with position information added.
+3. Run through the layers, all 100 in parallel: in each layer, attention lets every token pull information from the tokens before it, then the MLP transforms each vector. The keys and values of all 100 tokens are stored in the KV cache.
+4. Predict: the final vector of the last token is converted into a score for every token in the vocabulary, and one token is sampled from the resulting probabilities.
+5. Loop: that new token is appended as token 101. Only it is run through the layers, attending to the cached keys and values, to produce token 102, and so on.
+6. Stop: generation ends when the model produces a special end token or hits the output limit.
+:::
+
+
+<!-- So your 100 tokens are processed once, in a single parallel pass, and the answer is then generated one token at a time. -->
+
+- So the work is parallel across tokens and sequential across layers.
+- Each layer only needs the previous layer's output
+
+
 
 
 
