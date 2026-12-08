@@ -7,24 +7,942 @@ footer: "Reproducible research with R and AI · Day 1"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-937. Copy layouts from _template.qmd. Each slide title states a message. -->
+<!--
+Slides of CST-937. Layouts come from _template.qmd. Each slide title states a message.
 
-# Our answer to the AI duality
+Parts and estimated time:
+1. Why reproducibility: 10 minutes
+2. Reproducibility & AI, and how we work with AI: 12 minutes
+3. Tool 1, the project structure: 6 minutes
+4. Tool 2, git and GitHub: 15 minutes, with a hands-on
+5. Tool 3, Positron: 8 minutes, with the git hands-on
+6. Tool 4, Claude Code: 6 minutes
+7. Tool 5, CLAUDE.md: 7 minutes
+8. A first change made with the workflow: 10 minutes
+9. Checkpoint: 3 minutes
+Total: about 75 minutes of material for a 60-minute block. To settle with the team: move
+part 1 to the end of the morning block, or keep parts of Tools 2 and 3 as reference
+slides participants read on their own.
 
-[Talk]{.kicker}
+Images: git-snapshots.png comes from inSileco's git_markdown (2022), CC BY 4.0.
+img/turing-way/ (including reproducibility.jpg): The Turing Way Community and Scriberia, CC BY 4.0 (Zenodo record of the illustrations to confirm: 10.5281/zenodo.3332807).
+img/logos/git.svg: Jason Long, CC BY 3.0. img/logos/r.svg: The R Foundation, CC BY-SA 4.0.
+img/logos/devtools.svg: Posit hex stickers, CC0.
+img/logos/positron.svg: Positron icon, Posit Software, PBC, from the posit-dev/positron repository (src/vs/workbench/browser/media/positron-icon.svg); a trademark of Posit, used to name the product.
+img/diagrams/: drawn by slides/img/make_diagrams.py.
 
-[Work reproducibly, so that every step Claude takes can be seen, checked, and run again. The workshop's rules.]{.lead}
+To do:
+- Final wording of the rules from the team review (CST-927).
+- An inSileco example on the business slide.
+- Time the deck in a dry run.
+-->
 
-## A slide title that states a message
+## In this part of the workshop
 
-- To write.
+1. **Why reproducibility.**[What it is, and why science, clients, and academia need it.]{.sub}
+2. **Reproducibility & AI.**[AI does the work; we still need to reproduce and understand it.]{.sub}
+3. **How we work with AI.**[AI inside the tools that already make research reproducible, and the workflow we follow.]{.sub}
+4. **The tools of the trade.**[The project structure, git and GitHub, Positron, Claude Code, and `CLAUDE.md`.]{.sub}
+5. **An initial modification to the project.**[Planned, reviewed, committed, and pushed.]{.sub}
 
-# Tools of the trade
+::: {.notes}
+Agenda. Link to the warm-up: this morning, Claude wrote a report from sites.csv; the report looked right, but nobody could say how zeros, spelling variants, and repeated visits were counted, and nothing in the folder recorded it. This hour is the answer.
+:::
 
-[Talk and hands-on]{.kicker}
+# Why reproducibility
 
-[The template's structure, git through Positron's Git panel, CLAUDE.md, and a first change made by Claude Code, read, committed, and pushed.]{.lead}
+[Part 1]{.kicker}
 
-## A slide title that states a message
+[What reproducible means, and why it matters to science, to the people who pay for analyses, and to academia in particular.]{.lead}
 
-- To write.
+## Reproducibility
+
+:::: {.columns}
+::: {.column width="20%"}
+**Reproducibility:** consistent results from the **same data, code, and conditions of analysis** as the original study.
+
+**Replicability:** consistent results across studies of the same question, each with **its own data**.
+
+::: {.flag}
+Reproducibility is the floor: if an analysis cannot be rerun, it cannot be checked, extended, or replicated with confidence. This will be our focus.
+:::
+
+:::
+::: {.column width="80%"}
+![](img/turing-way/reproducible-definitions.svg){fig-alt="Four panels: reproducible (same data, same analysis), replicable (different data, same analysis), robust (same data, different analysis), generalisable (different data, different analysis)"}
+
+[Illustration: The Turing Way Community and Scriberia, CC BY 4.0]{.small}
+:::
+::::
+
+::: {.notes}
+Definitions from the National Academies of Sciences, Engineering, and Medicine (2019), "Reproducibility and Replicability in Science", doi:10.17226/25303, chapter 3. The illustration adds two more terms from The Turing Way: robust (same data, different analysis) and generalisable (different data, different analysis). Terms are used inconsistently across fields; this workshop uses the National Academies' meaning. This workshop is about reproducibility: your own data and code, giving your own result again.
+:::
+
+## Reproducibility
+
+***A paper is the summary; the code and data are the analysis***
+
+:::: {.columns}
+::: {.column style="flex: 1.3 1 0;"}
+![](img/turing-way/reproducibility.jpg){width="100%" fig-alt="A researcher holding The Turing Way looks at a path that winds from data, through code and tools, up a hill to a colleague presenting results; each stage is labelled here are my data, here is my code, here are my tools, here are my results"}
+
+[Illustration: The Turing Way Community and Scriberia, CC BY 4.0]{.small}
+:::
+::: {.column style="flex: 1 1 0;"}
+- Between raw data and paper are dozens of decisions: what to filter, how to model, what to plot.
+- A methods section describes a few of them. The code holds all of them.
+- A step done by hand leaves no record; a step written as code can be read, rerun, and questioned.
+:::
+::::
+
+::: {.notes}
+The illustration shows what a reproducible study shares: the data, the code, the tools, and the results they produce. The line from Buckheit and Donoho (1995), often quoted: an article about computational science is advertising, not the scholarship itself; the scholarship is the complete software environment and code that produced the figures. Reproducibility is a spectrum, from a publication alone to code and data that run from end to end (Peng 2011, Science, doi:10.1126/science.1213847). The workshop aims for the far end.
+:::
+
+## Reproducibility
+
+### Reproducibility crisis
+
+::: {.figures}
+- **>70%** of 1,576 researchers had failed to reproduce another scientist's experiment
+- **>50%** had failed to reproduce one of their own
+- **27%** of ecology articles in journals with code policies shared any code
+:::
+
+- Nature survey of researchers across fields.
+- 346 ecology articles, 2015–2019, in journals that required or encouraged code sharing.
+
+::: {.flag .push label="Read with care"}
+The survey measures researchers' experience, not a rate of irreproducible papers. Code sharing does not guarantee the code runs.
+:::
+
+::: {.references}
+[Baker 2016](https://doi.org/10.1038/533452a){target="_blank"}; [Culina et al. 2020](https://doi.org/10.1371/journal.pbio.3000763){target="_blank"}
+:::
+
+::: {.notes}
+Baker, M. (2016). 1,500 scientists lift the lid on reproducibility. Nature 533: 452–454, doi:10.1038/533452a. Culina, A., van den Berg, I., Evans, S., Sánchez-Tójar, A. (2020). Low availability of code in ecology: a call for urgent action. PLOS Biology 18(7): e3000763, doi:10.1371/journal.pbio.3000763: 27% shared some code (22% all of it), up from 23% in 2015–2016 to 30% in 2018–2019; data were available for 79% of articles.
+:::
+
+## Reproducibility
+
+### An unchecked analysis can change policy
+
+::: {.figures}
+- **90%** public debt to GDP, above which growth was said to fall sharply
+- **−0.1%** average growth above that threshold, as published in 2010
+- **2.2%** the same average, once the spreadsheet was corrected
+:::
+
+- Reinhart and Rogoff's result was cited in austerity debates in the US and Europe.
+- A graduate student, Thomas Herndon, could not reproduce it for a class assignment. In the authors' spreadsheet, he found rows left out of an average, excluded data, and an unusual weighting.
+
+::: {.panel .push}
+The error was found only because the spreadsheet was shared, and it was hard to find because the analysis lived in cells, not in readable code.
+:::
+
+::: {.references}
+[Reinhart & Rogoff 2010](https://doi.org/10.1257/aer.100.2.573){target="_blank"}; [Herndon et al. 2014](https://doi.org/10.1093/cje/bet075){target="_blank"}
+:::
+
+::: {.notes}
+Herndon, T., Ash, M., Pollin, R. (2014). Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. Cambridge Journal of Economics 38(2): 257–279, doi:10.1093/cje/bet075. Use it as a story, not as an attack: the authors shared their file, which is what made the correction possible.
+:::
+
+## Reproducibility
+
+### For anyone who pays for an analysis, reproducibility is cost and trust
+
+:::: {.columns}
+::: {.column}
+![](img/diagrams/icon-rerun.svg){width="110px" style="vertical-align: middle; margin: 0 14px 0 0;" fig-alt=""}[Rerun]{style="font-weight: 600; font-size: 1.15em; vertical-align: middle;"}
+
+New data, a corrected input, a reviewer's request: rerun in minutes, or redo by hand.
+:::
+::: {.column}
+![](img/diagrams/icon-handover.svg){width="110px" style="vertical-align: middle; margin: 0 14px 0 0;" fig-alt=""}[Hand over]{style="font-weight: 600; font-size: 1.15em; vertical-align: middle;"}
+
+When a student graduates or a contractor leaves, the code and its history are the handover.
+:::
+::: {.column}
+![](img/diagrams/icon-audit.svg){width="110px" style="vertical-align: middle; margin: 0 14px 0 0;" fig-alt=""}[Audit]{style="font-weight: 600; font-size: 1.15em; vertical-align: middle;"}
+
+When a client or a regulator asks how a number was produced, the answer is a commit, not a recollection.
+:::
+::::
+
+::: {.panel .push}
+Without reproducibility, each of these is paid for again: someone redoes the work, rebuilds what was in a person's head, or reconstructs how a number was produced.
+:::
+
+::: {.notes}
+Three situations every client, funder, or supervisor meets. To add: an inSileco example, such as a client analysis rerun with new data, or a project taken over from someone else.
+:::
+
+# Reproducibility & AI
+
+[Part 2]{.kicker}
+
+[AI can do the work, often well. We still need to reproduce it and to understand it.]{.lead}
+
+
+## Reproducibility & AI
+
+### A model's answer cannot be reproduced
+
+[Same prompt, same model, asked twice: "model species richness as a function of temperature"]{.small}
+
+:::: {.columns}
+::: {.column}
+[Run 1: region as a random effect]{.kicker}
+
+```r
+m_nb  <- glm.nb(richness ~ temp, data = sites)
+m_mix <- glmer(richness ~ scale(temp) + (1 | region),
+               family = poisson, data = sites)
+```
+:::
+::: {.column}
+[Run 2: region as a fixed effect, curved response]{.kicker}
+
+```r
+m_nb2 <- glm.nb(richness ~ temp + I(temp^2) + region,
+                data = sites)
+```
+:::
+::::
+
+::: {.panel .push}
+A prompt is not a method. The code the model wrote, once reviewed and committed, is.
+:::
+
+
+## Reproducibility & AI
+
+### A model's answer cannot be reproduced
+
+[Same prompt, same model: "Tell me about Richard Feynman"]{.small}
+
+![](img/diagrams/temperature-zero-fork.svg){.nostretch width="60%" fig-align="center" fig-alt="1,000 identical requests at temperature 0 give the same first 102 tokens, 'Feynman was born on May 11, 1918, in'. Then 992 continue 'Queens, New York' and 8 'New York City'; 80 different texts in all."}
+
+::: {.panel .push}
+A prompt is not a method. The code the model wrote, once reviewed and committed, is.
+:::
+
+::: {.references}
+[He 2025, Thinking Machines Lab (blog)](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/){target="_blank"}
+:::
+
+::: {.notes}
+The two scripts: one prompt ("I have a data frame `sites` in R with columns site, richness (number of species), temp (mean annual temperature, °C) and region. Write R code to model species richness as a function of temperature. Reply with the code only, under 25 lines.") sent three times to Claude Opus 5.5 through Claude Code on 2026-12-04; the slide shows the model lines of runs 1 and 3, labelled Run 1 and Run 2 (run 2 was close to run 1, so the variation is not always this large). Run 1 plots a temperature-only negative binomial and treats region as a random intercept; run 3 keeps region as a fixed effect and a quadratic temperature term, and plots one curve per region. Different models, different conclusions, from the same words. Full scripts: slides/examples/same-prompt/. He, H., and Thinking Machines Lab (10 September 2025). Defeating nondeterminism in LLM inference. A technical blog post, not peer reviewed. thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference (accessed 2026-12-03): Qwen3-235B, prompt "Tell me about Richard Feynman", 1,000 completions at temperature 0, 80 unique; with batch-invariant kernels, all 1,000 were identical, which hosted services do not offer by default. Model retirement: providers publish deprecation schedules for their models.
+:::
+
+## Reproducibility & AI
+
+### AI can now do most of an analysis from a one-line request
+
+- This morning, one sentence produced a complete, formatted report.
+- For routine code, the result is often as good as, or better than, what we would write ourselves, and much faster.
+- Refusing to use it is not a serious option for most researchers.
+- The work changes with it: "users' roles have shifted from producing output to evaluating it".
+
+::: {.panel .push}
+The question is not whether to use AI, but how to use it without losing what makes research research.
+:::
+
+::: {.references}
+[Simkute et al. 2024](https://doi.org/10.1080/10447318.2024.2405782){target="_blank"}
+:::
+
+::: {.notes}
+State the first side of the duality plainly. Participants experienced it at 10:00. Do not undersell the tools: credibility depends on admitting they are good. Simkute, A. et al. (2024). Ironies of generative AI. International Journal of Human–Computer Interaction, doi:10.1080/10447318.2024.2405782 (arXiv:2402.11364). The authors hedge it themselves: the shift "is relative rather than absolute". Writing the plan and the requests is still production.
+:::
+
+## Reproducibility & AI
+
+### Delegating a task does not build understanding of it
+
+:::: {.columns}
+::: {.column style="flex: 1.35 1 0;"}
+![](img/diagrams/practice-exam-bastani.svg){.nostretch width="100%" fig-alt="About 1,000 high-school students practised maths with GPT-4. With a standard chatbot, practice grades were 48% above the control group, then exam grades without AI were 17% below it. With a tutor that gave hints rather than answers, practice grades were 127% above the control, and exam grades did not differ from it."}
+:::
+::: {.column}
+- **About 1,000 high-school students:** AI raised practice grades, then a standard chatbot left them worse than the control group on the exam.
+- **52 developers learning a new library:** 50% on a quiz with AI, against 67% without, and no significant time saved.
+:::
+::::
+
+::: {.flag .push label="What protected learning"}
+In both studies, people who used AI to ask questions and explain, rather than to produce answers, kept most of the learning.
+:::
+
+::: {.references}
+[Shen & Tamkin 2026](https://doi.org/10.48550/arXiv.2601.20245){target="_blank"}; [Bastani et al. 2025](https://doi.org/10.1073/pnas.2422633122){target="_blank"}
+:::
+
+::: {.notes}
+Shen, J.H., Tamkin, A. (2026). How AI impacts skill formation. arXiv:2601.20245 (preprint, not peer reviewed), summarized at anthropic.com/research/AI-assistance-coding-skills. Small sample (52), one library (Trio). Quiz: 50% with AI versus 67% without, a gap of 17 percentage points (about a quarter lower in relative terms); Cohen's d = 0.74, p = 0.01; time saved about 2 minutes, not significant. Bastani, H. et al. (2025). Generative AI without guardrails can harm learning: evidence from high school mathematics. PNAS 122, doi:10.1073/pnas.2422633122. Field experiment in Turkey. The "GPT Tutor" version, designed to give hints rather than answers, raised practice grades by 127%, and its exam result was statistically indistinguishable from the control group. In research, understanding is the product: a PhD certifies it.
+:::
+
+## Reproducibility & AI
+
+### In academia, understanding is the product
+
+- **You answer for every line.** A model cannot be an author because it cannot be held accountable. The researcher who signs the paper is, including for what the model wrote.
+- **A thesis examines the student, not the output.** The committee asks why this model and not another. "The AI chose it" is not an answer.
+
+![](img/diagrams/three-illusions.svg){.nostretch width="68%" fig-align="center" fig-alt="Three illusions of understanding. Explanatory depth: you think you understand the analysis; in fact you understand the model's explanation of it. Exploratory breadth: you think you explore every question; in fact you explore the questions the tool can test. Objectivity: you think the tool has no standpoint; in fact it carries those of its training data and makers."}
+
+::: {.panel .push}
+The risk is a phase of research "in which we produce more but understand less".
+:::
+
+::: {.references}
+[Nature editorial 2023](https://doi.org/10.1038/d41586-023-00191-1){target="_blank"}; [Messeri & Crockett 2024](https://doi.org/10.1038/s41586-024-07146-0){target="_blank"}
+:::
+
+::: {.notes}
+Nature (2023). Tools such as ChatGPT threaten transparent science; here are our ground rules for their use. Nature 613: 612, doi:10.1038/d41586-023-00191-1. Two rules: no language model is credited as an author, because authorship carries accountability; use of a model is documented in the methods or acknowledgements. Most publishers and COPE now hold the same position. Messeri, L., Crockett, M.J. (2024). Artificial intelligence and illusions of understanding in scientific research. Nature 627: 49–58, doi:10.1038/s41586-024-07146-0. A perspective, not an experiment: it names illusions of explanatory depth (believing we understand an explanation we only received), of exploratory breadth (believing we explore all hypotheses when we explore only those the tool can test), and of objectivity; and "monocultures of knowing". Link to the previous slide: the experiments show the loss of learning; this slide says why, in research, that loss is the loss of the product itself. Check the participants' own university rules on AI in theses before the workshop.
+:::
+
+# How we work with AI
+
+[Part 3]{.kicker}
+
+[AI is one more tool in an ecosystem that already makes research reproducible. This is how we use it at inSileco.]{.lead}
+
+## Three roles: AI drafts, code runs, you decide
+
+![](img/diagrams/three-roles.svg){fig-alt="The AI drafts the plan and the code, which is not reproducible; the code, run by R, produces the result, which is reproducible; you review the plan, read the diff, write the tests, and check the numbers" width="92%"}
+
+<!-- The three columns below are kept as speaker reference; remove them if the diagram is enough.
+
+:::: {.columns}
+::: {.column width="33%"}
+### AI · architect
+
+Drafts the plan and the code. Translates what you mean into R. Proposes structure and tools you may not know. Points out likely bugs.
+:::
+::: {.column width="33%"}
+### R · executor
+
+Runs the analysis as written. The same data, code, package versions, and random seed give the same result. Can be read, rerun, and cited.
+:::
+::: {.column width="33%"}
+### You · principal investigator
+
+Owns the question and the method. Checks assumptions and edge cases against what you know of the system. Sets what the tests expect. Signs the claim.
+:::
+::::
+-->
+
+::: {.flag .push label="Read with care"}
+R is deterministic only when everything is fixed: data, code, package versions, and seeds. That is what the tools in this hour do.
+:::
+
+::: {.notes}
+The model never touches the result directly: it writes code, and the code produces the result. That is what makes the result reproducible even though the model is not. The investigator role is where understanding is built and shown. Package versions are fixed with renv, which the workshop mentions on Day 2 but does not use.
+:::
+
+## Healthy habits turn the three roles into a workflow
+
+:::: {.columns}
+::: {.column style="flex: 1.1 1 0;"}
+![](img/diagrams/workflow-loop.svg){width="100%" fig-alt="A loop of six steps: plan with Claude, review the plan, implement one step, read the diff and run it, challenge the decisions, commit with a message"}
+:::
+::: {.column style="flex: 1 1 0;"}
+1. **Plan with Claude.**[Ask for a plan before any code. Claude reads the project and proposes the steps.]{.sub}
+2. **Review the plan.**[Correct the method before it becomes code: this is where your expertise goes.]{.sub}
+3. **Implement one step at a time.**[Small changes, each one small enough to read.]{.sub}
+4. **Read the diff and run it.**[Against the review checklist. Check the numbers, not only that it runs.]{.sub}
+5. **Challenge the decisions.**[Ask what Claude decided that you did not ask for, and what it changes in the results.]{.sub}
+6. **Commit with a message.**[What changed and why, in your words.]{.sub}
+:::
+::::
+
+::: {.notes}
+Blue steps in the loop are where Claude leads and you steer; lime steps are where you lead, and where understanding is built. This is the working loop of the afternoon, introduced here so that the tools have a purpose. Step 2 is also where the criteria are set: "have clear quality criteria and verification methods defined before using LLMs" (Marelli et al., in Binz et al. 2025). Step 6 leaves the trail that makes AI-assisted work traceable, one level of the PROOF Ladder of Barnes, R. (2026), Integrating AI coding agents into scientific research, arXiv:2611.23334 (preprint). Anthropic's own guidance for Claude Code recommends the same order: explore, plan, then code, then commit (code.claude.com/docs/en/best-practices, accessed 2026-12-03).
+:::
+
+## Challenging Claude is where you learn
+
+:::: {.columns .compare}
+::: {.column}
+### Questions to ask
+
+- Which decisions did you make that I did not ask for?
+- How many rows does each step remove, and why?
+- What would change in the results if this threshold were different?
+- What could go wrong with data you have not seen?
+- Which assumption of this model could our data violate?
+:::
+::: {.column .muted}
+### What it gives you
+
+- The hidden choices, made visible.
+- A check on silent data loss.
+- A sense of how robust the result is.
+- The edge cases to test.
+- Material for the methods and the discussion.
+:::
+::::
+
+::: {.notes}
+These questions are what the "GPT Tutor" and the high-scoring developers did in the two studies: they used AI to explain, not only to produce. Claude's answers are themselves to be checked: a confident explanation is not a review. Ask open questions rather than suggesting the answer, because the model tends to agree: "Sycophancy essentially means that the model trusts the user to say correct things" (Jasper Dekoninck); "When I have a different opinion than what the LLM has said, it follows what I said instead of going back to the literature" (Yanjun Gao). Both in Naddaf, M. (2025). AI chatbots are sycophants — and it's harming science. Nature 647: 13–14 (news).
+:::
+
+## Checking is hard, and the AI will not do it for you
+
+- **Fluent code looks right:** we can't help making sense of what we read, so plausible output gets through (Bender et al., in Binz et al. 2025).
+- **People skim:** programmers report skimming AI output instead of reading it carefully (Simkute et al. 2024).
+- **The AI agrees with you:** give it a wrong premise and it often builds on it instead of pushing back (Nature news, Naddaf 2025).
+
+::: {.flag .push label="Not a review"}
+Claude's explanation of its own code is not a review. You check it yourself, against the review checklist.
+:::
+
+::: {.references}
+[Binz et al. 2025](https://doi.org/10.1073/pnas.2401227121){target="_blank"}; [Simkute et al. 2024](https://doi.org/10.1080/10447318.2024.2405782){target="_blank"}; [Naddaf 2025](https://doi.org/10.1038/d41586-025-03390-0){target="_blank"}
+:::
+
+::: {.notes}
+The quotes behind each point. Bender, Bergstrom and West, in Binz, M. et al. (2025), PNAS 122(5): e2401227121, doi:10.1073/pnas.2401227121: "we are ill-positioned to effectively evaluate LLM output because we can't help but make sense of it." Simkute, A. et al. (2024), International Journal of Human–Computer Interaction, doi:10.1080/10447318.2024.2405782, citing studies of programmers using Copilot: programmers "reported skimming through the output rather than reading and evaluating the code rigorously". Naddaf, M. (2025). AI chatbots are sycophants — and it's harming science. Nature 647: 13–14: a news article, not a study; it reports preprints we have not read. Jasper Dekoninck, in the article: "Sycophancy essentially means that the model trusts the user to say correct things." Ecologists coding in R make the same point: "Working code does not necessarily imply that the code performs the tasks intended" (Merow, C., Serra-Diaz, J.M., Enquist, B.J., Wilson, A.M. 2023. AI chatbots can boost scientific coding. Nature Ecology & Evolution 7: 960–962, doi:10.1038/s41559-023-02063-3). Bainbridge (1983) made the same point about automated plants: "The human monitor has been given an impossible task."
+:::
+
+## You can only review code you could have written yourself
+
+- **Outside your expertise, errors get through:** you can't tell when a result is too good to be true (Messeri and Crockett 2024).
+- **Trust lowers vigilance:** the more people trust the AI, the less critical thinking they report (Lee et al. 2025).
+- **Unused skills fade:** reviewing relies on skills built by doing the work, which the next generation may not have (Bainbridge 1983).
+
+::: {.panel .push}
+Keep writing and reading R yourself: it is what makes you able to review.
+:::
+
+::: {.notes}
+Checking is hard, and it only works on code you understand: this is why the slide on learning (delegating does not build understanding) matters for research. It leads to the checklist on the next slide. "Keep writing and reading R yourself" is our conclusion, not a finding of these papers. The quotes behind each point. Messeri, L., Crockett, M.J. (2024). Artificial intelligence and illusions of understanding in scientific research. Nature 627: 49–58, doi:10.1038/s41586-024-07146-0: users outside their field "lack the expertise to know when the results are too good to be true"; the title comes from their remark that risks may be low for "tasks within one's domain of expertise (such as developing code that one is capable of programming oneself, given enough time)". Lee, H.-P. et al. (2025). The impact of generative AI on critical thinking. CHI '25, doi:10.1145/3706598.3713778, a self-reported survey of 319 knowledge workers: "higher confidence in GenAI is associated with less critical thinking, while higher self-confidence is associated with more critical thinking." Bainbridge, L. (1983). Ironies of automation. Automatica 19(6): 775–779, written about process-plant operators: "automated systems, which are monitored by former manual operators, are riding on their skills, which later generations of operators cannot be expected to have." Applying it to code review is ours.
+:::
+
+## The review checklist says what to look for in every diff
+
+| Check | Example in this project | How to check |
+| --- | --- | --- |
+| Paths | `read.csv("/Users/.../gbif.csv")`, `setwd()` | No absolute paths |
+| Rows lost without warning | `filter(year > 2000)` drops missing years; `drop_na()` | Row counts before and after |
+| Hard-coded values | A threshold inside a function; a count typed in the text | Values are arguments or computed |
+| Invented functions or arguments | A function that does not exist; a misnamed argument ignored | Run it; read `?function` |
+| Scope | Asked to fix the figure, it also rewrote the cleaning | Read the whole diff |
+
+::: {.notes}
+Handed out this afternoon, and part of the template's CLAUDE.md. Invented functions are a documented failure: in 576,000 code samples generated by 16 models, on average at least 21.7% of the packages used by open-source models, and 5.2% by commercial models, did not exist (Spracklen et al. 2025, "We have a package for you!", USENIX Security, arXiv:2406.10279).
+:::
+
+## Five rules hold for the two days {.brand .terrain}
+
+1. You commit only code you've read and understood. A confident explanation from Claude is not a review.
+2. Raw data is never edited; everything from raw data onward is scripted.
+3. Each change is committed with a message saying what changed and why.
+4. No confidential or sensitive data goes to a hosted model.
+5. AI use is disclosed.
+
+::: {.notes}
+Wording to confirm after the team review (CST-927). This slide stays visible for the two days. Rules 1 and 5 rest on accountability: LLMs "are not eligible for (co-)authorship [...] as they cannot be held accountable" (Binz et al. 2025); the code and the claim are yours. Rule 4: sensitive species locations, data under agreements, Indigenous data, collaborators' unpublished data. Claude Code reads the files in the project, so rule 4 applies to everything in the folder. On sensitive species: Lindenmayer and Scheele (2017), "Do not publish", Science, doi:10.1126/science.aan1362. On Indigenous data: the CARE principles, Carroll et al. (2020), Data Science Journal, doi:10.5334/dsj-2020-043.
+:::
+
+# The tools
+
+[Part 4]{.kicker}
+
+[Five tools, each answering one part of the problem: the project structure, git and GitHub, Positron, Claude Code, and CLAUDE.md.]{.lead}
+
+## Each tool answers one question
+
+| Tool | The question it answers |
+| --- | --- |
+| **Project structure** | Where is everything, and what produced what? |
+| **Git and GitHub** | What changed, when, why, and who changed it, including Claude? |
+| **Positron** | Where do I write, run, and review the code? |
+| **Claude Code** | Who drafts the code, and what is it allowed to do? |
+| **`CLAUDE.md`** | What does Claude know about this project before it starts? |
+
+# Tool 1 · The project structure
+
+[Where is everything, and what produced what?]{.lead}
+
+## A research compendium keeps a study in one folder
+
+:::: {.columns}
+::: {.column width="55%"}
+- A **research compendium** is one folder that holds the data, the code, and the text of a study, organized so that someone else can find and run each part.
+- The common convention: borrow the layout of an **R package**, which R users and tools already understand.
+- You do not need to write a package: the layout gives the structure, and `devtools::load_all()` loads your functions.
+
+![](img/logos/devtools.svg){fig-alt="devtools hex sticker" width="110"}
+:::
+::: {.column width="45%"}
+![](img/turing-way/research-compendium.svg){fig-alt="Data, code, and documents going into a box that produces a paper"}
+
+[Illustration: The Turing Way Community and Scriberia, CC BY 4.0]{.small}
+:::
+::::
+
+::: {.notes}
+Marwick, B., Boettiger, C., Mullen, L. (2018). Packaging data analytical work reproducibly using R (and friends). The American Statistician 72(1): 80–88, doi:10.1080/00031305.2017.1375986. Wilson, G. et al. (2017). Good enough practices in scientific computing. PLOS Computational Biology 13(6): e1005510, doi:10.1371/journal.pcbi.1005510, section "Project organization". Our 2021 workshop asked: "Is it overkill? No."
+:::
+
+## The template puts every file in a known place
+
+:::: {.columns}
+::: {.column style="font-size: 1.5em;"}
+```
+your-project/
+├── data-raw/      raw data, never edited
+├── R/             the functions
+├── tests/         their tests
+├── analysis/
+│   └── run.R      runs everything, in order
+├── outputs/       figures and tables
+├── manuscript/    the Quarto manuscript
+├── DESCRIPTION    the packages needed
+└── CLAUDE.md      instructions for Claude
+```
+:::
+::: {.column}
+- `data-raw/` is written only by the download step, and git ignores it.
+- `R/` holds one function per step; `run.R` calls them in order.
+- `outputs/` can be deleted at any time: `run.R` recreates it.
+- The manuscript reads `outputs/`; it does not rerun the analysis.
+:::
+::::
+
+::: {.notes}
+Participants follow along in Positron's file explorer. Point to each folder in their own copy.
+:::
+
+## Data flows one way, from raw data to the manuscript
+
+![](img/diagrams/project-flow.svg){fig-alt="The download step writes data-raw; R functions and run.R read it and write outputs; the manuscript reads outputs; nothing flows back into data-raw" width="92%"}
+
+## Three rules keep the structure honest
+
+1. **The folder is the whole system.**[Paths start at the project root, never at C:\\Users\\…. No setwd().]{.sub}
+2. **Raw data is read, never written.**[Every change to the data is a line of code, so it can be read and rerun.]{.sub}
+3. **Everything downstream can be regenerated.**[Delete outputs/, run run.R, and every figure comes back. If it does not, something was done by hand.]{.sub}
+
+::: {.notes}
+Rules 1 and 3 come from our 2021 workshop and from Sandve et al. (2013), rule 1 "For every result, keep track of how it was produced" and rule 2 "Avoid manual data manipulation steps". The clean-start run at the end of this afternoon checks rule 3.
+:::
+
+# Tool 2 · Git and GitHub
+
+[What changed, when, why, and who changed it, including Claude?]{.lead}
+
+## Without version control, history lives in file names
+
+:::: {.columns .compare}
+::: {.column}
+![](img/turing-way/project-history.svg){fig-alt="A stack of files named draft, final, final_final, next to a dial that selects among versions"}
+
+[Illustration: The Turing Way Community and Scriberia, CC BY 4.0]{.small}
+:::
+::: {.column}
+### What it cannot tell you
+
+- Which version made the figure in the submitted paper?
+- What changed between two versions, and why?
+- How do you undo yesterday's change without losing today's?
+- Which lines did Claude write?
+:::
+::::
+
+::: {.notes}
+Ask the room who has a folder like this. Version control answers each question on the right. Bryan (2018), "Excuse me, do you have a moment to talk about version control?", The American Statistician 72(1): 20–27, doi:10.1080/00031305.2017.1399928, is the reading to give participants.
+:::
+
+## Git records the history of a folder
+
+:::: {.columns}
+::: {.column width="78%"}
+- **Git** is a version control system: it records successive versions of the files in a folder, and who changed what, when, and why.
+- Written in 2005 by Linus Torvalds for the Linux kernel; now the standard for code, and widely used for analyses and papers.
+- It runs on your computer and works offline. The history lives in a hidden `.git` folder inside the project.
+- A folder tracked by git is a **repository**.
+:::
+::: {.column width="22%" style="text-align: center;"}
+![](img/logos/git.svg){fig-alt="Git logo" width="260"}
+
+[Logo: Jason Long, CC BY 3.0]{.small}
+:::
+::::
+
+::: {.notes}
+Ram, K. (2013). Git can facilitate greater reproducibility and increased transparency in science. Source Code for Biology and Medicine 8: 7, doi:10.1186/1751-0473-8-7. Blischak, J.D., Davenport, E.R., Wilson, G. (2016). A quick introduction to version control with Git and GitHub. PLOS Computational Biology 12(1): e1004668, doi:10.1371/journal.pcbi.1004668. The free reference book: Chacon and Straub, Pro Git, git-scm.com/book.
+:::
+
+## A commit is a snapshot of the project
+
+![](img/git-snapshots.png){fig-alt="Four frames of a project with files f1, f2, and f3, each saved as a commit into .git" width="80%"}
+
+- Each **commit** records the state of every tracked file at that moment, not only what changed.
+- Commits form a chain: the **history**. Any earlier state can be viewed or restored.
+
+::: {.notes}
+Diagram from inSileco's 2022 git workshop. Git stores unchanged files efficiently, so snapshots cost little space. Walk through the frames: f1 is added, f2 is added, f1 is edited, f3 is added; each frame becomes a commit in .git.
+:::
+
+## Every commit carries who, when, what, and why
+
+| Part | Example | Written by |
+| --- | --- | --- |
+| **Snapshot** | The state of every tracked file | Git |
+| **Author and date** | David Beauchesne, 2026-12-03 11:24 | Git, from your settings |
+| **Identifier** | `56d50fe` | Git, computed from the content |
+| **Parent** | The commit before it | Git |
+| **Message** | "Add the duplicate-record cleaning rule" | **You** |
+
+::: {.panel .push}
+Git records everything except the reason. The message is the only part that says why.
+:::
+
+::: {.notes}
+The identifier is a hash of the content: if anything in the history changes, the identifier changes, which is why a commit identifier can be cited in a paper as the exact version of the code. Example identifier from this workshop's own repository.
+:::
+
+## A change goes from folder, to staging, to history
+
+![](img/diagrams/git-areas.svg){fig-alt="Working folder, where you or Claude edit files; the plus button stages a change into the staging area; Commit records it in the history; any snapshot can be restored" width="92%"}
+
+::: {.panel .push}
+Staging is the checkpoint between what Claude did and what you accept. Nothing enters the history until you stage and commit it.
+:::
+
+::: {.notes}
+In the 2022 workshop these were the "three states" of git. In Positron, each state has a place in the Source Control view: Changes, Staged Changes, and the history.
+:::
+
+## A diff shows exactly what changed
+
+::: {style="font-size: 1.6em;"}
+```diff
+ clean_occurrences <- function(occ, years = c(1950, 2024)) {
+   occ |>
+-    filter(!is.na(decimalLatitude)) |>
++    filter(!is.na(decimalLatitude), !is.na(decimalLongitude)) |>
+     filter(year >= years[1], year <= years[2]) |>
++    distinct(catalogNumber, .keep_all = TRUE)
+ }
+```
+:::
+
+- Lines starting with **−** were removed, lines with **+** were added; the others give context.
+- A diff is the unit of review: you read it before staging, the way you would read a co-author's edits.
+
+::: {.notes}
+Read the example aloud. The second added line deduplicates on catalogNumber: was that asked for? Does it drop records with a missing catalogue number? This is exactly the kind of change the review checklist catches: scope, and rows lost without warning.
+:::
+
+## A commit message says what changed and why
+
+:::: {.columns .compare}
+::: {.column}
+### Useful
+
+::: {style="font-size: 1.7em;"}
+```
+Remove duplicate records by catalogue number
+
+GBIF lists some specimens once per
+dataset that holds them. Keep one
+record per catalogue number. Records
+without a catalogue number are kept.
+```
+:::
+:::
+::: {.column .muted}
+### Useless
+
+::: {style="font-size: 1.7em;"}
+```
+update
+```
+
+```
+fix stuff
+```
+
+```
+changes from Claude
+```
+:::
+:::
+::::
+
+- **First line:** what the commit does, in the imperative, under about 50 characters.
+- **Body, after a blank line:** why, and anything a reader would not see in the diff. The how is in the diff.
+- **One commit, one purpose,** small enough to read.
+
+::: {.notes}
+From Beams, C. "How to write a git commit message", cbea.ms/git-commit, and our 2022 workshop: "1 commit = one goal; 1 commit = a digestible amount of code". The message is written for a reader in six months: you, a reviewer, or a colleague.
+:::
+
+## `.gitignore` lists what git must never record
+
+::: {style="font-size: 1.6em;"}
+```
+# Raw data: written by the download step, never edited, never committed
+data-raw/*
+!data-raw/.gitkeep
+
+# Local Claude Code settings
+.claude/settings.local.json
+```
+:::
+
+- **Raw data:** it is downloaded by code, and may be large or under a licence.
+- **Generated files:** the rendered manuscript and R's session files are recreated on demand.
+- **Personal settings and secrets:** keys and passwords. Once pushed to a public repository, consider them leaked.
+
+::: {.notes}
+Excerpt of the template's .gitignore; the full file also ignores .Rhistory, .RData, .positron/, .quarto/, and manuscript/_manuscript/. Show it in the project. Secrets: GitHub scans public repositories for known key formats and providers may revoke a leaked key automatically.
+:::
+
+## GitHub keeps a copy of the history online
+
+![](img/diagrams/push-pull.svg){fig-alt="Your computer pushes new commits to GitHub and pulls back commits made elsewhere; in Positron, Sync Changes does both" width="70%"}
+
+- **GitHub** is a website that hosts git repositories. Others: GitLab, Codeberg.
+- It is your backup, the address you share with co-authors and reviewers, and where code is archived for a paper.
+- Git is the tool; GitHub is one place to put its history.
+
+::: {.notes}
+Owned by Microsoft since 2018. For publication, a release can be archived on Zenodo with a DOI: mentioned on Day 2, not done in the workshop. This morning everyone created their repository on GitHub from the template and cloned it: that clone is a full copy of the repository, history included.
+:::
+
+## With an AI agent, git is the safety net
+
+- Claude edits files directly. Git shows every file it touched, whether you asked or not.
+- Any change can be inspected line by line before you accept it, and undone after.
+- The history records which changes came from a Claude session, if your messages say so.
+
+::: {.flag .push label="Rule 1"}
+Staging and committing are your decisions, not Claude's. During the workshop, you commit through the Git panel, after reading the diff.
+:::
+
+::: {.notes}
+Claude Code can write commit messages and commit on its own. We do not let it during the workshop, so that every change passes through a human reading. After the workshop, letting Claude write the message draft is fine, as long as you read the diff and the message.
+:::
+
+# Tool 3 · Positron
+
+[Where do I write, run, and review the code?]{.lead}
+
+## Positron is a data science IDE from the makers of RStudio
+
+:::: {.columns}
+::: {.column width="78%"}
+- A free IDE from **Posit**, the company behind RStudio, the tidyverse, and Quarto.
+- Built on Code OSS, the open-source base of VS Code: it inherits its editor, extensions, terminal, and git tools.
+- Runs R and Python in the same window, with a console, a variables pane, a data explorer, and a plots pane.
+- We use it because the editor, the R console, the terminal where Claude runs, and git sit in one window.
+:::
+::: {.column width="22%" style="text-align: center;"}
+![](img/logos/positron.svg){fig-alt="Positron logo" width="240"}
+
+[Logo: Posit Software, PBC]{.small}
+:::
+::::
+
+::: {.notes}
+positron.posit.co (accessed 2026-12-03). Participants who know RStudio: most panes have an equivalent; Posit publishes a migration guide, "Migrating from RStudio". Other IDEs work for advanced participants but are not supported during the workshop.
+:::
+
+## Five areas of Positron are used in this workshop
+
+:::: {.columns}
+::: {.column style="flex: 1 1 0;"}
+1. **Explorer**: the project's files and folders
+2. **Editor**: code, Quarto, and `CLAUDE.md`
+3. **Console**: running R, `devtools::load_all()`
+4. **Terminal**: running Claude Code, `claude`
+5. **Source Control**: git changes, diffs, commits, push
+:::
+::: {.column style="flex: 2.1 1 0;"}
+![](img/screenshots/positron-areas.png){width="100%" fig-alt="Positron window with the template project open: the Explorer on the left (1), run.R in the editor (2), the Console and Terminal tabs of the bottom panel (3 and 4), and the Source Control icon in the activity bar (5)"}
+:::
+::::
+
+## The Source Control view is git with buttons
+
+:::: {.columns}
+::: {.column style="flex: 1 1 0;"}
+1. **Changes** lists every modified, new, or deleted file.
+2. **Click a file** to open its diff, side by side.
+3. **+** stages it: it moves to **Staged Changes**.
+4. **The message**: first line, blank line, body.
+5. **Commit** records the snapshot; **Sync Changes** pushes and pulls.
+:::
+::: {.column style="flex: 1.7 1 0;"}
+![](img/screenshots/positron-source-control.png){width="100%" fig-alt="Positron's Source Control view: README.md listed under Changes (1), its side-by-side diff with three added lines (2), the + button that stages it (3), a commit message with a first line and a body (4), and the Commit button (5)"}
+:::
+::::
+
+::: {.notes}
+Positron's documentation: positron.posit.co/git.html (accessed 2026-12-03). The sparkle icon in the message box drafts a message with AI: not used during the workshop, because writing the message is part of reviewing. If nothing is staged, Positron offers to stage and commit every change at once: decline, and stage on purpose.
+:::
+
+## Your turn: a first commit, through the panel
+
+::: {.flag label="Hands-on · 8 minutes"}
+1. Open `README.md` and add your name and a one-line description of your research.
+2. In Source Control, open the diff and check it shows only your edit.
+3. Stage it, write a message with a first line and a body, and commit.
+4. Sync, then find your commit on your repository's page on GitHub.
+:::
+
+::: {.notes}
+Helpers walk the room. Common failures: the GitHub sign-in on the first sync, git asking for a name and email on the first commit, and a commit with an empty message, which Positron refuses.
+:::
+
+# Tool 4 · Claude Code
+
+[Who drafts the code, and what is it allowed to do?]{.lead}
+
+## Claude Code is an agent, not a chat
+
+![](img/diagrams/chat-vs-agent.svg){fig-alt="A chat assistant receives pasted text and returns text, leaving your files untouched; Claude Code receives a request, asks permission, then loops through reading files, editing and running, and checking the result, changing your files" width="80%"}
+
+::: {.panel .push}
+An agent can do much more in one request, which is why each request must be small and each result reviewed.
+:::
+
+::: {.notes}
+Overview: code.claude.com/docs/en/overview (accessed 2026-12-03). This morning's report was made by the agent: it read sites.csv, wrote code, ran it, and produced the HTML, in one request.
+:::
+
+## Claude asks before it acts, and you choose how much
+
+- Before editing a file or running a command, Claude asks for permission. You can accept once, stop being asked for that kind of action, or refuse and say what to do instead.
+- **Plan mode** makes Claude read and propose without changing anything. `Shift+Tab` switches modes.
+- Each session starts with no memory of the previous one. What Claude must always know goes in `CLAUDE.md`.
+
+::: {.flag .push label="During the workshop"}
+Read each permission request. Accepting everything for the session is how unasked-for changes slip in.
+:::
+
+::: {.notes}
+Claude's context window is the text it can see at once: your requests, the files it has read, and the outputs of the commands it ran. Long sessions are summarized, and details can be lost. Starting a new session for each step of the pipeline keeps the context clean.
+:::
+
+# Tool 5 · CLAUDE.md
+
+[What does Claude know about this project before it starts?]{.lead}
+
+## `CLAUDE.md` is a file of instructions Claude reads at every start
+
+- A plain Markdown file at the root of the project.
+- Claude Code reads it at the start of every session, before your first request.
+- It holds what you would otherwise repeat: the structure, the conventions, the rules.
+- It is versioned with the code: what was asked of Claude becomes part of the project's history.
+
+::: {.notes}
+Anthropic, "How Claude remembers your project", code.claude.com/docs/en/memory (accessed 2026-12-03). The documentation describes CLAUDE.md as the place to write down what you would otherwise re-explain. Other tools read a similar file called AGENTS.md; Claude Code can read it too.
+:::
+
+## Instructions can be set for you, for a project, or for a team
+
+![](img/diagrams/claude-md-scopes.svg){fig-alt="Your personal CLAUDE.md in your home folder applies to every project; inside a project, CLAUDE.md is shared with everyone through git, and CLAUDE.local.md is yours only and ignored by git" width="75%"}
+
+::: {.notes}
+Organizations can also deploy a managed CLAUDE.md for all their users. In the workshop, only the project file is used. A personal file is where a researcher would put preferences that apply to all their projects, such as the language they write comments in.
+:::
+
+## Good instructions are short, concrete, and checkable
+
+:::: {.columns .compare}
+::: {.column}
+### Followed
+
+- Paths are relative to the project root; no `setwd()`.
+- Ask before adding a package, and add it to `DESCRIPTION`.
+- Numbers in the manuscript are computed inline from `outputs/`.
+:::
+::: {.column .muted}
+### Ignored or misread
+
+- Write clean code.
+- Be careful with the data.
+- Follow best practices.
+:::
+::::
+
+- Anthropic recommends keeping each file under about 200 lines: longer files are followed less reliably.
+- Add a line when Claude makes the same mistake twice.
+
+::: {.notes}
+From the same documentation page: write instructions concrete enough to verify; group them under headings; remove contradictions, because Claude may pick either one. /init drafts a CLAUDE.md from an existing project.
+:::
+
+## `CLAUDE.md` is a request, not a lock
+
+- Claude treats `CLAUDE.md` as context. It usually follows it, but nothing forces it to.
+- Rules that must hold, such as never reading a data folder, are enforced through Claude Code's permission settings, not through `CLAUDE.md`.
+- So the review stays yours: `CLAUDE.md` reduces mistakes, the diff catches the rest.
+
+::: {.notes}
+The documentation states it directly: CLAUDE.md files are context, not enforced configuration; to block an action regardless of what Claude decides, use permission settings or a hook. Relevant to rule 4: if a folder must never be read, deny it in the settings.
+:::
+
+## Our `CLAUDE.md` holds the structure, the conventions, the rules, and the checklist
+
+::: {.flag label="Together · 5 minutes"}
+Open `CLAUDE.md` in your project and read it with the instructor.
+
+- Which line would have changed this morning's report?
+- Which line protects the raw data?
+- What would you add for your own research?
+:::
+
+::: {.notes}
+Walk through the four sections. Answers to the first question: "Numbers in the manuscript are computed inline", "Values such as thresholds are function arguments", "Change only what the request asks for", and the checklist itself.
+:::
+
+# A first change, with the workflow
+
+[Plan, review, implement, read the diff, commit.]{.lead}
+
+## Your turn: Claude fills in `DESCRIPTION`, you review it
+
+::: {.flag label="Hands-on · 10 minutes"}
+1. In Positron's terminal, start `claude`. Switch to plan mode with `Shift+Tab`.
+2. Ask: *"Plan how to add me as the author in DESCRIPTION, and give the project a title and description: my name is … and the project analyses …"*
+3. Read the plan. Correct it if needed, then let Claude make the change.
+4. Read each permission request, then the diff in Source Control.
+5. Commit with your own message, and sync.
+:::
+
+::: {.notes}
+The controlled use that answers this morning's one-line request: a small, scoped request, a plan read before any change, a diff read before anything is recorded, and a commit with a message. If time allows, ask Claude: "What did you decide that I did not ask for?"
+:::
+
+## Checkpoint: your repository on GitHub shows two commits
+
+- Your `README.md` commit, and your `DESCRIPTION` commit, each with a message.
+- If either is missing, a helper fixes it during the break.
+
+::: {.panel .push}
+This afternoon, the same workflow builds the whole pipeline, one function at a time.
+:::
+
+## To read after the workshop
+
+- Wilson et al. (2017). Good enough practices in scientific computing. *PLOS Comput Biol*. [doi:10.1371/journal.pcbi.1005510](https://doi.org/10.1371/journal.pcbi.1005510)
+- Marwick, Boettiger & Mullen (2018). Packaging data analytical work reproducibly using R. *Am Stat*. [doi:10.1080/00031305.2017.1375986](https://doi.org/10.1080/00031305.2017.1375986)
+- Bryan (2018). Excuse me, do you have a moment to talk about version control? *Am Stat*. [doi:10.1080/00031305.2017.1399928](https://doi.org/10.1080/00031305.2017.1399928)
+- Sandve et al. (2013). Ten simple rules for reproducible computational research. *PLOS Comput Biol*. [doi:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
+- Bryan, J. Happy Git and GitHub for the useR. [happygitwithr.com](https://happygitwithr.com)
+- Anthropic. How Claude remembers your project. [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory)
+
+::: {.notes}
+The full list of sources cited in the speaker notes is in the notes of each slide. Consider a one-page handout with these links.
+:::

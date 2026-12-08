@@ -1,0 +1,122 @@
+---
+title: "The researcher's role when AI writes the code"
+subtitle: "Guide, reviewer, auditor: what the research says about the work that stays ours"
+author: "inSileco"
+date: last-modified
+footer: "Reproducible research with R and AI · The researcher's role"
+format: insileco-revealjs
+---
+
+<!-- Sources and checked quotes: notes/references-researcher-role.md -->
+
+## When an AI writes the work, people move from writing it to checking it
+
+- Knowledge workers: critical thinking shifts toward **"information verification, response integration, and task stewardship"**. [Lee et al. 2025, survey of 319 workers]{.small}
+- Programmers: **"users' roles have shifted from producing output to evaluating it"**. [Simkute et al. 2024]{.small}
+- Research software: **"the time bottleneck appears to be shifting from writing code to verifying code"**. [Barnes 2026, preprint]{.small}
+
+::: {.panel .push}
+"LLMs could speed up prototyping by proposing code, while a human-in-the-loop would **guide** these processes, **correct** LLM-generated errors, and ultimately **decide** which ideas warrant further pursuit." [Binz et al. 2025, *PNAS*]{.small}
+:::
+
+::: {.notes}
+Lee et al.'s data are self-reported. Simkute et al. hedge it themselves: the shift "is relative rather than absolute". Writing the plan and the prompts is still production. Lee, Simkute and Tankelevitch share Microsoft Research authors, so they are not independent confirmations.
+:::
+
+## You did three jobs in this workshop: guide, reviewer, auditor
+
+1. **Guide: you decide what gets built.**[The plan, small and precise requests, and the expected result written down before the code.]{.sub}
+2. **Reviewer: you read every change before accepting it.**[The review checklist: paths, rows lost, hard-coded values, invented functions, packages, scope.]{.sub}
+3. **Auditor: you show the result is right and how it was made.**[Tests from your expectations, a clean-start run of `run.R`, the commit history, and the AI-use statement.]{.sub}
+
+::: {.flag .push label="Accountable"}
+In all three, the work is yours: an AI "cannot be held accountable", so it cannot be an author. [Binz et al. 2025]{.small}
+:::
+
+::: {.notes}
+Lee et al. define task stewardship in almost these terms: "translating intentions into queries, steering AI responses, and assessing if the AI response meets their quality standards for work, while retaining accountability for the work."
+:::
+
+## Checking is hard, and the AI will not do it for you
+
+::: {.figures}
+- **80–90%** of the way to working code, then debugging is on you [Merow et al. 2023]{.small}
+- **29–70%** of false maths statements that LLMs "proved" anyway [Petrov et al. 2025]{.small}
+:::
+
+- Fluent output reads as right: **"we are ill-positioned to effectively evaluate LLM output because we can't help but make sense of it."** [Bender et al., in Binz et al. 2025]{.small}
+- Some programmers reported **"skimming through the output rather than reading and evaluating the code rigorously"**. [Simkute et al. 2024]{.small}
+- The model agrees with you: **"Sycophancy essentially means that the model trusts the user to say correct things."** [Dekoninck, in *Nature* news 2025]{.small}
+
+::: {.flag .push label="Rule 1"}
+The AI's explanation of its own code is not a review. Check the change against the checklist.
+:::
+
+::: {.notes}
+Merow et al. tested ChatGPT in 2023: old tools, but they are ecologists working in R. The 29–70% comes from Petrov, Dekoninck & Vechev (arXiv:2510.04721), reported in Nature news (Naddaf 2025); 29% for GPT-5, 70% for DeepSeek-V3.1. Bainbridge (1983) made the same point about automated plants: "The human monitor has been given an impossible task."
+:::
+
+## You can only review code you could have written yourself
+
+:::: {.columns .compare}
+::: {.column}
+### Where review works
+
+- Risks may be low for **"developing code that one is capable of programming oneself, given enough time"**. [Messeri & Crockett 2024]{.small}
+- Higher confidence in your own skills goes with **more** critical thinking. [Lee et al. 2025]{.small}
+:::
+::: {.column .muted}
+### Where it fails
+
+- Outside your field you **"lack the expertise to know when the results are too good to be true"**. [Messeri & Crockett 2024]{.small}
+- Higher confidence in the AI goes with **less** critical thinking. [Lee et al. 2025]{.small}
+- Skills you stop using fade: reviewers end up **"riding on their skills, which later generations [...] cannot be expected to have"**. [Bainbridge 1983]{.small}
+:::
+::::
+
+::: {.panel .push}
+The risk is a science that will "produce more but understand less". [Messeri & Crockett 2024]{.small} Keep writing and reading R yourself: it is what makes you able to review.
+:::
+
+::: {.notes}
+"Keep writing and reading R yourself" is our conclusion, not a finding of these papers. Messeri & Crockett add that even with competent users, the speed-up can spread the same methods everywhere ("monocultures"). Bainbridge wrote about process-plant operators in 1983; Lee et al. apply his irony to generative AI.
+:::
+
+## The auditor decides what "correct" means before Claude writes the code
+
+1. **Write the criteria first.**["have clear quality criteria and verification methods defined before using LLMs" (Marelli et al., in Binz et al. 2025). Here: your expected results, then the tests.]{.sub}
+2. **Test what the code does, not only that it runs.**["Working code does not necessarily imply that the code performs the tasks intended" (Merow et al. 2023). Here: `devtools::test()` and the clean-start run.]{.sub}
+3. **Check what your criteria leave out.**["Agents may exploit what the contract leaves unstated" (Lange et al. 2026). Here: read the whole diff, the scope check.]{.sub}
+4. **Plan the trail from the start.**[Traceability "requires planning to reach it at the time a project is conceived" (Barnes 2026). Here: one commit per change, the AI-use statement.]{.sub}
+
+::: {.flag .push label="Budget for it"}
+"The time saved in text generation might be offset by the time required to verify the text generated." [Marelli et al., in Binz et al. 2025]{.small}
+:::
+
+::: {.notes}
+Lange et al. (Sakana AI) and Barnes are 2026 preprints, from machine learning and astronomy. Lange et al.'s rubrics missed violations a person caught: "Neither the evaluator nor the rubric gates flagged these programs." Barnes's PROOF Ladder measures how well scientists monitored the AI, "not intended to confirm that results are accurate representations of reality".
+:::
+
+## Collaborator or tool: who decides is still you {.dark}
+
+["People should stay in the driver's seat, determining the direction of travel for science."]{.lead}
+
+[Botvinick & Gershman, in Binz et al. 2025]{.small}
+
+::: {.flag .push label="Discuss"}
+Schulz et al. see LLMs as research assistants. Bender et al. answer: "These models aren't research assistants. They are tools." Which one did you work with these two days?
+:::
+
+## Sources
+
+::: {.tight}
+- Bainbridge L. 1983. Ironies of automation. *Automatica* 19:775–779.
+- Barnes R. 2026. Integrating AI coding agents into scientific research. arXiv:2611.23334 (preprint).
+- Binz M, Alaniz S, et al. 2025. How should the advancement of large language models affect the practice of science? *PNAS* 122:e2401227121.
+- Lange RT, et al. 2026. The agentic scientist. arXiv:2610.18933 (preprint).
+- Lee H-P, et al. 2025. The impact of generative AI on critical thinking. *CHI '25*. doi:10.1145/3706598.3713778.
+- Merow C, Serra-Diaz JM, Enquist BJ, Wilson AM. 2023. AI chatbots can boost scientific coding. *Nat Ecol Evol* 7:960–962.
+- Messeri L, Crockett MJ. 2024. Artificial intelligence and illusions of understanding in scientific research. *Nature* 627:49–58.
+- Naddaf M. 2025. AI chatbots are sycophants — and it's harming science. *Nature* 647:13–14 (news), reporting Petrov I, Dekoninck J, Vechev M. 2025. arXiv:2510.04721.
+- Simkute A, et al. 2024. Ironies of generative AI. *Int J Hum–Comput Interact*. doi:10.1080/10447318.2024.2405782.
+:::
