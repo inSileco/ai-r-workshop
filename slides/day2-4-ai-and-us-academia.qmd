@@ -19,22 +19,22 @@ format: insileco-revealjs
 
 ## Cory Doctorow: don't be a reverse centaur
 
-![Adapted from <https://www.forbes.com/sites/niritcohen/2026/10/22/will-ai-work-for-us-or-will-we-work-for-ai/>](fig/reverse_centaur.png)
+![](fig/reverse_centaur.png){fig-alt="Two engravings. Centaur: a man's torso on a horse's body points the way, holding a tablet. Reverse centaur: a robot torso with the OpenAI logo rides on a man crawling on all fours in a warehouse."}
 
 > This is a reverse centaur, and it's a specific kind of reverse-centaur: it's what Dan Davies calls an "accountability sink." The radiologist's job isn't really to oversee the AI's work, it's to take the blame for the AI's mistakes.
 
-
-- https://pluralistic.net/2025/12/05/pop-that-bubble/
-- https://www.theguardian.com/books/2026/jun/22/the-reverse-centaurs-guide-to-life-after-ai-by-cory-doctorow-review-the-real-price-of-artificial-intelligence
-- https://aiedusimplified.substack.com/p/the-reverse-centaurs-guide-to-life
+::: {.references}
+Image adapted from [Cohen 2026, Forbes](https://www.forbes.com/sites/niritcohen/2026/10/22/will-ai-work-for-us-or-will-we-work-for-ai/){target="_blank"}; [Doctorow 2025, Pluralistic](https://pluralistic.net/2025/12/05/pop-that-bubble/){target="_blank"}; [The Guardian 2026](https://www.theguardian.com/books/2026/jun/22/the-reverse-centaurs-guide-to-life-after-ai-by-cory-doctorow-review-the-real-price-of-artificial-intelligence){target="_blank"}; [AI EduSimplified](https://aiedusimplified.substack.com/p/the-reverse-centaurs-guide-to-life){target="_blank"}
+:::
 
 
 ## Be a horse keeper?
 
-- <https://openclaw.ai/>
-- <https://www.youtube.com/watch?v=7rzYDM6vMtI>
-
 - meaning in our job
+
+::: {.references}
+[OpenClaw](https://openclaw.ai/){target="_blank"}; [YouTube](https://www.youtube.com/watch?v=7rzYDM6vMtI){target="_blank"}
+:::
 
 
 
@@ -43,24 +43,24 @@ format: insileco-revealjs
 ::: {.fragment}
 
 - Erdős problems (>1,100 problems)
-    - <https://github.com/teorth/erdosproblems>
-    - <https://teorth.github.io/erdosproblems/>
-    - <https://terrytao.wordpress.com/2025/12/08/the-story-of-erdos-problem-126/>
 
 :::
 
 ::: {.fragment}
 
 - Navier-Stokes
-    - <https://openai.com/index/navier-stokes-solution/>
     - one of the Millennium Prize Problems 'solved' by OpenAI
 :::
 
 
 ::: {.fragment}
 
-- Machine Learning Street Talk <https://www.youtube.com/watch?v=IRJDwtAreB4>
+- Machine Learning Street Talk
 
+:::
+
+::: {.references}
+[Erdős problems, GitHub](https://github.com/teorth/erdosproblems){target="_blank"}; [Erdős problems database](https://teorth.github.io/erdosproblems/){target="_blank"}; [Tao 2025](https://terrytao.wordpress.com/2025/12/08/the-story-of-erdos-problem-126/){target="_blank"}; [OpenAI, Navier-Stokes](https://openai.com/index/navier-stokes-solution/){target="_blank"}; [Machine Learning Street Talk](https://www.youtube.com/watch?v=IRJDwtAreB4){target="_blank"}
 :::
 
 ::: {.notes}
@@ -78,30 +78,40 @@ format: insileco-revealjs
 
 ### New cyberattacks
 
-- https://www.cbc.ca/news/canada/livestory/cyberattack-canadian-federal-government-black-october-ai-assisted-9.7442930
+- An AI-assisted cyberattack on the Canadian federal government ("Black October")
+
+::: {.references}
+[CBC News](https://www.cbc.ca/news/canada/livestory/cyberattack-canadian-federal-government-black-october-ai-assisted-9.7442930){target="_blank"}
+:::
 
 
 
 ## The more the better
 
-![From Artificial Intelligence Index Report 2025; <https://hai.stanford.edu/ai-index/2025-ai-index-report/economy>](img/AI_invest.png)
+![](img/AI_invest.png){fig-alt="Bar chart of global private investment in generative AI, 2019 to 2024, in billions of US dollars: under 5 until 2022, then about 28.5 in 2023 and 33.94 in 2024"}
+
+::: {.references}
+From the [AI Index Report 2025, Stanford HAI](https://hai.stanford.edu/ai-index/2025-ai-index-report/economy){target="_blank"}
+:::
 
 
 ## The more the better
 
-- Destroying books: <https://www.theguardian.com/commentisfree/2026/aug/05/anthropic-ai-destroying-books>
+- Destroying books
 - Destroying our environment
     - CO~2~ emissions
     - Opposition to data centers
 - Destroying the way we learn
-    - Deskilling:
-        - <https://cacm.acm.org/news/the-ai-deskilling-paradox/>
-        - <https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#going-forward>
+    - Deskilling
 - Using tokens for nothing?
-    - Slop: <https://substack.hadley.nz/p/what-is-slop>
-    - Dark flow: <https://www.fast.ai/posts/2026-01-28-dark-flow/>
+    - Slop
+    - Dark flow
 - Destroying relationships among humans?
     - Eric Sadin: *Le Désert de nous-mêmes : Le tournant intellectuel et créatif de l'intelligence artificielle*
+
+::: {.references}
+[The Guardian 2026](https://www.theguardian.com/commentisfree/2026/aug/05/anthropic-ai-destroying-books){target="_blank"}; [CACM](https://cacm.acm.org/news/the-ai-deskilling-paradox/){target="_blank"}; [METR 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/#going-forward){target="_blank"}; [Wickham, Substack](https://substack.hadley.nz/p/what-is-slop){target="_blank"}; [fast.ai 2026](https://www.fast.ai/posts/2026-01-28-dark-flow/){target="_blank"}
+:::
 
 
 :::{.notes}

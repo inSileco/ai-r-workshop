@@ -111,9 +111,9 @@ format: insileco-revealjs
 
 - McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon coined the term "artificial intelligence"; automata studies
 
-- <https://en.wikipedia.org/wiki/Dartmouth_workshop>
-- <https://raysolomonoff.com/dartmouth/>
-- <https://www.lesechos.fr/2017/08/1956-et-lintelligence-artificielle-devint-science-1116632>
+::: {.references}
+[Wikipedia, Dartmouth workshop](https://en.wikipedia.org/wiki/Dartmouth_workshop){target="_blank"}; [raysolomonoff.com](https://raysolomonoff.com/dartmouth/){target="_blank"}; [Les Échos 2017](https://www.lesechos.fr/2017/08/1956-et-lintelligence-artificielle-devint-science-1116632){target="_blank"}
+:::
 
 
 
@@ -165,16 +165,24 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 
 ## AI definitions
 
-![Adapted from <https://www.instagram.com/p/DHyIdR4pkTy/>
-](fig/ia_all.png)
+![](fig/ia_all.png){fig-alt="Core topics in AI as nested circles: artificial intelligence contains machine learning, which contains neural networks, then deep learning, then generative AI, each with example methods"}
+
+::: {.references}
+Adapted from [Instagram](https://www.instagram.com/p/DHyIdR4pkTy/){target="_blank"}
+:::
 
 
 
 ## A Brief History of AI
 
-![Adapted from Toosi et al. A Brief History of AI: How to Prevent Another Winter (A Critical Review) (2021). <https://doi.org/10.1016/j.cpet.2021.07.001>.](img/three_tildes.png)
+![](img/three_tildes.png){fig-alt="The history of AI as three hype cycles: a first summer from the 1956 Dartmouth conference to the Lighthill report and a first winter, a second summer of expert systems ending in a second winter, then a third summer of machine learning and deep learning, from Deep Blue in 1997 and AlexNet in 2012 to today"}
+
+::: {.references}
+Adapted from [Toosi et al. 2021](https://doi.org/10.1016/j.cpet.2021.07.001){target="_blank"}
+:::
 
 ::: {.notes}
+- Toosi, A. et al. (2021). A Brief History of AI: How to Prevent Another Winter (A Critical Review). doi:10.1016/j.cpet.2021.07.001.
 - ALPAC 1966
 - "In no part of the field (of AI) have the discoveries made so far produced the major impact that was then promised", James Lighthill
 - ELIZA 1964-1967 first chatbot; virtual therapist
@@ -207,8 +215,6 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 
 ### June 2018: GPT-1
 
-- Radford, Alec, Karthik Narasimhan, Tim Salimans, and Ilya Sutskever. *Improving Language Understanding by Generative Pre-Training*. 2018. <https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf>
-
 :::
 
 <hr>
@@ -227,8 +233,16 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 
 ::: {.fragment}
 
-### November 30, 2022: ChatGPT 3.5 released <https://openai.com/index/chatgpt/>
+### November 30, 2022: ChatGPT 3.5 released
 
+:::
+
+::: {.references}
+[Radford et al. 2018](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf){target="_blank"}; [OpenAI 2022](https://openai.com/index/chatgpt/){target="_blank"}
+:::
+
+::: {.notes}
+- Radford, A., Narasimhan, K., Salimans, T., Sutskever, I. (2018). Improving Language Understanding by Generative Pre-Training. cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf.
 :::
 
 
@@ -236,9 +250,13 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 
 ### <https://ai-timeline.org/>
 
-- OpenAI / Hugging Face hacking incident: <https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/>
-- September 8: Navier-Stokes problem solved: <https://openai.com/index/navier-stokes-solution/>
-- November 19, 2026: Anthropic IPO (<https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic>)
+- OpenAI / Hugging Face hacking incident
+- September 8: Navier-Stokes problem solved
+- November 19, 2026: Anthropic IPO
+
+::: {.references}
+[METR 2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/){target="_blank"}; [OpenAI, Navier-Stokes](https://openai.com/index/navier-stokes-solution/){target="_blank"}; [Wikipedia, Anthropic IPO](https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic){target="_blank"}
+:::
 
 
 
@@ -557,7 +575,15 @@ For one row, the network runs a chain of weighted sums and activations:
 - in the '80s–'90s, one goal:
     - automating the reading of documents
     - specifically bank checks
-    - **LeCun, Y.**, L. Bottou, **Y. Bengio**, and P. Haffner. “Gradient-Based Learning Applied to Document Recognition.” Proceedings of the IEEE 86, no. 11 (1998): 2278–324. https://doi.org/10.1109/5.726791.
+    - **LeCun** et al. 1998, with **Bengio**
+:::
+
+::: {.references}
+[LeCun et al. 1998](https://doi.org/10.1109/5.726791){target="_blank"}
+:::
+
+::: {.notes}
+- LeCun, Y., Bottou, L., Bengio, Y., Haffner, P. (1998). Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11): 2278–2324, doi:10.1109/5.726791.
 :::
 
 
@@ -586,7 +612,6 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 :::{.fragment}
 - ImageNet: a software competition to classify images
-    - <https://www.tensorflow.org/datasets/catalog/imagenet2012>
 :::
 
 :::{.fragment}
@@ -601,9 +626,15 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 - team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton**
     - beat them all by Deep Convolutional Neural Networks
     - models developped by **LeCun**
+:::
 
-- Cardon, Dominique, Jean-Philippe Cointet, Antoine Mazières, and Liz Carey-Libbrecht. “Neurons Spike Back: The Invention of Inductive Machines and the Artificial Intelligence Controversy.” Réseaux No 211, no. 5 (2018): 173–220. https://doi.org/10.3917/res.211.0173.
-- Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. “ImageNet Classification with Deep Convolutional Neural Networks.” Communications of the ACM 60, no. 6 (2017): 84–90. https://doi.org/10.1145/3065386.
+::: {.references}
+[ImageNet 2012, TensorFlow Datasets](https://www.tensorflow.org/datasets/catalog/imagenet2012){target="_blank"}; [Cardon et al. 2018](https://doi.org/10.3917/res.211.0173){target="_blank"}; [Krizhevsky et al. 2017](https://doi.org/10.1145/3065386){target="_blank"}
+:::
+
+::: {.notes}
+- Cardon, D., Cointet, J.-P., Mazières, A., Carey-Libbrecht, L. (2018). Neurons Spike Back: The Invention of Inductive Machines and the Artificial Intelligence Controversy. Réseaux 211(5): 173–220, doi:10.3917/res.211.0173.
+- Krizhevsky, A., Sutskever, I., Hinton, G.E. (2017). ImageNet Classification with Deep Convolutional Neural Networks. Communications of the ACM 60(6): 84–90, doi:10.1145/3065386.
 :::
 
 
@@ -617,8 +648,11 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 - Lots of small computations
 - Compute Unified Device Architecture (CUDA) released in 2007
     - making GPUs versatile
-    - <https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/>
 - AI needs GPUs, so AI needs NVIDIA.
+:::
+
+::: {.references}
+[Posit 2026, cuda.ml 0.4.0](https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/){target="_blank"}
 :::
 
 :::{.notes}
@@ -638,16 +672,23 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
     - theory: neurons with loops = memory
 - 1982: Hopfield network.
     - A fully recurrent network that stores patterns and recovers a whole pattern from a partial or noisy one (associative memory).
-    - Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences 79, no. 8 (1982): 2554–58. https://doi.org/10.1073/pnas.79.8.2554.
 - 1990: Elman network,
     - Finding Structure in Time. The hidden state is copied back as input at the next step. This is the "simple RNN" that textbooks show.
 - 1991–1994: Hochreiter (1991) and **Bengio** et al. (1994) show that RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
 :::
 
+::: {.references}
+[Hopfield 1982](https://doi.org/10.1073/pnas.79.8.2554){target="_blank"}
+:::
+
+::: {.notes}
+- Hopfield, J.J. (1982). Neural Networks and Physical Systems with Emergent Collective Computational Abilities. Proceedings of the National Academy of Sciences 79(8): 2554–2558, doi:10.1073/pnas.79.8.2554.
+:::
+
 
 ## Adding memory: Recurrent Neural Network (RNN)
 
-- Sutskever, Ilya, Oriol Vinyals, and Quoc V. Le. “Sequence to Sequence Learning with Neural Networks.” arXiv:1409.3215. Preprint, arXiv, December 14, 2014. https://doi.org/10.48550/arXiv.1409.3215.
+- Sequence to sequence learning (Sutskever et al. 2014)
 - To predict words
 - translations
 - byte pair encoding (BPE) -> WordPiece -> tokens
@@ -655,18 +696,32 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
     - BERT (2018): 30,522
     - GPT-4 (cl100k_base): ~100,000
 
+::: {.references}
+[Sutskever et al. 2014](https://doi.org/10.48550/arXiv.1409.3215){target="_blank"}
+:::
+
+::: {.notes}
+- Sutskever, I., Vinyals, O., Le, Q.V. (2014). Sequence to Sequence Learning with Neural Networks. arXiv:1409.3215 (preprint), doi:10.48550/arXiv.1409.3215.
+:::
+
 
 
 ## Attention Is All You Need
 
-- Bahdanau, Dzmitry, Kyunghyun Cho, and Yoshua Bengio. “Neural Machine Translation by Jointly Learning to Align and Translate.” arXiv:1409.0473. Preprint, arXiv, May 19, 2016. https://doi.org/10.48550/arXiv.1409.0473.
+- Attention for translation (Bahdanau et al. 2014)
 - attention looks back at all the words of the source sentence, scores how relevant each one is, and turns the scores into weights with a softmax
 - Context windows
 
 > We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
 
+::: {.references}
+[Bahdanau et al. 2014](https://doi.org/10.48550/arXiv.1409.0473){target="_blank"}; [Vaswani et al. 2017](https://doi.org/10.48550/ARXIV.1706.03762){target="_blank"}
+:::
 
-- Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. “Attention Is All You Need.” Version 7. Preprint, arXiv, 2017. https://doi.org/10.48550/ARXIV.1706.03762.
+::: {.notes}
+- Bahdanau, D., Cho, K., Bengio, Y. (2014). Neural Machine Translation by Jointly Learning to Align and Translate. arXiv:1409.0473 (preprint, version of May 19, 2016), doi:10.48550/arXiv.1409.0473.
+- Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention Is All You Need. arXiv:1706.03762 (preprint, version 7), doi:10.48550/ARXIV.1706.03762. The quote is from its abstract.
+:::
 
 
 ## Attention in practice
@@ -680,7 +735,9 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
     - V V: W_V (dxd): as a result of calculations
 :::
 
-- https://en.wikipedia.org/wiki/Attention_(machine_learning)
+::: {.references}
+[Wikipedia, Attention (machine learning)](https://en.wikipedia.org/wiki/Attention_(machine_learning)){target="_blank"}
+:::
 
 
 
@@ -754,7 +811,15 @@ Let's say a 100 tokens reques, what happens?
 
 ## The larger the better
 
-![From Kaplan, Jared, Sam McCandlish, Tom Henighan, et al. “Scaling Laws for Neural Language Models.” arXiv:2001.08361. Preprint, arXiv, January 23, 2020. https://doi.org/10.48550/arXiv.2001.08361.](img/moremore.png)
+![](img/moremore.png){fig-alt="Three log-log plots: the test loss of language models falls as a power law of training compute, dataset size, and number of parameters"}
+
+::: {.references}
+From [Kaplan et al. 2020](https://doi.org/10.48550/arXiv.2001.08361){target="_blank"}
+:::
+
+::: {.notes}
+- Kaplan, J., McCandlish, S., Henighan, T., et al. (2020). Scaling Laws for Neural Language Models. arXiv:2001.08361 (preprint), doi:10.48550/arXiv.2001.08361. Figure 1.
+:::
 
 
 ## Size of training sets
