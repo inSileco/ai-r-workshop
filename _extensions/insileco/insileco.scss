@@ -199,9 +199,13 @@ $code-color: $ins-dark-800;
   margin-top: 12px;
 }
 
+// list-style on the item, not only on the list: reveal.js's `.reveal ul ul`
+// (square) and `.reveal ul ul ul` (circle) outrank `.reveal ul`, but an
+// item's own value beats the one it inherits, so only the dash shows.
 .reveal ul > li {
   position: relative;
   padding-left: 28px;
+  list-style: none;
 }
 
 .reveal ul > li::before {
