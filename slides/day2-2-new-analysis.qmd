@@ -7,24 +7,127 @@ footer: "Reproducible research with R and AI · Day 2"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-940. Copy layouts from _template.qmd. Each slide title states a message. -->
+## Goals of this block
 
-# One new request, start to finish
+<!--
+Slides of CST-940. Layouts come from _template.qmd. Each slide title states a message.
+Nothing may come before the first heading: Quarto would make it an empty slide.
 
-[Exercise]{.kicker}
+Parts and estimated time:
+1. One new question, start to finish: about 5 minutes of slides, 45 minutes of work, and the last 10 minutes to run the clean start, commit, and push
+2. Your package can document itself: talk and live example, to time
 
-[A new question from a short list, answered with the whole method: plan, review, test, and update the manuscript draft.]{.lead}
+The questions and numbers come from exercises/pipeline.qmd, "New analysis". Change them there first, then here.
 
-## A slide title that states a message
+To do:
+- Time the deck in a dry run.
+- The documentation part comes after the noon checkpoint: decide where it goes.
+-->
 
-- To write.
+### By 12:00, one new question is answered, from the plan to the draft
 
-# Catching up
+1. **Your own plan.**[Pick one of two questions; you decide the function, its output, its rules, and its expected result.]{.sub}
+2. **Claude writes, you review.**[The function and its test, read against the checklist.]{.sub}
+3. **Into the pipeline and the draft.**[It runs from a clean start, and the Methods and the Results show it.]{.sub}
 
-[Exercise]{.kicker}
+## Before you start
 
-[Participants who are behind finish their pipeline instead.]{.lead}
+### Behind? Finish your pipeline in this order
 
-## A slide title that states a message
+1. **The Day 1 pipeline, from a clean start.**[`source("analysis/run.R")` brings back every file of `outputs/`, with the expected numbers of the sheet. A function is missing? Copy it from `exercises/catch-up/` in the workshop materials.]{.sub}
+2. **The tests of `clean_occurrences()`.**[`devtools::test()` passes.]{.sub}
+3. **The manuscript draft.**[It renders, with your Methods, Results, and use of AI.]{.sub}
 
-- To write.
+
+# One new question, start to finish
+
+[Part 1]{.kicker}
+
+[Pick one of two questions, and answer it on your own.]{.lead}
+
+::: {.notes}
+Timing: about 5 minutes of slides, 45 minutes of work, and the last 10 minutes to run the clean start, commit, and push. The sheet gives no expected numbers for this block, on purpose: do not hand out reference answers.
+:::
+
+## A new question
+
+### Before you ask Claude, you decide four things
+
+1. **The function's name and arguments.**
+2. **Its output:** one row per what, and which columns.
+3. **Its rules:** how it computes the result.
+4. **Its expected result,** on a small made-up input, worked out on paper.
+
+## A new question
+
+### Pick one of two questions
+
+- **Seasonal pattern:** in which months is the round goby recorded?
+- **Status over time:** the share of each status, year after year.
+
+::: {.notes}
+The questions are on the sheet too. Each one has a decision to make: the 124 records with no month, and what the records with no status mean. Whatever the decision, it goes in the Methods, with how many records it touches. A question for both: does the answer show the round goby, or the people who looked for it? The records are reports, not a survey.
+:::
+
+## A new question
+
+### The whole method, on your own question
+
+1. **Write down the name, arguments, output, rules, and expected result.**[Before you ask Claude for anything.]{.sub}
+2. **Ask Claude for a plan, with no code yet, and review it** against what you wrote.[Correct it before you go on.]{.sub}
+3. **Let Claude write the function and its test, with your expected values, and read the diff** against the checklist.[Run `devtools::test()`; include an input that must fail.]{.sub}
+4. **Add the step to `run.R`,** writing its table or figure to `outputs/`.
+5. **Add it to the draft:** a sentence in the Methods with your decision, and a paragraph with a figure or a table in the Results.[Every number computed inline from `outputs/`.]{.sub}
+6. **Commit each step on its own.**
+
+## Checkpoint
+
+### At noon: the new step runs from a clean start, and the draft shows it
+
+1. **Restart R, and empty `data-raw/` and `outputs/`.**
+2. **Run `devtools::test()`:** your new test passes with the others.
+3. **Run `source("analysis/run.R")`:** your new table or figure comes back in `outputs/`.
+4. **Open the draft:** the Methods state your decision, and the Results hold your paragraph and your figure or table.
+5. **Commit and push.**
+
+# Your package can document itself
+
+[Part 2]{.kicker}
+
+[Your pipeline is an R package: its documentation becomes a website you can share.]{.lead}
+
+## Documentation
+
+### The comments above each function become a website
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.3em;"}
+```r
+#' Summarise the records by year, status, and record type
+#'
+#' @param occurrences A data frame of cleaned occurrence
+#'   records, as returned by [clean_occurrences()].
+#'
+#' @return A data frame with the columns `year`, `status`,
+#'   `record_type`, and `records`.
+summarise_records <- function(occurrences) {
+  dplyr::count(occurrences, year, status, record_type,
+               name = "records")
+}
+```
+:::
+
+[Each `#'` line is a roxygen comment: the help page of the function.]{.small}
+:::
+::: {.column}
+1. **Check that every function is documented:** what it does, its arguments, and what it returns.
+2. **Update `DESCRIPTION`:** the title, the description, and the authors.
+3. **Run `devtools::document()`:** it writes the help pages in `man/`, and `?summarise_records` works.
+4. **Run `pkgdown::build_site()`:** it builds a website in `docs/`, with one page per function.
+:::
+::::
+
+::: {.notes}
+Live example after this slide. Claude can draft the comments from the code: read them as you read the Methods, each sentence must match the code. The `DESCRIPTION` fields fill the home page and the authors page of the site.
+:::

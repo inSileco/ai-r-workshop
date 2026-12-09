@@ -1,4 +1,5 @@
 project:
   render:
     - setup/instructions.qmd
+    - exercises/*.qmd
     - slides/*.qmd

@@ -8,3 +8,7 @@
 !**/_extensions/**/*.html
 
 .DS_Store
+
+# Prepared data, hosted on the bucket, not committed
+data-prep/
+notes/

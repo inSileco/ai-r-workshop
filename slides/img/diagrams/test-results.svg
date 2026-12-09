@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 375" width="900" height="375" font-family="Poppins, Helvetica, Arial, sans-serif">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#07485e"/>
+  </marker>
+  <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#9aa9b0"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="900" height="250" rx="12" fill="#ffffff" stroke="#edf3f7" stroke-width="2.5"/>
+<text x="28" y="44" font-size="21" fill="#396d7e" font-family="JetBrains Mono, Menlo, Consolas, monospace" style="white-space: pre" xml:space="preserve">> devtools::test()</text>
+<text x="28" y="78" font-size="21" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace" style="white-space: pre" xml:space="preserve">ℹ Testing workshop</text>
+<text x="28" y="112" font-size="21" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace" style="white-space: pre" xml:space="preserve">✔ | F W  S  OK | Context</text>
+<text x="28" y="146" font-size="21" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace" style="white-space: pre" xml:space="preserve">✔ |          5 | clean_occurrences</text>
+<text x="28" y="180" font-size="21" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace" style="white-space: pre" xml:space="preserve">══ Results ════════════════════════</text>
+<text x="28" y="222" font-size="24" font-weight="700" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">[</text>
+<rect x="58" y="192" width="150" height="42" rx="8" fill="#ebf8bf" stroke="#ceee60" stroke-width="2.5"/>
+<text x="70" y="222" font-size="24" font-weight="700" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">FAIL 0</text>
+<text x="230" y="222" font-size="24" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">|</text>
+<rect x="258" y="192" width="150" height="42" rx="8" fill="#ebf8bf" stroke="#ceee60" stroke-width="2.5"/>
+<text x="270" y="222" font-size="24" font-weight="700" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">WARN 0</text>
+<text x="430" y="222" font-size="24" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">|</text>
+<rect x="458" y="192" width="150" height="42" rx="8" fill="#ebf8bf" stroke="#ceee60" stroke-width="2.5"/>
+<text x="470" y="222" font-size="24" font-weight="700" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">SKIP 0</text>
+<text x="630" y="222" font-size="24" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">|</text>
+<rect x="658" y="192" width="150" height="42" rx="8" fill="#ebf8bf" stroke="#ceee60" stroke-width="2.5"/>
+<text x="670" y="222" font-size="24" font-weight="700" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">PASS 5</text>
+<text x="830" y="222" font-size="24" font-weight="700" fill="#07485e" font-family="JetBrains Mono, Menlo, Consolas, monospace">]</text>
+<line x1="133" y1="240" x2="133" y2="284" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="133" y="316.0" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">expectations</text>
+<text x="133" y="345.9" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">not met</text>
+<line x1="333" y1="240" x2="333" y2="284" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="333" y="316.0" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">warnings, even</text>
+<text x="333" y="345.9" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">when tests pass</text>
+<line x1="533" y1="240" x2="533" y2="284" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="533" y="316.0" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">tests</text>
+<text x="533" y="345.9" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">not run</text>
+<line x1="733" y1="240" x2="733" y2="284" stroke="#07485e" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="733" y="316.0" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">expectations</text>
+<text x="733" y="345.9" font-size="23" font-weight="400" fill="#07485e" text-anchor="middle">met</text>
+</svg>
