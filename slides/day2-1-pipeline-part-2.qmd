@@ -21,7 +21,7 @@ Parts and estimated time:
 
 Expected results come from exercises/pipeline.qmd. Change them there first.
 
-Images: img/spread.png is the figure of step 5 of the pipeline. The two diagrams are inline SVG, drawn for this deck.
+Images: img/spread.png is the figure of step 5 of the pipeline. img/diagrams/test-results.svg is drawn by img/make_diagrams.py, from a real run of devtools::test(). The two other diagrams are inline SVG, drawn for this deck.
 
 To do:
 - Time the deck in a dry run.
@@ -127,9 +127,16 @@ An expected value copied from the function's output tests nothing.
 
 ### testthat is the R package for writing and running unit tests
 
+:::: {.columns}
+::: {.column style="flex: 1 1 0;"}
 - **Each function gets its own test file,** in `tests/testthat/`: the tests of `clean_occurrences()` go in `test-clean_occurrences.R`.
 - **`devtools::test()` runs every test file,** and counts what passes and what fails.
 - **Your project is already set up for it:** the folder exists, and testthat is in `DESCRIPTION`.
+:::
+::: {.column style="flex: 1.2 1 0;"}
+![](img/diagrams/test-results.svg){width="100%" fig-alt="The console after devtools::test(): one test file, clean_occurrences, with 5 expectations met, then the last line, FAIL 0, WARN 0, SKIP 0, PASS 5. FAIL counts the expectations not met, WARN the warnings, even when tests pass, SKIP the tests not run, and PASS the expectations met."}
+:::
+::::
 
 ::: {.references}
 [testthat](https://testthat.r-lib.org/){target="_blank"}

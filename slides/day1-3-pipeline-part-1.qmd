@@ -174,10 +174,17 @@ download_data(url, path = "data-raw/occurrences.csv")
 
 ### Cleaning applies four rules, and reports what each one removed
 
+:::: {.columns}
+::: {.column}
 1. **Dates become real dates, even partial ones.**[`2004-7` and `2004` are kept, not turned into missing values.]{.sub}
 2. **Province codes are written in full.**[`ON` and `ONT` become `Ontario`, `QC` becomes `Quebec`.]{.sub}
 3. **Failed, extirpated, and eradicated records are removed.**[Records with no status are kept: most records have none.]{.sub}
 4. **Duplicates are removed.**[Two records at the same coordinates on the same date count once.]{.sub}
+:::
+::: {.column}
+![](img/diagrams/cleaning-rules.svg){height="500px" fig-alt="Five made-up records, as read and after cleaning. The record with status failed is removed by rule 3, and a duplicate of the first record by rule 4. In the three records kept, rule 1 turns 2005-7 into 2005-07-01 and 2006 into 2006-01-01, with a missing month, and rule 2 turns ON into Ontario and QC into Quebec."}
+:::
+::::
 
 ::: {.flag .push label="Rows lost without warning"}
 The function says how many records each rule removed. Compare with the sheet before you go on.
@@ -203,12 +210,19 @@ On the sheet: personal communications are most records of the 1990s, the literat
 
 ### The spread is the number of watersheds reached each year
 
+:::: {.columns}
+::: {.column}
 1. **`summarise_spread()` counts the watersheds reached by the end of each year,** in `outputs/spread.csv`.
 2. **`fit_spread()` fits a logistic curve to that count:** a slow start, a fast spread, then a ceiling.
 3. **The curve gives three numbers,** with their standard errors, in `outputs/parameters.csv`:
    - `asym`, the ceiling: the number of watersheds the count levels off at;
    - `xmid`, the year the spread was fastest;
    - `scal`, the pace of the rise, in years: the smaller, the faster.
+:::
+::: {.column}
+![](img/diagrams/logistic-parameters.svg){width="100%" fig-alt="A made-up logistic curve of the watersheds reached against the year. asym is the ceiling the curve levels off at; xmid is the year of the fastest rise, where the curve is at half the ceiling; scal is the pace: a small scal gives a fast rise, a large scal a slow one."}
+:::
+::::
 
 ::: {.notes}
 The fit is a plain nls() with SSlogis(). If someone asks: each year's count includes the year before, so its standard errors are too small.
@@ -216,17 +230,30 @@ The fit is a plain nls() with SSlogis(). If someone asks: each year's count incl
 
 ## Step 5 · Plot the spread, and map the records
 
-### Two figures: the count against its curve, and the records on a map
+### The count of watersheds, against its fitted curve
 
 :::: {.columns}
-::: {.column}
+::: {.column style="flex: 1.3 1 0;"}
+![](img/spread.png){width="100%" fig-alt="The number of watersheds where the round goby was recorded, by year, from 1990 to 2026, as points, with the fitted logistic curve as a line: a slow start, a fast rise around 2007, and a ceiling near 210."}
+:::
+::: {.column style="flex: 1 1 0;"}
 #### `plot_spread(spread, parameters)`
 
 - **Points:** the watersheds reached each year.
 - **Line:** the logistic curve of step 4.
 - `run.R` saves it to `outputs/spread.png`. If the line misses the points, look at the fit again.
 :::
-::: {.column}
+::::
+
+## Step 5 · Plot the spread, and map the records
+
+### The records on a map, one panel per period
+
+:::: {.columns}
+::: {.column style="flex: 1.3 1 0;"}
+![](img/map.png){height="460px" style="margin: 0;" fig-alt="Four maps of the Great Lakes region, by 1995, 2005, 2015, and 2026, each showing every round goby record up to that year: the records added since the previous panel in red, the earlier ones in grey."}
+:::
+::: {.column style="flex: 1 1 0;"}
 #### `map_spread(cleaned, by_years)`
 
 - **One panel per year of `by_years`:** 1995, 2005, 2015, and 2026 in `run.R`.
