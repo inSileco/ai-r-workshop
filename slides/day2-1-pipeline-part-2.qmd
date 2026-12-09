@@ -259,18 +259,18 @@ The failure comes from the function, not from the test: the test holds the right
 1. **Make up a small input, and work out on paper what it must return.**[A few rows by hand, one for each rule to check: the sheet lists what to include.]{.sub}
 2. **Ask Claude to write the test from your input and your answer.**[In `tests/testthat/test-<function>.R`. Tell it not to run the function to find the expected values.]{.sub}
 3. **Read the test.**[Are the expected values yours? Is there a test you did not ask for? Remove any test you cannot explain.]{.sub}
-4. **Run `devtools::test()`, and read its whole last line.**[No failure, no warning, and as many passes as the expectations you planned.]{.sub}
-5. **Test what must fail, too.**[An input the function must refuse, checked with `expect_error()`.]{.sub}
+4. **Test what must fail, too.**[An input the function must refuse, checked with `expect_error()`.]{.sub}
+5. **Run `devtools::test()`, and read its whole last line.**[No failure, no warning, and as many passes as the expectations you planned.]{.sub}
 6. **Commit.**[The tests, with a message saying what they check.]{.sub}
 
 ::: {.flag .push label="Exercise"}
-Test `clean_occurrences()` with Claude, from your own input and answer. The sheet has one possible test to compare with, once yours is written. Then test more functions if you want.
+Test `clean_occurrences()` with Claude, from your own input and answer. The sheet has one possible test to compare with, once yours is written.
 :::
 
 ::: {.notes}
 Say it aloud: when a test fails, decide yourself whether the test or the function is wrong before Claude changes either. It may change the function until a wrong test passes.
 
-Step 4, if someone asks why a warning matters when every test passes: while we built the reference pipeline, the tests passed with 5 warnings. Claude had used `dplyr::case_match()`, deprecated in the installed dplyr. The results were right; only the warnings showed it (notes/demo-mistakes.md, entry 1). Tell it as a story, with that context: the participants have not seen this code.
+Step 5, if someone asks why a warning matters when every test passes: while we built the reference pipeline, the tests passed with 5 warnings. Claude had used `dplyr::case_match()`, deprecated in the installed dplyr. The results were right; only the warnings showed it (notes/demo-mistakes.md, entry 1). Tell it as a story, with that context: the participants have not seen this code.
 :::
 
 # The manuscript in Quarto

@@ -195,24 +195,16 @@ The working loop is the same as on Day 1, with one more step at the start: **mak
 
 A test states what a function must return, so that a later change cannot alter a result without you knowing. You decide what goes in and what must come out; Claude writes the test code; you review it. The tests use the [testthat](https://testthat.r-lib.org/) package: see its [list of expectations](https://testthat.r-lib.org/reference/), and the chapter [Testing basics](https://r-pkgs.org/testing-basics.html) of *R Packages* (2e).
 
-**Start with `clean_occurrences()`.** Test the other functions if you have time, or go on to the manuscript draft. For each function:
+**Test `clean_occurrences()`:**
 
-1. **Make up a small input, and work out on paper what the function must return.** A few rows, written by hand, with one row for each rule you want to check: the table below says what the input should hold.
-2. **Ask Claude to write the test** in `tests/testthat/test-<function>.R`, from your input and your answer. Tell it not to run the function to find the expected values.
+1. **Make up a small input, and work out on paper what the function must return.** A few rows, written by hand, with one row for each rule you want to check: a full date, a year and a month, and a year alone; a record with an excluded status, and one with no status; two records at the same place on the same date.
+2. **Ask Claude to write the test** in `tests/testthat/test-clean_occurrences.R`, from your input and your answer. Tell it not to run the function to find the expected values.
 3. **Read the test:** are the expected values yours? Is there a test you did not ask for? Remove any test you cannot explain.
-4. **Run `devtools::test()`, and read its last line:** no failure, no warning, and as many passes as the expectations you planned.
-5. **Test what must fail, too:** an input the function must refuse, such as the records without their `date` column, checked with `expect_error()`.
+4. **Test what must fail, too:** an input the function must refuse, such as the records without their `date` column, checked with `expect_error()`.
+5. **Run `devtools::test()`, and read its last line:** no failure, no warning, and as many passes as the expectations you planned.
 6. **Commit** the tests, with a message saying what they check.
 
-When a test fails, decide yourself whether the test or the function is wrong before Claude changes either: it may change the function until a wrong test passes. There are no tests for `download_data()` or for the plotting functions.
-
-| Function | Your made-up input should hold |
-|---|---|
-| `clean_occurrences()` | A full date, a year and a month, and a year alone; a record with an excluded status, and one with no status; two records at the same place on the same date; and an input the function must refuse, such as one without a `date` column, checked with `expect_error()` |
-| `summarise_records()` | Two records in the same year, status, and record type; a record with no status |
-| `summarise_front()` | Two records whose distance you can work out by hand, with `probs = 1`: one degree of latitude is 6371 × π / 180 = 111.19 km |
-| `summarise_spread()` | A watershed recorded in several years; a year with no new watershed; a record with no watershed |
-| `fit_spread()` | A count that follows a logistic curve you chose, such as `round(100 / (1 + exp((2005 - year) / 4)))`: the fit must find its parameters |
+When a test fails, decide yourself whether the test or the function is wrong, before Claude changes either: otherwise it may change a correct function to make a wrong test pass.
 
 ::: {.callout-tip collapse="true"}
 ## One possible test of `clean_occurrences()`, to compare with yours
