@@ -437,3 +437,153 @@ eco += [
     text(600, 393, "Your project: reproducible with or without the AI", size=22, weight=600, fill="white"),
 ]
 save("ai-ecosystem.svg", svg(1200, 416, "\n".join(eco)))
+
+
+# 13. The logistic curve and its three parameters -----------------------------
+# A made-up curve, not the round goby data: asym is the ceiling, xmid the year
+# of the fastest rise (the curve is at half the ceiling), scal the pace.
+X0, X1, YB, YT = 100, 790, 450, 110  # plot area: left, right, bottom, ceiling
+
+
+def logistic_path(scal, mid=0.5, n=120):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        v = 1 / (1 + math.exp((mid - t) / scal))
+        pts.append(f"{X0 + t * (X1 - X0):.1f},{YB - v * (YB - YT):.1f}")
+    return "M" + " L".join(pts)
+
+
+xm = X0 + 0.5 * (X1 - X0)
+ym = (YB + YT) / 2
+lg = [
+    path(f"M{X0},{YB + 10} L{X0},40", end=False),
+    path(f"M{X0 - 10},{YB} L{X1 + 20},{YB}", end=False),
+    text(X1 + 20, YB + 40, "Year", 19, 400, MID, "end"),
+    f'<text x="0" y="0" font-size="19" fill="{MID}" text-anchor="end" transform="translate(68,40) rotate(-90)">Watersheds reached</text>',
+    f'<line x1="{X0}" y1="{YT}" x2="{X1 + 20}" y2="{YT}" stroke="{MID}" stroke-width="2.5" stroke-dasharray="8 6"/>',
+    text(X0 + 14, YT - 14, "<tspan font-weight='600'>asym</tspan>: the ceiling", 21, 400, DARK, "start"),
+    f'<line x1="{xm}" y1="{YB}" x2="{xm}" y2="{ym}" stroke="{MID}" stroke-width="2.5" stroke-dasharray="8 6"/>',
+    path(logistic_path(0.19), color=GREY, dash=True, end=False),
+    path(logistic_path(0.085), end=False, width=5),
+    f'<circle cx="{xm}" cy="{ym}" r="9" fill="{LIME}" stroke="{DARK}" stroke-width="3"/>',
+    text(xm, YB + 40, "<tspan font-weight='600'>xmid</tspan>: the year of the fastest rise", 21),
+    text(560, 320, "<tspan font-weight='600'>scal</tspan>: the pace", 21, 400, DARK, "start"),
+    path("M560,349 L600,349", end=False, width=5),
+    text(612, 355, "small: a fast rise", 18, 400, DARK, "start"),
+    path("M560,381 L600,381", color=GREY, dash=True, end=False),
+    text(612, 387, "large: a slow rise", 18, 400, MID, "start"),
+]
+save("logistic-parameters.svg", svg(820, 500, "\n".join(lg)))
+
+
+# 14. What cleaning does to a few made-up records -----------------------------
+MONO = "JetBrains Mono, Menlo, Consolas, monospace"
+RED = "#c0392b"
+
+
+def cell(x, y, w, h, value, fill="#ffffff", colour=DARK, mono=True, weight=400, size=19):
+    family = MONO if mono else FONT
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{LIGHT}" stroke-width="2"/>'
+        f'<text x="{x + 12}" y="{y + h / 2 + 7}" font-size="{size}" font-weight="{weight}" '
+        f'fill="{colour}" font-family="{family}">{value}</text>'
+    )
+
+
+def badge(x, y, n, fill=DARK):
+    return (
+        f'<circle cx="{x}" cy="{y}" r="14" fill="{fill}"/>'
+        f'<text x="{x}" y="{y + 6}" font-size="17" font-weight="600" fill="white" text-anchor="middle">{n}</text>'
+    )
+
+
+H = 44
+cl = [text(0, 26, "As read", 22, 600, DARK, "start")]
+cols = [("coordinates", 190), ("date", 150), ("state", 120), ("status", 160)]
+rows = [
+    ("42.1, −82.4", "2004-7-15", "ON", "established"),
+    ("43.2, −79.1", "2005-7", "QC", "—"),
+    ("42.3, −83.0", "2006", "Michigan", "established"),
+    ("45.0, −74.6", "2007-1-1", "ONT", "failed"),
+    ("42.1, −82.4", "2004-7-15", "ON", "established"),
+]
+y = 40
+x = 0
+for name, w in cols:
+    cl.append(cell(x, y, w, H, name, LIGHT, DARK, False, 600, 18))
+    x += w
+for r, values in enumerate(rows):
+    y = 40 + H * (r + 1)
+    x = 0
+    removed = r >= 3
+    for (name, w), v in zip(cols, values):
+        colour = GREY if removed or v == "—" else DARK
+        cl.append(cell(x, y, w, H, v, "#ffffff", colour))
+        x += w
+    if removed:
+        cl.append(f'<line x1="6" y1="{y + H / 2}" x2="{x - 6}" y2="{y + H / 2}" stroke="{RED}" stroke-width="3"/>')
+        cl.append(badge(x + 28, y + H / 2, "3" if r == 3 else "4", RED))
+        cl.append(text(x + 52, y + H / 2 + 7, "failed" if r == 3 else "duplicate", 18, 400, RED, "start"))
+top_end = 40 + H * 6
+cl.append(arrow(310, top_end + 14, 310, top_end + 66))
+cl.append(f'<text x="330" y="{top_end + 48}" font-size="19" fill="{MID}" font-family="{MONO}">clean_occurrences()</text>')
+y0 = top_end + 110
+cl.append(text(0, y0 - 14, "Cleaned", 22, 600, DARK, "start"))
+cols2 = [("date", 160), ("year", 90), ("month", 100), ("state", 140), ("status", 160)]
+x = 0
+for name, w in cols2:
+    cl.append(cell(x, y0, w, H, name, LIGHT, DARK, False, 600, 18))
+    x += w
+cl.append(badge(160 - 24, y0 + H / 2, "1"))
+cl.append(badge(160 + 90 + 100 + 140 - 24, y0 + H / 2, "2"))
+rows2 = [
+    (("2004-07-15", 0), ("2004", 0), ("7", 0), ("Ontario", 1), ("established", 0)),
+    (("2005-07-01", 1), ("2005", 0), ("7", 0), ("Quebec", 1), ("—", 0)),
+    (("2006-01-01", 1), ("2006", 0), ("NA", 1), ("Michigan", 0), ("established", 0)),
+]
+for r, values in enumerate(rows2):
+    y = y0 + H * (r + 1)
+    x = 0
+    for (name, w), (v, changed) in zip(cols2, values):
+        colour = GREY if v == "—" else DARK
+        cl.append(cell(x, y, w, H, v, LIME_LIGHT if changed else "#ffffff", colour))
+        x += w
+save("cleaning-rules.svg", svg(800, y0 + H * 4 + 4, "\n".join(cl)))
+
+
+# 15. The last line of devtools::test() ------------------------------------
+# The console lines are the real output of devtools::test(filter =
+# "clean_occurrences") on the template's day2 branch, with ProgressReporter.
+te = [box(0, 0, 900, 250, "#ffffff", LIGHT, r=12)]
+console = [
+    ("> devtools::test()", MID),
+    ("ℹ Testing workshop", DARK),
+    ("✔ | F W  S  OK | Context", DARK),
+    ("✔ |          5 | clean_occurrences", DARK),
+    ("══ Results ════════════════════════", DARK),
+]
+for i, (line, colour) in enumerate(console):
+    te.append(
+        f'<text x="28" y="{44 + i * 34}" font-size="21" fill="{colour}" font-family="{MONO}" '
+        f'style="white-space: pre" xml:space="preserve">{line}</text>'
+    )
+segments = [("FAIL 0", 70), ("WARN 0", 270), ("SKIP 0", 470), ("PASS 5", 670)]
+yl = 222
+te.append(f'<text x="28" y="{yl}" font-size="24" font-weight="700" fill="{DARK}" font-family="{MONO}">[</text>')
+for i, (seg, sx) in enumerate(segments):
+    te.append(box(sx - 12, yl - 30, 150, 42, LIME_LIGHT, LIME, r=8))
+    te.append(f'<text x="{sx}" y="{yl}" font-size="24" font-weight="700" fill="{DARK}" font-family="{MONO}">{seg}</text>')
+    if i < 3:
+        te.append(f'<text x="{sx + 160}" y="{yl}" font-size="24" fill="{DARK}" font-family="{MONO}">|</text>')
+te.append(f'<text x="{670 + 160}" y="{yl}" font-size="24" font-weight="700" fill="{DARK}" font-family="{MONO}">]</text>')
+labels = [
+    ["expectations", "not met"],
+    ["warnings, even", "when tests pass"],
+    ["tests", "not run"],
+    ["expectations", "met"],
+]
+for (seg, sx), lab in zip(segments, labels):
+    te.append(arrow(sx + 63, yl + 18, sx + 63, yl + 62))
+    te.append(text(sx + 63, yl + 94, lab, 23, 400, DARK))
+save("test-results.svg", svg(900, 375, "\n".join(te)))
