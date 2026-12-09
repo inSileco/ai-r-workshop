@@ -264,7 +264,7 @@ The failure comes from the function, not from the test: the test holds the right
 6. **Commit.**[The tests, with a message saying what they check.]{.sub}
 
 ::: {.flag .push label="Exercise"}
-Test `clean_occurrences()` with Claude, from your own input and answer. The sheet has one possible test to compare with, once yours is written.
+Test `clean_occurrences()` with Claude, from your own input and answer.
 :::
 
 ::: {.notes}
