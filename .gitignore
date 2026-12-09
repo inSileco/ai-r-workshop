@@ -12,3 +12,6 @@
 # Prepared data, hosted on the bucket, not committed
 data-prep/
 notes/
+
+# Rendered site
+_site/

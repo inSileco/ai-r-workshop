@@ -1,5 +1,8 @@
 project:
+  output-dir: _site
   render:
+    - index.qmd
     - setup/instructions.qmd
     - exercises/*.qmd
     - slides/*.qmd
+    - "!slides/role_researcher_with_ai.qmd"
