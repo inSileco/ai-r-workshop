@@ -452,7 +452,7 @@ Chain of weighted sums and activations:
 ::: {.incremental}
 
 1. **Hidden neuron** $j$ (×5) ➡️ $z_j = b_j + \sum_{i=1}^{6} \mathbf{w_{ij}}\,\text{var}_i$ ➡️ $h_j = \dfrac{1}{1 + e^{-z_j}}$ (sigmoid)
-2. **Output** $k$ (×3) ➡️ $z_k = b_k + \sum_{j=1}^{5} w_{jk}\,h_j$ ➡️ $P(\text{cat}_k) = \dfrac{e^{z_k}}{\sum_{l} e^{z_l}}$ (softmax)
+2. **Output** $k$ (×3) ➡️ $z_k = b_k + \sum_{j=1}^{5} \mathbf{w_{jk}}\,h_j$ ➡️ $P(\text{cat}_k) = \dfrac{e^{z_k}}{\sum_{l} e^{z_l}}$ (softmax)
 3. **Prediction**: the category with the highest probability
 
 :::
@@ -595,8 +595,6 @@ Chain of weighted sums and activations:
 
 
 
-
-
 <!--
 ![One convolution layer on a handwritten "3": each 3 × 3 filter slides over the image and gives a feature map, ReLU keeps the positive responses, max pooling halves the size](fig/cnn_convolution.png)
 
@@ -667,7 +665,7 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 :::{.fragment}
 - Team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton** showed up
-    - beat them all by Deep Convolutional Neural Networks
+    - beat them all by 10% using Deep Convolutional Neural Networks
     - models developped by **LeCun**
 :::
 
@@ -689,7 +687,7 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 - Pixel shaders
 - August 1999: NVIDIA released the GeForce 256 and marketed it as the world's first GPU
 - Lots of small computations
-- Compute Unified Device Architecture (CUDA) released in 2007
+- 2007: Compute Unified Device Architecture (CUDA)
     - making GPUs versatile
 - AI needs GPUs, so AI needs NVIDIA.
 :::
@@ -711,51 +709,59 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 ## Adding memory: Recurrent Neural Network (RNN)
 
 :::{.incremental}
-- 1943: McCulloch and Pitts:
+
+- 1943: McCulloch and Pitts
     - theory: neurons with loops = memory
 - 1982: Hopfield network.
-    - A fully recurrent network that stores patterns and recovers a whole pattern from a partial or noisy one (associative memory).
-- 1990: Elman network,
-    - Finding Structure in Time. The hidden state is copied back as input at the next step. This is the "simple RNN" that textbooks show.
-- 1991–1994: Hochreiter (1991) and **Bengio** et al. (1994) show that RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
+    - Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences 79, no. 8 (1982): 2554–58. https://doi.org/10.1073/pnas.79.8.2554.
+- 1985: Hopfile d
+    - Ackley, D. H., **Hinton**, G. E., & Sejnowski, T. J. (1985). A learning algorithm for Boltzmann machines. Cognitive Science, 9(1), 147–169. https://doi.org/10.1207/s15516709cog0901_7
+- 1990: Elman network, simple RNN
+    - Elman, Jeffrey L. “Finding Structure in Time.” Cognitive Science 14, no. 2 (1990): 179–211. https://doi.org/10.1207/s15516709cog1402_1.
+    - Finding Structure in Time. The hidden state is copied back as input at the next step. This is the "" that textbooks show.
+
 :::
 
 ::: {.references}
-[Hopfield 1982](https://doi.org/10.1073/pnas.79.8.2554){target="_blank"}
-:::
-
-::: {.notes}
-- Hopfield, J.J. (1982). Neural Networks and Physical Systems with Emergent Collective Computational Abilities. Proceedings of the National Academy of Sciences 79(8): 2554–2558, doi:10.1073/pnas.79.8.2554.
+[McCulloch & Pitts 1943](https://doi.org/10.1007/BF02478259){target="_blank"}; [Hopfield 1982](https://doi.org/10.1073/pnas.79.8.2554){target="_blank"}; [Ackley et al. 1985](https://doi.org/10.1207/s15516709cog0901_7){target="_blank"}; [Elman 1990](https://doi.org/10.1207/s15516709cog1402_1){target="_blank"}
 :::
 
 
 ## Adding memory: Recurrent Neural Network (RNN)
 
-- Sequence to sequence learning (Sutskever et al. 2014)
-- To predict words
-- translations
-- byte pair encoding (BPE) -> WordPiece -> tokens
-    - GPT-2 / GPT-3: 50,257
-    - BERT (2018): 30,522
-    - GPT-4 (cl100k_base): ~100,000
+
+- 1994: **Bengio** et al. “Learning Long-Term Dependencies with Gradient Descent Is Difficult"
+    - RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
+- 2014: Sutskever et al. "Sequence to Sequence Learning with Neural Networks."
+    - French to Englis let's predict works
+    - multilayer Long Short-Term Memory (LSTM)
+    - 160,000 most frequent English words ➡️ 80,000 most frequent French words
+    - WMT'14 dataset
+- 2015: Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units."
+    - frequent words = 1 token
+    - rare works -> pieces
 
 ::: {.references}
-[Sutskever et al. 2014](https://doi.org/10.48550/arXiv.1409.3215){target="_blank"}
-:::
-
-::: {.notes}
-- Sutskever, I., Vinyals, O., Le, Q.V. (2014). Sequence to Sequence Learning with Neural Networks. arXiv:1409.3215 (preprint), doi:10.48550/arXiv.1409.3215.
+[Bengio et al. 1994](https://doi.org/10.1109/72.279181){target="_blank"}; [Sutskever et al. 2014](https://doi.org/10.48550/arXiv.1409.3215){target="_blank"}; [Sennrich et al. 2015](https://doi.org/10.48550/arXiv.1508.07909){target="_blank"}
 :::
 
 
 
-## Attention Is All You Need
 
-- Attention for translation (Bahdanau et al. 2014)
-- attention looks back at all the words of the source sentence, scores how relevant each one is, and turns the scores into weights with a softmax
-- Context windows
+## Attention mechanims
 
-> We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
+::: {.incremental}
+- 2014: Bahdanau et al. "Neural Machine Translation by Jointly Learning to Align and Translate"
+    - RNN + a scoring network
+    - keeps one vector per source word ➡️ input to predict the next work
+    - also use previous neuron states
+    - translation still stable as sentences grew,
+:::
+
+::: {.fragment}
+- 2017: Vaswani et al. "Attention Is All You Need"
+
+> We propose a new simple network architecture, the **Transformer**, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
 
 ::: {.references}
 [Bahdanau et al. 2014](https://doi.org/10.48550/arXiv.1409.0473){target="_blank"}; [Vaswani et al. 2017](https://doi.org/10.48550/ARXIV.1706.03762){target="_blank"}
@@ -766,12 +772,15 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 - Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention Is All You Need. arXiv:1706.03762 (preprint, version 7), doi:10.48550/ARXIV.1706.03762. The quote is from its abstract.
 :::
 
+:::
+
+
+
 
 ## Attention in practice
 
-
 :::{.incremental}
-1. Token are represented as a vector: embedding of dimension `d` (hidden size)
+1. Token are represented as a vector: **embedding** of dimension `d` (hidden size)
 2. Attention mechanism:
     - Query Q: W_Q (dxd): related with what we encode
     - Key K: W_K (dxd): related with what we use as input to output
@@ -795,6 +804,7 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 
 parameters ≈ 12 × layers × d_model²  +  vocabulary × d_model
+
 
 ## Transformers
 
