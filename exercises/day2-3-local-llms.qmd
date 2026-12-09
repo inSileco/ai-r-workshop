@@ -1,0 +1,194 @@
+---
+title: "A local model on your laptop"
+subtitle: "Reproducible research with R and AI · Day 2 · New frontiers: local LLMs"
+format:
+  insileco-html:
+    number-sections: false
+    toc-depth: 2
+---
+
+<!-- First draft, 2026-12-04. To dry-run on qwen3.5:4b before the workshop (timing and Part 1 on an 8 GB laptop). -->
+
+You work in your own project, in Positron, from the R console. Everything the local model writes goes in `explore/`: your `R/`, `tests/`, and `manuscript/` stay as they are.
+
+| Part | What you do | Time |
+|---|---|---|
+| 0 | The same question, twice | 5 min |
+| 1 | The model writes one of your functions; your tests decide | 25 min |
+| 2 | The same model writes SQL, with and without context | 20 min |
+| 3 | The model drafts your Methods; you check every sentence | 15 min |
+
+## Before you start
+
+You need Ollama running and `qwen3.5:4b` pulled (done at home, from the setup instructions). Open the Ollama app once so that its server runs in the background. Part 2 also needs the `duckdb` package:
+
+```r
+if (!requireNamespace("duckdb", quietly = TRUE)) pak::pak("duckdb")
+```
+
+Every chat in this sheet starts the same way. `qwen3.5:4b` thinks before it answers unless you turn it off, which makes it slow; `api_args` turns it off (`think = FALSE` is ignored for this model).
+
+```r
+library(ellmer)
+local_chat <- function(..., settings = params(temperature = 0, seed = 42)) {
+  chat_ollama(
+    model = "qwen3.5:4b",
+    params = settings,
+    api_args = list(reasoning_effort = "none"),
+    ...
+  )
+}
+```
+
+- **Connection error:** the Ollama server is not running. Open the Ollama app and try again.
+- **Model not found:** run `ollama pull qwen3.5:4b` in Positron's terminal.
+- **Very slow, or R freezes:** your laptop is short of memory. Close the apps and browser tabs you do not need, or pair with a neighbour.
+
+## Part 0: the same question, twice (5 minutes)
+
+```r
+ask <- function(settings = NULL) {
+  local_chat(settings = settings)$chat("Name one freshwater invasive fish. One word.")
+}
+ask(); ask(); ask()                       # default settings: temperature 1
+fixed <- params(temperature = 0, seed = 42)
+ask(fixed); ask(fixed)                    # pinned
+```
+
+1. Do you get the same fish three times with the default settings? With temperature 0 and a seed?
+2. Does your neighbour get the same fish as you, with the pinned settings?
+3. In Positron's terminal, run `ollama ps`. Read two columns: **SIZE** is the memory the model uses now; **PROCESSOR** says `100% GPU` if it fits, or a CPU/GPU split if it spilled over, which makes it several times slower.
+
+**Question:** which settings would you record if this answer were part of your analysis?
+
+The rest of the sheet uses `temperature = 0, seed = 42`, so that your neighbour, with the same request, gets the same answer.
+
+## Part 1: the model writes one of your functions (25 minutes)
+
+You already have `summarise_spread()` in `R/`, written with Claude on Day 1, and its tests in `tests/testthat/`. Now the local model writes it, and your tests decide.
+
+### The loop
+
+1. Restart R (**Session > Restart R**), so that only the model's version of the function is loaded. Do not run `devtools::load_all()`. Run the `local_chat()` definition above again.
+2. Start a new chat and paste the request below:
+
+   ```r
+   chat <- local_chat(system_prompt = "You write R functions. Answer with one R code block.")
+   chat$chat("<the request, pasted from below>")
+   ```
+
+3. Copy the function from the answer into `explore/summarise_spread_local.R`.
+4. Load it and run your tests on it:
+
+   ```r
+   source("explore/summarise_spread_local.R")
+   testthat::test_file("tests/testthat/test-summarise_spread.R")
+   ```
+
+5. **Read the code.** If a test fails, or the code does something the request does not ask for, tell the model what is wrong, in words, in the same chat:
+
+   ```r
+   chat$chat("The count of new watersheds includes watersheds already reached in an earlier year. ...")
+   ```
+
+6. Repeat from step 3. **Stop after 6 answers**, whether the tests pass or not.
+
+Do not paste the reference function or your own `R/` version into the chat: the point is to see what the model does with your feedback.
+
+### The request
+
+```text
+Write the function `summarise_spread(occurrences)` for the file R/summarise_spread.R.
+
+It finds the first year the species was recorded in each watershed (column `huc8`), then counts, for every year from the first record to the last, the watersheds first reached that year and the watersheds reached so far. Records with no watershed or no year are not used.
+
+Argument: `occurrences`, a data frame of cleaned occurrence records with the columns `huc8` and `year`.
+
+It returns a data frame with one row per year, sorted by year, and the columns `year`, `new_watersheds` (watersheds first reached that year; 0 for a year with none), and `watersheds` (watersheds reached by the end of that year).
+
+Use only base R and the packages dplyr and tidyr.
+```
+
+### Your tally
+
+| Answers until the tests pass (or 6) | Tests pass at the end? | What you had to point out |
+|---|---|---|
+| | | |
+
+**If you finish early:** start a new chat and do it again, but this time do not read the code. Look only at what the function returns on a small table you make up, and give feedback on that. How far do you get in 6 answers?
+
+## Part 2: the same model writes SQL, with and without context (20 minutes)
+
+`explore/orchids.duckdb` holds preserved orchid specimens collected in Québec, from GBIF, in two tables. `explore/SKILL.md` describes them: the tables and their columns, then the conventions of this database (how species are counted, how to find the main collector, what the herbarium codes mean).
+
+You ask the same four questions three times, each time with more context:
+
+1. **Bare:** the question only.
+2. **Schema:** plus the tables and columns from `SKILL.md`.
+3. **Skill:** plus the whole of `SKILL.md`, with its conventions and an example.
+
+```r
+library(DBI)
+con <- dbConnect(duckdb::duckdb(), "explore/orchids.duckdb", read_only = TRUE)
+
+skill <- paste(readLines("explore/SKILL.md"), collapse = "\n")
+schema <- sub("(?s).*?(## Tables.*?)\n## Conventions.*", "\\1", skill, perl = TRUE)
+base <- paste(
+  "You write DuckDB SQL queries on a database of herbarium specimens of",
+  "orchids collected in Québec. Answer with one SQL query in a ```sql block."
+)
+context <- list(bare = base, schema = paste(base, schema), skill = paste(base, skill))
+
+ask_sql <- function(question, level) {
+  answer <- as.character(local_chat(system_prompt = context[[level]], echo = "none")$chat(question))
+  sql <- sub("(?s).*```(?:sql)?\\s*(.*?)```.*", "\\1", answer, perl = TRUE)
+  cat(sql, "\n")
+  tryCatch(print(dbGetQuery(con, sql)), error = \(e) cat("Error:", conditionMessage(e), "\n"))
+}
+
+ask_sql("How many specimens does the Herbier Louis-Marie hold?", "bare")
+```
+
+Run each question at each level, and fill in the table: **R** if the query runs and gives the reference answer, **W** if it runs and gives a wrong one, **E** if it does not run.
+
+| Question | Reference answer | Bare | Schema | Skill |
+|---|---|---|---|---|
+| How many distinct species have been collected? | 142 | | | |
+| Who are the five collectors with the most specimens as main collector? | Deshaye, Dignard, Sabourin, Brouillet, Blondeau | | | |
+| How many specimens does the Herbier Louis-Marie hold? | 715 | | | |
+| Which *Cypripedium* species has the most specimens? | *Cypripedium acaule* | | | |
+
+**Questions:** which answers were wrong without an error? What did the model not know, and where in `SKILL.md` is it? What would the `SKILL.md` of your own database need to say?
+
+When you are done: `dbDisconnect(con)`.
+
+## Part 3: the model drafts your Methods (15 minutes)
+
+1. Send the model your code and ask for a Methods section:
+
+   ```r
+   files <- c(list.files("R", full.names = TRUE), "analysis/run.R")
+   code <- paste0(
+     "# File: ", files, "\n",
+     vapply(files, \(f) paste(readLines(f), collapse = "\n"), ""),
+     collapse = "\n\n"
+   )
+   methods <- local_chat()$chat(paste(
+     "Write the Methods section of a manuscript for an ecology journal,",
+     "in Markdown, a few paragraphs, no headings, describing what this R code does.",
+     "\n\n", code
+   ))
+   writeLines(methods, "explore/methods_local.md")
+   ```
+
+2. Open `explore/methods_local.md`. For each sentence, find the code it describes, and mark it:
+   - **right**: the code does this;
+   - **wrong**: the code does something else (a filter, a definition, a parameter);
+   - **not in the code**: the sentence claims something no line of code does.
+3. Compare it with the Methods you drafted with Claude this morning: what does each version get right that the other misses?
+
+| Right | Wrong | Not in the code |
+|---|---|---|
+| | | |
+
+Keep your counts: we compare them with ours right after.
