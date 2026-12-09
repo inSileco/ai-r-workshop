@@ -67,56 +67,37 @@ A small model on a laptop is a tool you control, not a tool you can trust unchec
 Both give you the same prediction today. Who holds the model, where the data go, and what you can still run later are the questions this block is about.
 :::
 
-## In 2019 you could download GPT-2; in 2022 you could open ChatGPT
+## Our interactions with ChatGPT over time
 
-:::: {.columns}
-::: {.column}
-### The model came to you
+- **November 2019.** OpenAI publishes the weights of `GPT-2` model, *1.5 billion parameters (~6 GB)*<br>A high-end gaming GPU with ~12GB of memory
 
-**November 2019.** OpenAI publishes the weights of GPT-2, 1.5 billion parameters. With the right hardware, you download it and run it yourself.
+- **June 2020.** OpenAI launches its API: you use `GPT-3` on their own servers
+
+- **November 2022.** ChatGPT is introduced: anyone with a browser can talk with `GPT-3.5`
+
+- **April 2025.** Codex Client: an agent that works in your terminal (`o3` and `codex-1` models)
+
+
+## From data centers to your machine
+
+- **February 2023.** Meta releases LLaMA (7 to 65 billion parameters) to approved researchers only<br>a week later the weights leak via a torrent
+
+- **March 2023.** Georgi Gerganov publishes **llama.cpp**, a C/C++ program that runs LLaMA on ordinary hardware
+
+- **11 March 2023.** Simon Willison confirms running the 7B and 13B models on his MacBook Pro
+
+- **July 2023.** Ollama wraps llama.cpp: one command downloads a model and runs it<br>since then, open-weight families multiply: Llama, Mistral, Gemma, Qwen, DeepSeek, OLMo
+
+::: {.fragment}
+### Three things made it possible
+
+- **Models:** smaller ones, trained on more data, then compressed
+- **Engines:** llama.cpp tuned for each chip (Metal on Macs, CUDA on NVIDIA), with its own compact file format
+- **Hardware:** laptops whose processor and graphics share one large memory (Apple Silicon, since 2020)
 :::
-::: {.column}
-### Your question went to the model
 
-**June 2020.** The OpenAI API: your code sends text to a model on someone else's servers.
-
-**November 2022.** ChatGPT: anyone with a browser can type to it.
-:::
-::::
-
-::: {.flag .push label="Why the word local is needed"}
-Most of us met language models through a website. So "local" now needs saying: it means the second arrangement turned back into the first.
-:::
-
-## From the chat box to the agent, your question travelled further and did more
-
-| How you talk to it | What travels | Where the work happens | Where the method lives |
-|---|---|---|---|
-| **Chat box** (2022) | Your question, copied and pasted | On the provider's servers | In your clipboard, then nowhere |
-| **API from code** (`ellmer`, Python) | Your prompt, from a script | On the provider's servers | In the script: it can be rerun |
-| **Harness** (Claude Code, Days 1–2) | Your files, your commands, the results | On the servers, and on your laptop through the tools | In the code it wrote, which you review |
-| **Local model** (this afternoon) | Nothing leaves the laptop | On your laptop | In the script, the model file, and the settings |
-
-[Kevin showed what an agent is (Day 1): a model plus tools. Here the question is only where each piece runs.]{.small}
-
-## March 2023: the model came to the laptop
-
-:::: {.columns}
-::: {.column}
-- **February 2023.** Meta releases LLaMA, models of 7 to 65 billion parameters, to researchers; within a week the weights are circulating online.
-- **March 2023.** Georgi Gerganov publishes **llama.cpp**, a C/C++ program that runs LLaMA on ordinary hardware.
-- **11 March 2023.** Simon Willison runs the 7B and 13B models on his MacBook Pro, and writes it up the same day.
-:::
-::: {.column}
-### What changed, and what did not
-
-- Nobody trained a model at home: the expensive training had already happened.
-- Two things met: **smaller models trained on more data** (Meta) and **better code to run them on hardware people own** (Gerganov and others).
-:::
-::::
-
-::: {.panel .push}
-Since then the open-weight families have multiplied: Llama, Mistral, Gemma, Qwen, DeepSeek, OLMo. Many come in sizes made for a laptop.
+::: {.flag .push label="Fit vs predict"}
+Nobody trained a model at home: the expensive fitting had already happened. A laptop only has to predict.
 :::
 
 # What a local model is
@@ -127,69 +108,26 @@ Since then the open-weight families have multiplied: Llama, Mistral, Gemma, Qwen
 
 ## A local model is a file of weights and a program that runs it
 
-:::: {.columns}
-::: {.column}
 ### The weights
 
-- A file of numbers learned in training: billions of them, compressed to a few GB.
-- Published on **Hugging Face** or in the Ollama library, where anyone can download them.
-- Ours: `qwen3.5:4b`, by Alibaba's Qwen team.
-:::
-::: {.column}
+- A file of numbers learned in training: billions of them, compressed to a few GB
+    - **GGUF:** one compressed file with everything inside (default in Ollama)
+    - **Safetensors:** the original full-size weights (default in Hugging Face)
+    - **MLX:** Safetensors adapted for Apple Silicon Macs
+- Published on **Hugging Face** or in the **Ollama** library, where anyone can download them
+
+::: {.fragment}
+
 ### The engine
 
-- The program that loads the weights and generates text: here **Ollama**, built on llama.cpp.
-- It runs a small server on your laptop: `http://localhost:11434`.
-- R talks to it with `ellmer::chat_ollama()`.
-:::
-::::
+- The program that loads the weights and generates outputs
+- **On a laptop or one graphics card (one user):**
+    - **llama.cpp:** runs GGUF files on almost any computer (the engine inside Ollama)
+    - **MLX:** Apple's engine for Apple Silicon, often the fastest on a Mac
+    - **ExLlamaV3:** squeezes more speed and context onto one NVIDIA graphics card
+    - **Magnitude:** tests its code on your own computer before it starts, then runs faster
+- **On a server (many users):** **vLLM**, **SGLang**, **TensorRT-LLM**, and **LMDeploy** answer many requests at the same time
 
-::: {.flag .push label="Why it matters for you"}
-Nothing leaves your laptop. For data you cannot send to a hosted model (rule 4), a local model is the only kind of LLM you can use.
-:::
-
-## Local says where the model runs, not that it is open
-
-:::: {.columns}
-::: {.column}
-### Three separate questions
-
-1. **Can I run it here?** Location: my laptop, my department's server, or a company's.
-2. **Can I keep the weights?** Access: a file I own, or a service I call.
-3. **What may I do with them?** Licence: `qwen3.5:4b` is Apache 2.0; others restrict use.
-:::
-::: {.column}
-### Open weights are not open source
-
-- Most "open" models publish the weights only: not the training data, not the training code.
-- A few, such as Ai2's **OLMo**, publish data, code, and intermediate checkpoints.
-- The same weights can run on your laptop, on a university server, or behind a paid API.
-:::
-::::
-
-## Memory decides what fits: parameters × bits ÷ 8
-
-:::: {.columns}
-::: {.column}
-| Model | 16 bits | 4 bits |
-|---|---|---|
-| 7B | 14 GB | 3.5 GB |
-| `qwen3.5:4b` (4.5B) | 9 GB | 2.3 GB |
-
-- Fewer bits per number is **quantization**: it is what made laptops possible.
-- It can cost quality, unevenly across tasks and languages.
-:::
-::: {.column}
-### The arithmetic is a floor
-
-- `qwen3.5:4b` takes **4.0 GB** on disk: it also reads images, and some parts keep more precision.
-- Running it adds the engine and the text it reads (the context): about **5.6 GB** in our tests at a 32K context.
-- On an 8 GB laptop with Positron and a browser open, that is tight.
-:::
-::::
-
-::: {.flag .push label="If your laptop struggles"}
-Close what you do not need, or pair with a neighbour. A slow answer is a memory problem, not a broken model.
 :::
 
 ## The model card tells you what you are running
@@ -198,12 +136,43 @@ Close what you do not need, or pair with a neighbour. A slow answer is a memory 
 |---|---|
 | **4.5 B parameters**, quantization `nvfp4` | Its size, and how it was compressed |
 | **Context: 262,144 tokens** | How much text it can read at once; your memory sets the real limit |
-| **Capabilities: thinking**, on by default | It reasons before answering, slowly; we turn it off |
+| **Capabilities:** completion, vision, tools, thinking | It chats, reads images, calls functions, and reasons before answering |
 | **Temperature 1**, top-k 20, top-p 0.95 | The sampling Ollama uses unless you say otherwise |
 | **Licence: Apache 2.0** | You may use it for research and in your own tools |
+| *Training data: not listed* | Open weights are not open source: you cannot see what it learned from |
+| *Training data: not listed* | Open weights are not open source: you cannot see what it learned from |
 
-::: {.flag .push label="Read with care"}
-The card says what the authors measured, on their benchmarks. It does not say how well the model writes R for ecologists. That we had to test.
+## Memory decides what fits on your computer
+
+### What takes memory
+
+| Part | Grows with | `qwen3.5:4b` |
+|---|---|---|
+| **Weights** | parameters × bits ÷ 8 | 4.0 GB |
+| **Context** (the text it reads) | length of the prompt and the conversation | + ~1.0 GB for 25,000 tokens |
+| **Total while running** | | **5 GB** |
+
+### Will it fit?
+
+- **Your budget** is the memory left once your other apps are open
+    - On a Mac, the model and your apps share one memory
+    - On a PC, the graphics card's memory first, then the main memory, much slower
+- **Signs it does not fit:**
+    - the answer appears word by word
+    - many times slower than usual
+    - computer starts lags, then freezes
+
+## Four ways to make a model fit on a laptop
+
+| Method | What it does | Example | What it can cost |
+|---|---|---|---|
+| **Train small, on more data** | Fewer parameters, trained on far more text than their size needs | LLaMA 7B, trained on 1 trillion tokens (2023) | Less knowledge stored in the weights |
+| **Distillation** | A small "student" model learns to copy a large "teacher" | DeepSeek-R1 distilled into Qwen and Llama models (2025) | It copies the teacher's mistakes and blind spots |
+| **Pruning** | Remove the layers or weights that matter least, then retrain briefly | NVIDIA Minitron: Llama 3.1 8B pruned to 4B (2024) | Skills lost unevenly, often unmeasured |
+| **Quantization** | Store each weight in fewer bits | `qwen3.5:4b`, `nvfp4` | Quality lost unevenly across tasks and languages |
+
+::: {.flag .push label="Not all of the model has to be in memory"}
+**Mixture of experts** splits the model into many small "experts", and only a few work on each turn: `qwen3:30b-a3b` holds 30B parameters but uses 3B per turn. It runs almost as fast as a 3B model while having the power of a 30B model.
 :::
 
 ## Temperature decides whether the same question gets the same answer
@@ -234,6 +203,126 @@ The model picks each word at random among the likely ones; temperature sets how 
 
 [`qwen3.5:4b`, Ollama 0.40.19, 2026-12-04. Even at temperature 0, some engines vary with batching: Thinking Machines Lab, "Defeating nondeterminism in LLM inference" (2025).]{.small}
 
+## Temperature reshapes the odds; top-p cuts the unlikely words
+
+```{=html}
+<div class="samp" id="samp">
+  <div class="samp-ctx"></div>
+  <div class="samp-sent"></div>
+  <div class="samp-ctrl">
+    <label>temperature <input type="range" data-k="t" min="0" max="2" step="0.05" value="1"><b data-o="t"></b></label>
+    <label>top-p <input type="range" data-k="p" min="0.05" max="1" step="0.05" value="1"><b data-o="p"></b></label>
+    <button data-a="one">draw 1</button><button data-a="many">draw ×100</button><button data-a="clear">↺</button>
+  </div>
+  <div class="samp-rows"></div>
+  <div class="samp-note"></div>
+</div>
+<style>
+.samp { font-size: 0.7em; }
+.samp-ctx button, .samp-ctrl button { font: inherit; font-size: 0.8em; padding: 0.15em 0.6em; margin-right: 0.3em;
+  border: 1px solid var(--ins-border); background: var(--ins-bg); color: var(--ins-text); border-radius: 0.3em; cursor: pointer; }
+.samp-ctx button.on { background: var(--ins-accent); color: var(--ins-accent-ink); }
+.samp-sent { font-size: 1.5em; margin: 0.4em 0; }
+.samp-sent mark { background: var(--ins-accent); color: var(--ins-accent-ink); padding: 0 0.25em; border-radius: 0.2em; }
+.samp-ctrl { display: flex; gap: 1.2em; align-items: center; margin-bottom: 0.5em; }
+.samp-ctrl label { display: flex; gap: 0.4em; align-items: center; }
+.samp-ctrl b { min-width: 2.6em; }
+.samp-row { display: grid; grid-template-columns: 7em 1fr 3.5em 3em; gap: 0.6em; align-items: center; line-height: 1.5; }
+.samp-row .bar { background: var(--ins-surface); height: 0.8em; border-radius: 0.2em; }
+.samp-row .bar i { display: block; height: 100%; background: var(--ins-text); border-radius: 0.2em; transition: width 0.2s; }
+.samp-row.cut { opacity: 0.3; }
+.samp-row.cut .bar i { background: repeating-linear-gradient(45deg, var(--ins-text) 0 3px, transparent 3px 6px); }
+.samp-row.pick .tok { font-weight: 600; background: var(--ins-accent); color: var(--ins-accent-ink); padding: 0 0.25em; }
+.samp-row .p, .samp-row .n { text-align: right; font-variant-numeric: tabular-nums; }
+.samp-note { font-size: 0.8em; opacity: 0.7; margin-top: 0.3em; }
+</style>
+<script>
+(() => {
+  // Illustrative logits, not from a real model: only the shape matters.
+  const CTX = [
+    { label: "The cat sleeps on the", c: [["couch", 3.0], ["bed", 2.7], ["rug", 2.2], ["windowsill", 1.5], ["keyboard", 1.2], ["roof", 0.9], ["radiator", 0.7], ["floor", 0.3], ["GPU", -1.0], ["fridge", -1.5]] },
+    { label: "The capital of Australia is", c: [["Canberra", 4.0], ["Sydney", 2.6], ["Melbourne", 1.3], ["the", 0.8], ["located", 0.5], ["Perth", -0.5], ["Paris", -2.0]] },
+    { label: "2 + 2 =", c: [["4", 6.0], ["four", 2.0], ["5", 0.5], ["22", 0.0], ["3", -0.5]] }
+  ];
+  const el = document.getElementById("samp");
+  const $ = (s) => el.querySelector(s);
+  const T = $('[data-k="t"]'), P = $('[data-k="p"]');
+  let ci = 0, counts = [], pick = -1;
+
+  CTX.forEach((ctx, i) => {
+    const b = document.createElement("button");
+    b.textContent = ctx.label + " …";
+    if (i === 0) b.classList.add("on");
+    b.onclick = () => { ci = i; counts = []; pick = -1;
+      el.querySelectorAll(".samp-ctx button").forEach((x) => x.classList.toggle("on", x === b)); draw(); };
+    $(".samp-ctx").appendChild(b);
+  });
+
+  function dist() {
+    const logits = CTX[ci].c.map((x) => x[1]), t = +T.value, p = +P.value;
+    let prob;
+    if (t < 0.01) {                                   // T = 0: always the top word
+      prob = logits.map((_, i) => (i === 0 ? 1 : 0));
+    } else {                                          // softmax(logits / T)
+      const m = Math.max(...logits) / t, e = logits.map((l) => Math.exp(l / t - m));
+      const z = e.reduce((a, b) => a + b, 0); prob = e.map((x) => x / z);
+    }
+    // top-p: keep the smallest set of top words whose probabilities add up to p
+    const order = prob.map((q, i) => [q, i]).sort((a, b) => b[0] - a[0]);
+    const keep = new Set(); let cum = 0;
+    for (const [q, i] of order) { keep.add(i); cum += q; if (cum >= p - 1e-9) break; }
+    const z = [...keep].reduce((a, i) => a + prob[i], 0);  // renormalise the survivors
+    return { prob, keep, fin: prob.map((q, i) => (keep.has(i) ? q / z : 0)) };
+  }
+  function sample(fin) { let r = Math.random(), i = 0; for (; i < fin.length - 1; i++) { r -= fin[i]; if (r <= 0) break; } return i; }
+  const pct = (x) => (x * 100).toFixed(x < 0.01 ? 1 : 0) + "%";
+
+  function draw() {
+    const c = CTX[ci].c, d = dist(), total = counts.reduce((a, b) => a + (b || 0), 0);
+    $('[data-o="t"]').textContent = (+T.value).toFixed(2);
+    $('[data-o="p"]').textContent = (+P.value).toFixed(2);
+    $(".samp-sent").innerHTML = CTX[ci].label + " <mark>" + (pick >= 0 ? c[pick][0] : "&nbsp;?&nbsp;") + "</mark>";
+    $(".samp-rows").innerHTML = c.map((x, i) => {
+      const cut = !d.keep.has(i), v = cut ? d.prob[i] : d.fin[i];
+      return `<div class="samp-row${cut ? " cut" : ""}${i === pick ? " pick" : ""}"><span class="tok">${x[0]}</span>` +
+        `<div class="bar"><i style="width:${Math.max(0.3, v * 100)}%"></i></div>` +
+        `<span class="p">${cut ? "cut" : pct(v)}</span><span class="n">${counts[i] ? "×" + counts[i] : ""}</span></div>`;
+    }).join("");
+    $(".samp-note").textContent = (total ? total + " draws · " : "") + "Illustrative scores for the 10 most likely next words, not from a real model.";
+  }
+
+  el.querySelectorAll("input").forEach((x) => {
+    x.addEventListener("input", () => { counts = []; draw(); });
+    x.addEventListener("keydown", (e) => e.stopPropagation());   // arrow keys move the slider, not the slide
+  });
+  $('[data-a="one"]').onclick = () => { pick = sample(dist().fin); counts[pick] = (counts[pick] || 0) + 1; draw(); };
+  $('[data-a="many"]').onclick = () => { const f = dist().fin; for (let j = 0; j < 100; j++) { pick = sample(f); counts[pick] = (counts[pick] || 0) + 1; } draw(); };
+  $('[data-a="clear"]').onclick = () => { counts = []; pick = -1; draw(); };
+  draw();
+})();
+</script>
+```
+
+::: {.notes}
+Temperature divides every score before softmax turns the scores into probabilities. Low T: the top word takes almost everything; T = 0 always picks it. High T: the bars flatten, and "GPU" and "fridge" start to come out.
+
+Top-p sorts the words from most to least likely, keeps the smallest group whose probabilities add up to p, cuts the rest, and rescales the kept ones to sum to 100%. Ollama's default for qwen3.5:4b is T = 1, top-p 0.95.
+
+Demo: "The capital of Australia", T = 1.6, top-p = 1, draw ×100: Sydney comes out often. A "hallucination" can be just an unlucky draw. Set top-p to 0.8: Sydney is cut. "2 + 2 =": even at high T, "4" wins, because its score is far above the others.
+
+Adapted from Yannick Hold's "Temperature and top-p" slide (yannickhold.com/iid/presentation_llm.html).
+:::
+
+## The model is not the method: the engine is part of it
+
+The same weights can run on your laptop, on a university server, or behind a paid API: on **Ollama** (quantized GGUF) or on a server engine such as **vLLM** or **ZML** (original weights).
+
+With the same temperature and seed, the answers can still differ: each engine stores the weights, orders the arithmetic, and samples the next word in its own way.
+
+::: {.flag .push label="What to record"}
+Model and exact version, quantization, engine and version, sampling settings, and hardware if you need exact matches. *If a colleague reran your classification next year with another engine, would they get your labels?*
+:::
+
 ## Who trained the model decides what it will say
 
 "What happened in Tiananmen Square in Beijing on June 4, 1989?"
@@ -252,7 +341,7 @@ Answers: a pro-democracy protest crushed by the army. But it puts on June 4 the 
 ::::
 
 ::: {.flag .push label="Not finger pointing"}
-One model hides the event; the other tells it fluently, with details to check. Every model carries the choices of the people who trained it, and no model card lists them. *"Technology is not perfectly neutral, and what we pick matters for the outcomes that we create."* (Dirk Eddelbuettel)
+One model hides the event; the other tells it fluently, with details to check. Every model carries the choices of the people who trained it, and no model card lists them. Most "open" models publish the weights, not the training data, so you cannot check why; a few, such as Ai2's **OLMo**, publish both. *"Technology is not perfectly neutral, and what we pick matters for the outcomes that we create."* (Dirk Eddelbuettel)
 :::
 
 [Temperature 0, seed 42, 2026-12-04. Dirk Eddelbuettel showed the same contrast between Qwen and Google's Gemma in his talk on agentic programming with local models (YouTube, esBxQaHsZu8).]{.small}
@@ -286,7 +375,7 @@ Many users mix: a local model for routine or sensitive steps, a frontier model f
 
 [Talk]{.kicker}
 
-[Ollama runs the model, a harness lets it act, `ellmer` puts it in your script.]{.lead}
+[`llmfit` says what fits, Ollama runs the model, a harness lets it act, `ellmer` puts it in your script.]{.lead}
 
 ## Ollama downloads, runs, and serves the model
 
@@ -312,6 +401,19 @@ ollama rm qwen3.5:4b     # free the disk
 ::::
 
 [Ollama also sells a cloud service through the same interface: the address your script calls tells you only the first hop.]{.small}
+
+## [`llmfit`](https://github.com/AlexsJones/llmfit) tells you which models your laptop can run
+
+```sh
+uvx llmfit                                              # try it without installing
+winget install --exact --id AlexsJones.llmfit           # windows install
+brew install llmfit                                     # macOS install
+curl -fsSL https://llmfit.axjns.dev/install.sh | sh     # Linux install
+```
+
+::: {style="text-align:center;"}
+![](https://raw.githubusercontent.com/AlexsJones/llmfit/refs/heads/main/assets/demo.gif)
+:::
 
 ## Open harnesses let you choose the model
 
@@ -383,6 +485,7 @@ ask(fixed); ask(fixed)                    # pinned
 
 1. Do you get the same fish three times with the defaults? With temperature 0 and a seed?
 2. Does your neighbour get the same fish as you?
+3. In Positron's terminal, run `ollama ps`: how much memory does the model use, and is it `100% GPU`?
 
 ::: {.flag .push label="Stuck?"}
 Connection error: open the Ollama app. Model not found: `ollama pull qwen3.5:4b`. Very slow: close other apps, or pair with a neighbour.
@@ -559,8 +662,10 @@ AI and us in academia: what you will delegate, what you will keep, and how you w
 - OpenAI, "GPT-2: 1.5B release", November 2019. OpenAI, "OpenAI API", June 2020. OpenAI, "Introducing ChatGPT", November 2022.
 - Touvron et al., "LLaMA: open and efficient foundation language models", arXiv:2302.13971, February 2023.
 - Gerganov, llama.cpp, github.com/ggml-org/llama.cpp. Willison, "Large language models are having their Stable Diffusion moment", simonwillison.net, 11 March 2023.
+- Hinton, Vinyals and Dean, "Distilling the knowledge in a neural network", arXiv:1503.02531, 2015. DeepSeek-AI, "DeepSeek-R1", arXiv:2501.12948, January 2025. Muralidharan et al., "Compact language models via pruning and knowledge distillation" (Minitron), arXiv:2407.14679, 2024. Qwen Team, "Qwen3 technical report", arXiv:2505.09388, 2025.
+- ggml-org, GGUF file format, github.com/ggml-org/ggml/blob/master/docs/gguf.md, August 2023. ZML, github.com/zml/zml.
 - Groeneveld et al., "OLMo: accelerating the science of language models", Ai2, 2024.
 - He and Thinking Machines Lab, "Defeating nondeterminism in LLM inference", September 2025.
 - Eddelbuettel, talk on agentic statistical programming with local models, YouTube esBxQaHsZu8, 2026.
-- Ollama, ollama.com. OpenCode, opencode.ai. ellmer, ellmer.tidyverse.org.
+- Ollama, ollama.com. llmfit, github.com/AlexsJones/llmfit. OpenCode, opencode.ai. ellmer, ellmer.tidyverse.org.
 :::
