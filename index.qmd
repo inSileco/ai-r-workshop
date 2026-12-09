@@ -1,0 +1,46 @@
+---
+pagetitle: "Reproducible research with R and AI"
+footer: "Reproducible research with R and AI · Materials"
+format: insileco-revealjs
+---
+
+## Reproducible research with R and AI
+
+:::: {.columns}
+::: {.column}
+[Work]{.kicker}
+
+### Exercise sheet
+
+- [The pipeline, its tests, and the manuscript draft](exercises/pipeline.html)
+
+### Template repository
+
+- [ai-r-workshop-template](https://github.com/inSileco/ai-r-workshop-template)
+
+### Before the workshop
+
+- [Setup instructions](setup/instructions.html)
+:::
+
+::: {.column}
+[Day 1 · December 10]{.kicker}
+
+### Slides
+
+- [AI and us](slides/day1-1-ai-and-us.html)
+- [Reproducible work with R and AI](slides/day1-2-reproducible-work.html)
+- [Building the pipeline, part 1](slides/day1-3-pipeline-part-1.html)
+:::
+
+::: {.column}
+[Day 2 · December 11]{.kicker}
+
+### Slides
+
+- [Building the pipeline, part 2](slides/day2-1-pipeline-part-2.html)
+- [New analysis, updated pipeline](slides/day2-2-new-analysis.html)
+- [New frontiers: local LLMs](slides/day2-3-local-llms.html)
+- [AI and us in academia](slides/day2-4-ai-and-us-academia.html)
+:::
+::::
