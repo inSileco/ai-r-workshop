@@ -67,5 +67,4 @@ ggplot2::ggsave(
 )
 
 
-# 7. Render the manuscript draft
-quarto::quarto_render("manuscript")
+# Day 2. Render the manuscript draft

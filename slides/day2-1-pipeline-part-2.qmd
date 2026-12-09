@@ -206,7 +206,7 @@ Step 4, if someone asks why a warning matters when every test passes: while we b
 - The cleaning rules, including what is kept.
 - The record counts by year, status, and record type.
 - The front: the introduction point, the distance, the quantile.
-- The watersheds, and the logistic fit with its correlation between years.
+- The watersheds, and the logistic fit.
 :::
 ::: {.column}
 ### How to check

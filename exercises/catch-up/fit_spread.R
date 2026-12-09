@@ -1,7 +1,7 @@
 #' Fit a logistic growth model to the spread
 #'
 #' Fits a logistic curve to the number of watersheds reached by the end of
-#' each year, by generalized nonlinear least squares ([nlme::gnls()]) with the
+#' each year, by nonlinear least squares ([stats::nls()]) with the
 #' self-starting model [stats::SSlogis()], which finds its own starting
 #' values. The curve is
 #'
@@ -12,10 +12,8 @@
 #' which the curve rises; the growth rate is `1 / scal`.
 #'
 #' Each year's count is the previous year's plus the watersheds first reached
-#' that year, so the errors of successive years are correlated. The model
-#' accounts for it with a first-order autoregressive correlation between
-#' successive years ([nlme::corAR1()]); without it, the standard errors would
-#' be about half as large as they should be.
+#' that year, so successive years are not independent. The standard errors do
+#' not account for it: they are smaller than they should be.
 #'
 #' @param spread A data frame with one row per year, in order, and the
 #'   columns `year` and `watersheds`, as returned by [summarise_spread()].
@@ -28,16 +26,15 @@
 #' fit_spread(spread)
 #' }
 fit_spread <- function(spread) {
-  model <- nlme::gnls(
+  model <- stats::nls(
     watersheds ~ stats::SSlogis(year, asym, xmid, scal),
-    data = spread,
-    correlation = nlme::corAR1()
+    data = spread
   )
-  estimates <- summary(model)$tTable
+  estimates <- summary(model)$coefficients
 
   dplyr::tibble(
     parameter = rownames(estimates),
-    estimate = estimates[, "Value"],
-    std_error = estimates[, "Std.Error"]
+    estimate = estimates[, "Estimate"],
+    std_error = estimates[, "Std. Error"]
   )
 }

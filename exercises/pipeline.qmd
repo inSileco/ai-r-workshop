@@ -35,13 +35,14 @@ Read every change against this list. It is also in the `CLAUDE.md` of your proje
 
 | Check | Example | How to check |
 | --- | --- | --- |
-| Paths | `read.csv("C:/Users/.../occurrences.csv")`, `setwd()` | No absolute paths; everything relative to the project |
+| Paths | `read.csv("C:/Users/.../occurrences.csv")`, `setwd()` | Look for paths starting with `/`, `~` or `C:`, and for `setwd()` |
 | Rows lost without warning | `filter(status != "failed")` also drops every record with no status; `drop_na()`; `as.Date()` turns partial dates into missing values | Row counts before and after each step |
-| Hard-coded values | A quantile or a list of statuses inside a function; a count typed in the text | Values are arguments or computed |
+| Hard-coded values | A quantile or a list of statuses inside a function; a count typed in the text | Look for numbers inside functions and in the manuscript text |
 | Invented functions or arguments | A function that does not exist in the package; a misnamed argument silently ignored | Run it; read `?function` |
-| Tests | An expected value copied from the function's own output; a test nobody asked for | Work out the expected result yourself; break the code and see the test fail |
-| Claims | A cause stated in the Results; a method in the text that the code does not apply | Check every sentence against the code and `outputs/` |
+| Packages | A package that does not exist or is not the one meant; a GitHub package not updated in years; a new package missing from `DESCRIPTION` | Look it up on CRAN or GitHub: it exists, it is the one meant, it is maintained; it is in `DESCRIPTION` |
 | Scope | Asked to fix the figure, it also rewrote cleaning, edited raw data, or added an unlisted package | Read the whole diff |
+| Tests | An expected value copied from the function's own output; a test nobody asked for | Work out the expected result yourself; break the code and see the test fail |
+| Claims | A function's documentation that says what the code does not do; a cause stated in the Results; a method in the text that the code does not apply | Check the documentation and every sentence against the code and `outputs/` |
 
 # Day 1 · Building the pipeline
 
@@ -60,7 +61,6 @@ download_data(
 - **Output:** writes the CSV file and returns its path, invisibly.
 - **Rules:** the file is saved exactly as downloaded. Nothing is changed.
 - **Expected:** 13,626 records and 32 columns. There is no `year`, `month`, or `day` column: you get the year from `date` in the next step.
-- **Check:** `tools::md5sum("data-raw/occurrences.csv")` gives `2495c116e38777539bd89c77ec3f91a7`. If not, the download is incomplete or the file was changed.
 
 ## 2. Clean
 
@@ -118,6 +118,8 @@ summarise_records(cleaned)
 
 How far from where it was introduced had the round goby been recorded by the end of each year? Measure it, then plot it.
 
+The front is not the farthest record: one odd record, far from all the others, would move it by hundreds of kilometres. It is a quantile of the distances. With `probs = 0.95`, the front is the 95th percentile: the distance that 95% of the records so far stay within. The farthest 5% are left out.
+
 ```r
 summarise_front(cleaned, probs = 0.95, radius = 6371)
 plot_front(front)
@@ -142,7 +144,9 @@ To discuss: the distances are straight lines, but the round goby travels along w
 
 ## 5. The spread across watersheds
 
-Count the watersheds reached each year, then fit a logistic curve to the count.
+The front says how far the records reach, not how much ground they cover: it has barely moved since 2008, while the records kept arriving in new rivers and lakes. Counting the watersheds reached each year measures the spread another way.
+
+Count the watersheds reached each year by the round goby, then fit a logistic curve to the count: a slow start, a fast spread, then a ceiling. You get two tables: the count, year by year, and the three numbers that describe the curve, with their standard errors. `asym` is the ceiling, the number of watersheds the count levels off at; `xmid` is the year the spread was fastest; `scal` is the pace of the rise, in years: the smaller, the faster.
 
 ```r
 summarise_spread(cleaned)
@@ -153,10 +157,10 @@ fit_spread(spread)
   - **Output:** one row per year, with the columns `year`, `new_watersheds`, and `watersheds`. `run.R` writes it to `outputs/spread.csv`.
   - **Expected:** 18 records not used (no watershed); 37 rows, from 1 watershed in 1990 to 208 in 2026.
   - **Check:** `new_watersheds` adds up to 208, the last value of `watersheds`; `length(unique(cleaned$hybas_id[!is.na(cleaned$hybas_id)]))` gives 208 too.
-- **`fit_spread()`** takes that summary and fits the logistic curve `watersheds = asym / (1 + exp((xmid - year) / scal))`, with `nlme::gnls()` and the self-starting model `stats::SSlogis()`. Each year's count includes the previous year's, so successive years are not independent: the model includes a first-order autoregressive correlation between them (`nlme::corAR1()`).
+- **`fit_spread()`** takes that summary and fits the logistic curve `watersheds = asym / (1 + exp((xmid - year) / scal))`, with `stats::nls()` and the self-starting model `stats::SSlogis()`, which finds its own starting values.
   - **Output:** one row per parameter (`asym`, `xmid`, `scal`), with the columns `parameter`, `estimate`, and `std_error`. `run.R` writes it to `outputs/parameters.csv`.
-  - **Expected:** `asym` 211 (± 6.4), `xmid` 2006.8 (± 0.61), `scal` 5.46 (± 0.45).
-  - **Check:** the fit runs with no warning. If Claude drops the correlation to make a fit converge, the standard errors shrink to less than half (`asym` ± 2.7): that is a change of method, not a fix.
+  - **Expected:** `asym` 207 (± 2.7), `xmid` 2006.6 (± 0.24), `scal` 5.26 (± 0.19).
+  - **Check:** the fit runs with no warning.
 
 ## 6. Plot the spread, and map the records
 
@@ -164,12 +168,12 @@ Plot the count and the fitted curve, and map the records over time.
 
 ```r
 plot_spread(spread, parameters)
-map_spread(cleaned, by_years = c(1995, 2005, 2015, 2026))
+map_spread(cleaned, by_years)
 ```
 
 - **`plot_spread()`** takes the outputs of step 5 and returns a ggplot: the watersheds reached each year as points, and the fitted curve as a line. `run.R` saves it to `outputs/spread.png`, 7 by 4.5 inches, at 150 dpi, on a white background.
-- **`map_spread()`** takes the cleaned records and returns a ggplot with one panel per year of `by_years`. Each panel shows every record up to the end of that year: those added since the previous panel in colour, the earlier ones in grey, over the land and lakes of the `maps` package. `run.R` saves it to `outputs/map.png`, 10 by 6 inches, at 150 dpi, on a white background.
-- **Expected:** the points rise slowly until about 1995, fastest around 2007, and level off near 210 watersheds; the curve follows them. On the map, the records reach the western end of Lake Superior by 1995, run down the St. Lawrence River by 2015, and down the Illinois River and the Mississippi, to 37° N, by 2026.
+- **`map_spread()`** takes the cleaned records and `by_years`, the last year of each panel, in increasing order. `run.R` maps four periods, with `by_years = c(1995, 2005, 2015, 2026)`: the first years after the introduction, then each decade, up to the last year of the records. It returns a ggplot with one panel per year of `by_years`. Each panel shows every record up to the end of that year: those added since the previous panel in colour, the earlier ones in grey, over the land and lakes of the `maps` package. `run.R` saves it to `outputs/map.png`, 10 by 6 inches, at 150 dpi, on a white background.
+- **Expected:** the points rise slowly until about 1995, fastest around 2007, and level off near 210 watersheds; the curve follows them. On the map, the records reach the western end of Lake Superior by 1995, run down the St. Lawrence River by 2005, and down the Illinois River and the Mississippi, to 37° N, by 2026.
 - **Check:** both figures are saved with no warning. The map needs no spatial package: the land and lakes come from `maps`, drawn by ggplot2.
 
 On Day 2, the manuscript draft reads the files of `outputs/`. Keep their names and columns as given.
@@ -177,6 +181,9 @@ On Day 2, the manuscript draft reads the files of `outputs/`. Keep their names a
 ## End of Day 1
 
 Empty `data-raw/` and `outputs/`, run `source("analysis/run.R")`, and check that every file comes back, with the expected numbers: `outputs/` then holds `records.csv`, `front.csv`, `front.png`, `spread.csv`, `parameters.csv`, `spread.png`, and `map.png`. Then commit and push.
+
+Not finished? Every function of Day 1, and `run.R`, are in the [`exercises/catch-up/`](https://github.com/inSileco/ai-r-workshop/tree/main/exercises/catch-up) folder of the workshop materials. Before Day 2, copy the ones you are missing into your project: the functions into `R/`, and `run.R` into `analysis/`.
+
 
 # Day 2 · Tests and the manuscript draft
 
@@ -267,7 +274,7 @@ Ask Claude to draft the Methods from `R/` and `analysis/run.R`, then check each 
 - the cleaning rules: the dates made real dates, with the year and, when the date gives one, the month, the province codes, the statuses removed (and that records with no status are kept), and the duplicates;
 - the record counts, by year, status, and record type;
 - the front: the introduction point, the great-circle distance, and the 95th percentile of the distances up to each year;
-- the watersheds: the first year in each, the count each year, and the logistic fit with its correlation between years.
+- the watersheds: the first year in each, the count each year, and the logistic fit.
 
 **Check:** every rule in the text is in the code, and every rule in the code is in the text. A rule the code does not apply is a typical AI mistake: it sounds right.
 
@@ -295,7 +302,7 @@ Ask Claude to draft the Results with the figures `outputs/front.png` and `output
 | Its two largest moves | 398 km in 1993, 302 km in 2003 |
 | Its largest move in the last ten years | 3 km |
 | Watersheds reached | 208 by 2026, of which 34 from 2017 to 2026 |
-| Logistic fit | `asym` 211 (± 6.4), `xmid` 2006.8 (± 0.6), `scal` 5.46 (± 0.45) |
+| Logistic fit | `asym` 207 (± 2.7), `xmid` 2006.6 (± 0.24), `scal` 5.26 (± 0.19) |
 
 ### Use of AI
 
