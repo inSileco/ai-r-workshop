@@ -21,7 +21,7 @@ Parts and estimated time:
 
 Expected results come from exercises/pipeline.qmd. Change them there first.
 
-Images: images/front.png is the figure of step 4 of the pipeline. The two diagrams are inline SVG, drawn for this deck.
+Images: img/front.png is the figure of step 4 of the pipeline. The two diagrams are inline SVG, drawn for this deck.
 
 To do:
 - Time the deck in a dry run.
@@ -351,7 +351,7 @@ Its front is shown in @fig-front.
   <div style="font-size: 1.9em; font-weight: 600; margin-bottom: 0.3em;">Round goby records</div>
   <div style="font-size: 1.4em; font-weight: 600; border-bottom: 1px solid #dee2e6; padding-bottom: 0.15em; margin-bottom: 0.5em;">Introduction</div>
   <div>The round goby (<em>Neogobius melanostomus</em>) was first found in <strong>1990</strong> (<span style="color: #2a76dd;">Jude et al. 1992</span>). Its front is shown in <span style="color: #2a76dd; text-decoration: underline;">Figure 1</span>.</div>
-  <img src="images/front.png" alt="The distance of the invasion front from the introduction point, by year, from 1990 to 2026." style="display: block; width: 62%; margin: 0.5em auto 0.2em;">
+  <img src="img/front.png" alt="The distance of the invasion front from the introduction point, by year, from 1990 to 2026." style="display: block; width: 62%; margin: 0.5em auto 0.2em;">
   <div style="color: #5a6570;">Figure 1: The invasion front.</div>
   <div style="font-size: 1.15em; font-weight: 600; border-top: 1px solid #dee2e6; margin-top: 0.6em; padding-top: 0.4em;">References</div>
   <div style="padding-left: 1.5em; text-indent: -1.5em;">Jude, David J., Robert H. Reider, and Gerald R. Smith. 1992. “Establishment of Gobiidae in the Great Lakes Basin.” <em>Canadian Journal of Fisheries and Aquatic Sciences</em> 49 (2): 416–21.</div>

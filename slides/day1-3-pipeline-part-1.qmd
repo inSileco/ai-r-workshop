@@ -212,7 +212,7 @@ On the sheet: personal communications are most records of the 1990s, the literat
 4. **`plot_front()` draws it,** and `run.R` saves it to `outputs/front.png`.
 :::
 ::: {.column}
-![](images/front.png){width="100%" fig-alt="The distance of the invasion front from the introduction point, by year, from 1990 to 2026: it jumps in 1993 and 2003, then levels off near 870 km."}
+![](img/front.png){width="100%" fig-alt="The distance of the invasion front from the introduction point, by year, from 1990 to 2026: it jumps in 1993 and 2003, then levels off near 870 km."}
 :::
 ::::
 
