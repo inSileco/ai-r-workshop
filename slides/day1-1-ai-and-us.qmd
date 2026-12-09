@@ -79,7 +79,7 @@ format: insileco-revealjs
 
 - Norbert Wiener
     - *Cybernetics: Or Control and Communication in the Animal and the Machine* (1948)
-    - Machine-to-machine communication:
+    - Machine-to-machine communication
     - feedback loop
 
 :::
@@ -149,23 +149,31 @@ Written in FORTRAN, their “geometry machine” program is regarded as one of t
 ## AI definitions
 
 
-- Minsky:
+::::{.columns}
 
+::: {.column}
+
+- Minsky:
 
 > “the science of making machines do things that would require intelligence if done by men”
 
 
 - McCarthy:
 
-
 > "the science and engineering of making intelligent machines"
 
+:::
 
 
+::: {.column}
 
-## AI definitions
+![](fig/ia_all.png){width=80%}
 
-![](fig/ia_all.png){fig-alt="Core topics in AI as nested circles: artificial intelligence contains machine learning, which contains neural networks, then deep learning, then generative AI, each with example methods"}
+
+:::
+
+
+::::
 
 ::: {.references}
 Adapted from [Instagram](https://www.instagram.com/p/DHyIdR4pkTy/){target="_blank"}
@@ -371,45 +379,96 @@ knitr::kable(head(dat), digits = 2)
 
 
 
-## Neural network
 
-Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.
 
+<!--
 - **Layers**: 6 inputs → 5 hidden units → 3 outputs, every unit connected to every unit of the next layer
 - **A unit**: a weighted sum of its inputs plus a bias, passed through a non-linear function (sigmoid)
 - **Outputs**: a softmax turns the 3 outputs into probabilities that sum to 1
 - **Training**: starting from random weights, adjust the 53 weights to reduce the prediction error on the data
 - **Weight decay**: penalises large weights, to limit overfitting
 - **Evaluation**: 10-fold cross-validation, each row is predicted by a network that never saw it
-
+-->
 
 ## Neural network: the calculation
 
-![The `obs2` network, structure only (left), and its two activation functions: the sigmoid of the hidden layer (middle) and the softmax of the output layer, which turns three scores into three probabilities that sum to 1 (right)](fig/neural_network_softmax.png)
+![Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.](fig/neural_network_softmax_1.png)
 
 [Package: `{nnet::nnet()}` uses the sigmoid in the hidden layer, and the softmax on the outputs for a factor response (`softmax = TRUE`)]{.small}
 
 ::: {.notes}
-- Left: the network before any weight is known, every connection drawn the same. Each line will carry a weight; 53 in all, biases included.
-- Middle: each hidden neuron squeezes its weighted sum z between 0 and 1. Far below 0 the neuron is "off" (≈ 0), far above it is "on" (≈ 1), and around 0 it responds gradually.
-- Right: each output neuron produces a score z (a weighted sum of the 5 hidden values). The softmax exponentiates the three scores and divides by their total: every probability is positive and they sum to 1.
-- Here the score of cat1 varies while z2 = 1 and z3 = 0: when z1 is low, cat2 (the highest other score) dominates; as z1 rises, cat1 takes over. A "soft" maximum: the largest score gets the largest probability, without taking all of it.
-- Script: `scripts/neural_network_softmax.R`.
+- The network before any weight is known, every connection drawn the same. Each line will carry a weight; 53 in all, biases included.
+- The figure builds up over three slides: the network, then the activation of the hidden layer (sigmoid), then that of the output layer (softmax).
 :::
 
 ## Neural network: the calculation
 
-For one row, the network runs a chain of weighted sums and activations:
+![Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.](fig/neural_network_softmax_2.png)
 
-1. **Hidden neuron** $j$ (×5): $z_j = b_j + \sum_{i=1}^{6} w_{ij}\,\text{var}_i$, then $h_j = \dfrac{1}{1 + e^{-z_j}}$ (sigmoid)
-2. **Output** $k$ (×3): $z_k = b_k + \sum_{j=1}^{5} w_{jk}\,h_j$, then $P(\text{cat}_k) = \dfrac{e^{z_k}}{\sum_{l} e^{z_l}}$ (softmax)
+[Package: `{nnet::nnet()}` uses the sigmoid in the hidden layer, and the softmax on the outputs for a factor response (`softmax = TRUE`)]{.small}
+
+::: {.notes}
+- Thick lines: the connections from the 6 variables to the hidden neurons, the weighted sums the sigmoid is applied to.
+- Sigmoid: each hidden neuron squeezes its weighted sum z between 0 and 1. Far below 0 the neuron is "off" (≈ 0), far above it is "on" (≈ 1), and around 0 it responds gradually.
+:::
+
+## Neural network: the calculation
+
+![Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.](fig/neural_network_softmax_3.png)
+
+[Package: `{nnet::nnet()}` uses the sigmoid in the hidden layer, and the softmax on the outputs for a factor response (`softmax = TRUE`)]{.small}
+
+::: {.notes}
+- Thick lines: now the connections from the hidden neurons to the outputs, the scores the softmax is applied to.
+- Softmax: each output neuron produces a score z (a weighted sum of the 5 hidden values). The softmax exponentiates the three scores and divides by their total: every probability is positive and they sum to 1.
+- Here the score of cat1 varies while z2 = 1 and z3 = 0: when z1 is low, cat2 (the highest other score) dominates; as z1 rises, cat1 takes over. A "soft" maximum: the largest score gets the largest probability, without taking all of it.
+- Script: `scripts/neural_network_softmax.R`.
+:::
+
+
+## Neural network: activation functions
+
+![Common activation functions: the non-linear function a neuron applies to its weighted sum z, with its formula and where it is typically used](fig/activation_functions.png)
+
+[In R: `{nnet::nnet()}` uses the sigmoid; `{torch}` offers them all (`nnf_sigmoid()`, `nnf_tanh()`, `nnf_relu()`, `nnf_leaky_relu()`, `nnf_gelu()`)]{.small}
+
+::: {.notes}
+- Every neuron computes a weighted sum z, then applies one of these functions. Without them, stacking layers would still give one weighted sum, i.e. a linear model: the activation is what lets a network bend.
+- Step: the original perceptron, on or off. It cannot be trained by gradient descent (its slope is 0 everywhere), hence the smooth versions.
+- Sigmoid (green): the one in our `nnet` example, between 0 and 1. Tanh: same S shape, between −1 and 1, centred on 0; classic in recurrent networks.
+- Problem with S shapes in deep networks: far from 0 the curve is flat, the slope is almost 0, and the error signal fades as it goes back through many layers (vanishing gradient).
+- ReLU: 0 below 0, z above. Cheap to compute and does not flatten for large z; it made deep networks (AlexNet, 2012) practical and is the default in CNNs.
+- Leaky ReLU: a small slope below 0 (0.1 here for visibility, often 0.01) so a neuron never gets stuck at 0. GELU: a smooth ReLU (z times the normal CDF), used in GPT and BERT.
+- Script: `scripts/activation_functions.R`.
+:::
+
+
+
+## Neural network: the calculation
+
+
+Chain of weighted sums and activations:
+
+::: {.incremental}
+
+1. **Hidden neuron** $j$ (×5) ➡️ $z_j = b_j + \sum_{i=1}^{6} \mathbf{w_{ij}}\,\text{var}_i$ ➡️ $h_j = \dfrac{1}{1 + e^{-z_j}}$ (sigmoid)
+2. **Output** $k$ (×3) ➡️ $z_k = b_k + \sum_{j=1}^{5} w_{jk}\,h_j$ ➡️ $P(\text{cat}_k) = \dfrac{e^{z_k}}{\sum_{l} e^{z_l}}$ (softmax)
 3. **Prediction**: the category with the highest probability
 
-**Weights**: 6 × 5 + 5 × 3 = 45 connections, plus 5 + 3 = 8 biases (one per neuron, $b_j$ and $b_k$): **53 weights**
+:::
 
-**Training** repeats this for every row, measures how far the probabilities are from the observed categories, and nudges the 53 weights to reduce that gap, until it stops improving.
+
+::: {.incremental}
+
+- **Weights**: 6 × 5 + 5 × 3 = 45 connections, plus 5 + 3 = 8 biases (one per neuron, $b_j$ and $b_k$): **53 weights**
+
+- **Training** repeats this for every row, measures how far the probabilities are from the observed categories, and nudges the 53 weights to reduce that gap, until it stops improving.
+
+- massive matrix computations (**tensor** operations)
 
 [Package: `{nnet::nnet()}`]{.small}
+
+:::
 
 ## Neural network: the calculation
 
@@ -459,24 +518,25 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
-## Neural network: activation functions
+## Neural network fit
 
-![Common activation functions: the non-linear function a neuron applies to its weighted sum z, with its formula and where it is typically used](fig/activation_functions.png)
+![How the network learns: backpropagation computes the gradient of every weight (left), and gradient descent moves each weight a small step down the slope of the loss (right, for the weight from `var6` to `h1`)](fig/backpropagation.png)
 
-[In R: `{nnet::nnet()}` uses the sigmoid; `{torch}` offers them all (`nnf_sigmoid()`, `nnf_tanh()`, `nnf_relu()`, `nnf_leaky_relu()`, `nnf_gelu()`)]{.small}
+[Base R: the gradients written by hand; `{nnet::nnet()}` and `{torch}` compute them for you]{.small}
 
 ::: {.notes}
-- Every neuron computes a weighted sum z, then applies one of these functions. Without them, stacking layers would still give one weighted sum, i.e. a linear model: the activation is what lets a network bend.
-- Step: the original perceptron, on or off. It cannot be trained by gradient descent (its slope is 0 everywhere), hence the smooth versions.
-- Sigmoid (green): the one in our `nnet` example, between 0 and 1. Tanh: same S shape, between −1 and 1, centred on 0; classic in recurrent networks.
-- Problem with S shapes in deep networks: far from 0 the curve is flat, the slope is almost 0, and the error signal fades as it goes back through many layers (vanishing gradient).
-- ReLU: 0 below 0, z above. Cheap to compute and does not flatten for large z; it made deep networks (AlexNet, 2012) practical and is the default in CNNs.
-- Leaky ReLU: a small slope below 0 (0.1 here for visibility, often 0.01) so a neuron never gets stuck at 0. GELU: a smooth ReLU (z times the normal CDF), used in GPT and BERT.
-- Script: `scripts/activation_functions.R`.
+- Training = finding the weights that make the loss (cross-entropy: −log of the probability given to the observed category) as small as possible. Four steps, repeated for every batch.
+- 1. Forward: run the rows of the batch through the network, as on the calculation slides, up to the three probabilities.
+- 2. Error: at each output, the gap between the predicted probability and the observed category (P − y, with y = 1 for the observed category and 0 for the others).
+- 3. Backward (backpropagation, Rumelhart, Hinton & Williams 1986): the error is sent back through the network, layer by layer, using the chain rule. Each weight gets its gradient: how much the loss would change if that weight changed a little. One backward pass gives all 53 gradients at once, for about the cost of a forward pass.
+- 4. Update (gradient descent): each weight moves a small step against its gradient, w ← w − η ∂L/∂w; η is the learning rate.
+- Right: the loss as a function of one weight (`var6` to `h1`, the largest of the trained network), the 52 others fixed at their trained values. Starting from a poor value (2.5), 8 steps with η = 12: big steps where the slope is steep, small ones near the bottom, where the slope is almost flat.
+- In reality the 53 weights move together, on a surface with 53 dimensions; the curve is one slice of it. An LLM does the same with billions of weights; `{torch}` (autograd) does the backward pass automatically.
+- Script: `scripts/backpropagation.R`.
 :::
 
 
-## Neural network
+## Using the Neural network
 
 ![Neural network on `obs2`: fitted weights, cross-validated confusion matrix, and predicted P(`obs2` = "cat1") along `var4`](fig/neural_network_obs2.png)
 
@@ -489,6 +549,8 @@ For one row, the network runs a chain of weighted sums and activations:
 - Trade-off: 53 weights and none of them means anything on its own; even less interpretable than the forest.
 - Script: `scripts/neural_network.R`.
 :::
+
+
 
 
 ## Number of parameters
@@ -532,22 +594,7 @@ For one row, the network runs a chain of weighted sums and activations:
 
 
 
-## Multi-Layer Perceptron (MLP)
 
-![How the network learns: backpropagation computes the gradient of every weight (left), and gradient descent moves each weight a small step down the slope of the loss (right, for the weight from `var6` to `h1`)](fig/backpropagation.png)
-
-[Base R: the gradients written by hand; `{nnet::nnet()}` and `{torch}` compute them for you]{.small}
-
-::: {.notes}
-- Training = finding the weights that make the loss (cross-entropy: −log of the probability given to the observed category) as small as possible. Four steps, repeated for every batch.
-- 1. Forward: run the rows of the batch through the network, as on the calculation slides, up to the three probabilities.
-- 2. Error: at each output, the gap between the predicted probability and the observed category (P − y, with y = 1 for the observed category and 0 for the others).
-- 3. Backward (backpropagation, Rumelhart, Hinton & Williams 1986): the error is sent back through the network, layer by layer, using the chain rule. Each weight gets its gradient: how much the loss would change if that weight changed a little. One backward pass gives all 53 gradients at once, for about the cost of a forward pass.
-- 4. Update (gradient descent): each weight moves a small step against its gradient, w ← w − η ∂L/∂w; η is the learning rate.
-- Right: the loss as a function of one weight (`var6` to `h1`, the largest of the trained network), the 52 others fixed at their trained values. Starting from a poor value (2.5), 8 steps with η = 12: big steps where the slope is steep, small ones near the bottom, where the slope is almost flat.
-- In reality the 53 weights move together, on a surface with 53 dimensions; the curve is one slice of it. An LLM does the same with billions of weights; `{torch}` (autograd) does the backward pass automatically.
-- Script: `scripts/backpropagation.R`.
-:::
 
 
 <!--
@@ -566,17 +613,13 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 -->
 
-## A matter of architecture
+## Recognizing patterns: Convolutional Neural Networks (CNN)
 
-::: {.incremental}
-- activation function
-- number of layers (>2 = deep learning)
-- being able to do massive matrix computations (**tensor** operations)
-- in the '80s–'90s, one goal:
-    - automating the reading of documents
-    - specifically bank checks
-    - **LeCun** et al. 1998, with **Bengio**
-:::
+### in the '80s–'90s
+
+- automating the reading of documents
+- specifically bank checks
+- **LeCun** et al. 1998, with **Bengio**
 
 ::: {.references}
 [LeCun et al. 1998](https://doi.org/10.1109/5.726791){target="_blank"}
@@ -587,7 +630,7 @@ For one row, the network runs a chain of weighted sums and activations:
 :::
 
 
-## Recognizing patterns: Convolutional Neural Networks (CNN)
+## Convolutional Neural Networks (CNN)
 
 ![A convolutional neural network (CNN) reading a handwritten digit: each layer builds on the features of the previous one, from pixels to edges, motifs, parts, and the digit](fig/deep_network_architecture.png)
 
@@ -617,13 +660,13 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 :::{.fragment}
 - For several years:
     - hand-crafted models
-    - deriving meaning data images
-    - compare to a reference data base
+    - deriving meaningful data from images
+    - compare to a reference database
     - then classify
 :::
 
 :::{.fragment}
-- team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton**
+- Team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton** showed up
     - beat them all by Deep Convolutional Neural Networks
     - models developped by **LeCun**
 :::

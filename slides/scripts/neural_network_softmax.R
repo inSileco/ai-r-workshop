@@ -3,6 +3,8 @@
 #   Left: the network of neural_network.R and neural_network_training.R
 #         (6 inputs, 5 hidden neurons, 3 outputs), every connection drawn the
 #         same, thin and black: the structure only, before any weight is known.
+#         In figures 2 and 3, the connections the new panel is about are
+#         drawn thicker.
 #   Middle: the sigmoid, the activation of the hidden layer: it squeezes the
 #         weighted sum z of a neuron between 0 and 1.
 #   Right: the softmax, the activation of the output layer. It turns the three
@@ -12,7 +14,9 @@
 #         score rises.
 #
 # Run from anywhere inside the project: Rscript slides/scripts/neural_network_softmax.R
-# Output: slides/fig/neural_network_softmax.png
+# Output: slides/fig/neural_network_softmax_1.png (network only),
+#         slides/fig/neural_network_softmax_2.png (network and sigmoid),
+#         slides/fig/neural_network_softmax_3.png (all three panels)
 
 library(ggplot2)
 
@@ -46,17 +50,25 @@ links <- rbind(
   expand.grid(from = vars_num, to = hidden, stringsAsFactors = FALSE),
   expand.grid(from = hidden, to = categories, stringsAsFactors = FALSE)
 )
+# The two blocks of connections: into the hidden layer, into the output layer.
+links$block <- ifelse(links$to %in% hidden, "hidden", "output")
 links <- cbind(
   links,
   setNames(pos(links$from), c("x", "y")),
   setNames(pos(links$to), c("xend", "yend"))
 )
 
-p_net <- ggplot() +
+# `highlight`: the block of connections drawn thicker ("hidden", "output"), or
+# "none". The thick lines are drawn last, on top of the thin ones.
+plot_network <- function(highlight = "none") {
+  links$thick <- links$block == highlight
+  ggplot() +
   geom_segment(
-    data = links, aes(x, y, xend = xend, yend = yend),
-    colour = col[["dark-900"]], linewidth = 0.4
+    data = links[order(links$thick), ],
+    aes(x, y, xend = xend, yend = yend, linewidth = thick),
+    colour = col[["dark-900"]]
   ) +
+  scale_linewidth_manual(values = c("FALSE" = 0.4, "TRUE" = 1.2), guide = "none") +
   geom_point(
     data = nodes, aes(x, y, fill = fill),
     size = 13, shape = 21, stroke = 1.1, colour = col[["dark-800"]]
@@ -82,6 +94,7 @@ p_net <- ggplot() +
     axis.line.x = element_blank(),
     axis.ticks = element_blank()
   )
+}
 
 # 2. The sigmoid ---------------------------------------------------------------
 
@@ -153,9 +166,30 @@ p_soft <- ggplot(soft, aes(z1, p, fill = category)) +
   theme_insileco_light(base_size = 18, grid = "")
 
 # Figure -----------------------------------------------------------------------
+# Three figures, for three consecutive slides: figure k shows the first k
+# panels. The panels that are not shown yet are blanked in the assembled
+# layout, so the visible ones stay at exactly the same place from one figure
+# to the next. The network highlights the connections the newest panel is
+# about: those into the hidden layer with the sigmoid, those into the output
+# layer with the softmax.
 
-p <- patchwork::wrap_plots(p_net, p_sig, p_soft, nrow = 1, widths = c(1, 0.9, 1.3))
+n_panels <- 3
+highlights <- c("none", "hidden", "output")
 
-out <- here::here("slides", "fig", "neural_network_softmax.png")
-ggsave(out, p, width = 18, height = 6.75, dpi = 150, device = ragg::agg_png)
-message("Figure saved to ", out)
+for (k in seq_len(n_panels)) {
+  out <- here::here("slides", "fig", sprintf("neural_network_softmax_%d.png", k))
+  ragg::agg_png(out, width = 18, height = 6.75, units = "in", res = 150)
+  p <- patchwork::wrap_plots(
+    plot_network(highlights[k]), p_sig, p_soft,
+    nrow = 1, widths = c(1, 0.9, 1.3)
+  )
+  g <- patchwork::patchworkGrob(p)
+  # The grobs of panel j are named "...-j" in the layout.
+  for (j in setdiff(seq_len(n_panels), seq_len(k))) {
+    hidden <- grep(sprintf("-%d$", j), g$layout$name)
+    g$grobs[hidden] <- rep(list(ggplot2::zeroGrob()), length(hidden))
+  }
+  grid::grid.draw(g)
+  dev.off()
+  message("Figure saved to ", out)
+}

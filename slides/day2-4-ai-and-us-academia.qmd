@@ -30,11 +30,14 @@ Image adapted from [Cohen 2026, Forbes](https://www.forbes.com/sites/niritcohen/
 
 ## Be a horse keeper?
 
-- meaning in our job
+- AI does everything I do better than me
+- I am no longer needed
+
 
 ::: {.references}
 [OpenClaw](https://openclaw.ai/){target="_blank"}; [YouTube](https://www.youtube.com/watch?v=7rzYDM6vMtI){target="_blank"}
 :::
+
 
 
 
@@ -107,6 +110,7 @@ From the [AI Index Report 2025, Stanford HAI](https://hai.stanford.edu/ai-index/
     - Slop
     - Dark flow
 - Destroying relationships among humans?
+    - Leaving in my own Claudish world
     - Eric Sadin: *Le Désert de nous-mêmes : Le tournant intellectuel et créatif de l'intelligence artificielle*
 
 ::: {.references}
