@@ -16,35 +16,30 @@ format: insileco-revealjs
 ::: {.column}
 [Talk · 25 minutes]{.kicker}
 
-**How a language model ended up on your laptop,** what "local" means, and the tools we use: Ollama, an open harness, and `ellmer`.
+**Local models:** what they are and the tools to run them.
 
-[Results and closing · 15 minutes]{.kicker}
+[Results · 15 minutes]{.kicker}
 
-**What we found** when we gave small models this workshop's own work, and three questions to take to the 15:30 discussion.
+**What we found,** and three questions for the discussion.
 :::
 ::: {.column}
 [Hands-on · 65 minutes]{.kicker}
 
-**`qwen3.5:4b` on your laptop, from R.**
-
-0. The same question, twice.
-1. It writes one of your functions; your tests decide.
-2. It writes SQL with and without context.
-3. It drafts your Methods; you check them against your code.
+**`qwen3.5:4b` on your laptop, from R:** functions, SQL, and Methods.
 :::
 ::::
 
 ::: {.panel .push}
-A small model on a laptop is a tool you control, not a tool you can trust unchecked. This afternoon is about what that control gives you, and what checking it takes.
+A local model is a tool you control, not one you can trust unchecked.
 :::
 
 # How a language model ended up on your laptop
 
 [Talk]{.kicker}
 
-[Every time you use a model, something travels: your question goes to the model, or the model comes to you.]{.lead}
+[When you use a model, either question goes to the model, or the model comes to you.]{.lead}
 
-## Either your data travel to the model, or the model travels to you
+## Model and data locations
 
 :::: {.columns .compare}
 ::: {.column}
@@ -86,7 +81,9 @@ Both give you the same prediction today. Who holds the model, where the data go,
 
 - **11 March 2023.** Simon Willison confirms running the 7B and 13B models on his MacBook Pro
 
-- **July 2023.** Ollama wraps llama.cpp: one command downloads a model and runs it<br>since then, open-weight families multiply: Llama, Mistral, Gemma, Qwen, DeepSeek, OLMo
+- **July 2023.** Ollama wraps `llama.cpp`: one command downloads a model and runs it
+
+Since then, open-weight families multiply: Llama, Mistral, Gemma, Qwen, DeepSeek, OLMo
 
 ::: {.fragment}
 ### Three things made it possible
@@ -355,7 +352,7 @@ technology, culture, or other positive areas since then."*
 Technology is not perfectly neutral, and what we pick matters for the outcomes that we create.
 :::
 
-## A model is trained in stages, and you can add the last one
+## Model training stages
 
 ::::: {.roadmap}
 :::: {.stage .dim}
@@ -363,10 +360,10 @@ Technology is not perfectly neutral, and what we pick matters for the outcomes t
 
 #### It learns language
 
-The model predicts the next word in trillions of words of web pages, books, and code. Its knowledge comes from this stage.
+Predicts the next word across the web, books, and code. Knowledge comes from here.
 
 ::: {.gate}
-**Who:** the company. Qwen3: 36 trillion tokens, thousands of graphics cards, for months.
+**Who:** the company. Qwen3: 36T tokens, months on thousands of GPUs.
 :::
 ::::
 :::: {.stage .dim}
@@ -374,10 +371,10 @@ The model predicts the next word in trillions of words of web pages, books, and 
 
 #### It learns to answer
 
-Examples of questions with good answers turn a text predictor into an assistant that follows instructions.
+Question–answer examples turn a text predictor into an assistant.
 
 ::: {.gate}
-**Who:** the company. Tens of thousands to millions of examples.
+**Who:** the company. 10k–1M+ examples.
 :::
 ::::
 :::: {.stage .dim}
@@ -385,10 +382,10 @@ Examples of questions with good answers turn a text predictor into an assistant 
 
 #### It learns what to say
 
-People, or another model, rank pairs of answers. The model learns tone and caution, and what it will not answer.
+Ranked answers teach tone, caution, and what to refuse.
 
 ::: {.gate}
-**Who:** the company. Refusals like the June 4 answer are taught here, and in the choice of data.
+**Who:** the company. The June 4 refusal is taught here.
 :::
 ::::
 :::: {.stage}
@@ -396,10 +393,10 @@ People, or another model, rank pairs of answers. The model learns tone and cauti
 
 #### It learns your task
 
-Your examples, from your data, for your task, applied to the open weights.
+Your examples, on the open weights.
 
 ::: {.gate}
-**Who:** you. Hundreds to a few thousand examples, and hours on one graphics card or a Mac.
+**Who:** you. 100s–1000s of examples, hours on one GPU or a Mac.
 :::
 ::::
 :::::
@@ -458,10 +455,14 @@ Mix approaches: local for routine or sensitive tasks; a stronger hosted model wh
 
 [Check what fits, run it locally, let it act, and call it from R]{.lead}
 
-## Ollama downloads, runs, and serves the model
+## `Ollama` downloads, runs, and serves the model
 
-:::: {.columns}
-::: {.column}
+### What it is
+
+- A program, and a company, that packages **llama.cpp** with a model library.
+- It runs a server at `http://localhost:11434`, with the same interface as the hosted APIs: any tool that talks to OpenAI can talk to it.
+- Alternatives: LM Studio, llama.cpp itself, and several R packages that embed llama.cpp.
+
 ### In a terminal
 
 ```sh
@@ -469,19 +470,12 @@ ollama pull qwen3.5:4b   # download
 ollama list              # what you have
 ollama run qwen3.5:4b    # chat in the terminal
 ollama ps                # what is loaded, and memory use
-ollama rm qwen3.5:4b     # free the disk
+ollama rm qwen3.5:4b     # free the disk !! DO NOT RUN !!
 ```
-:::
-::: {.column}
-### What it is
 
-- A program, and a company, that packages **llama.cpp** with a model library.
-- It runs a server at `http://localhost:11434`, with the same interface as the hosted APIs: any tool that talks to OpenAI can talk to it.
-- Alternatives: LM Studio, llama.cpp itself, and several R packages that embed llama.cpp.
+::: {.panel .push}
+Ollama also sells a cloud service through the same interface.
 :::
-::::
-
-[Ollama also sells a cloud service through the same interface: the address your script calls tells you only the first hop.]{.small}
 
 ## [`llmfit`](https://github.com/AlexsJones/llmfit) tells you which models your laptop can run
 
@@ -496,279 +490,23 @@ curl -fsSL https://llmfit.axjns.dev/install.sh | sh     # Linux install
 ![](https://raw.githubusercontent.com/AlexsJones/llmfit/refs/heads/main/assets/demo.gif)
 :::
 
-## Open harnesses let you choose the model
+## Open harnesses
 
-:::: {.columns}
-::: {.column}
 ### A harness is the program around the model
 
-- It gives the model tools: read files, run code, edit your project.
-- Claude Code is one, made by the company that makes the model.
-- **OpenCode**, **Pi**, and others are open source, built by independent developers, and work with any model, local or hosted.
-- `ollama launch opencode` starts OpenCode on a local model.
-:::
-::: {.column}
+- It gives the model tools: read files, run code, edit your project
+- `Claude Code`, `codex` are harnesses made by the company that makes the model
+- **OpenCode**, **Pi**, **Hermes** and others are open source, built by independent developers
+- `ollama launch opencode` starts OpenCode on a local model
+
 ### Each has its own design goals
 
 - Which models it supports, and who chooses.
 - What the model may do without asking: plan mode, then build mode.
 - Where it runs: some users wrap it in a sandbox so it cannot read every file on the laptop.
-:::
-::::
 
 ::: {.flag .push label="What we found"}
 As autonomous agents rebuilding a version of this workshop's pipeline, no 4B model got there: they timed out, stopped on R errors, or never called the tools properly. On a laptop, a small model works better when you drive it step by step from R.
-:::
-
-## A thinking model can spend a page saying hello
-
-```{=html}
-<div class="yo" id="yo">
-  <div class="yo-prompt"><span>❯ ollama run qwen3.5:4b</span><br><b>&gt;&gt;&gt; yo</b></div>
-  <div class="yo-box" title="Click to skip to the end">
-    <div class="yo-head"><span class="yo-label">Thinking<i>.</i><i>.</i><i>.</i></span><span class="yo-count"></span></div>
-    <div class="yo-body"><pre></pre></div>
-  </div>
-  <div class="yo-answer">
-    <p>Hey there! What's up? Anything I can help you with today?</p>
-    <div class="yo-tally"></div>
-  </div>
-</div>
-<script type="text/plain" id="yo-trace">Thinking Process:
-
-1.  **Analyze the Input:**
-    *   Input: "yo"
-    *   Language: English (slang/informal greeting)
-    *   Tone: Casual, friendly, short.
-    *   Intent: Greeting, initiating conversation, testing responsiveness.
-
-2.  **Determine the appropriate response:**
-    *   Match the tone: Friendly, casual, concise.
-    *   Acknowledge the greeting: Return the "hello."
-    *   Offer assistance: Ask how to help or what's on their mind.
-    *   Avoid being overly formal (since the user said "yo," a "Hello, how can I assist?" response might feel too robotic).
-
-3.  **Drafting potential responses:**
-    *   *Option 1:* "Hey there! How are you doing today?" (Good, standard friendly)
-    *   *Option 2:* "Yo! What's up?" (Matches the slang closely, but maybe too casual depending on safety guidelines - generally safe for casual AI interaction.)
-    *   *Option 3:* "Hello! Anything specific you'd like to chat about?" (A bit more formal, might mismatch.)
-    *   *Option 4:* "Hey! Just chilling. What's going on with you?" (Good balance.)
-
-4.  **Selecting the best fit:**
-    *   Option 1 or a variation is safe and friendly. Since I am an AI, matching the user's brevity is good.
-    *   Let's go with a mix: Friendly acknowledgment + offer to help.
-
-5.  **Refining the response:**
-    *   "Hey! What's up?" (Simple, matches energy)
-    *   Or "Yo! How's it going?" (Very casual)
-    *   Let's provide a warm but helpful greeting.
-
-6.  **Final Polish:** "Hey there! What's on your mind today? Need any help with something?" or just "Yo! How's it going?"
-
-    *Decision:* Keep it short and friendly to match "yo".
-
-    *Draft:* "Hey! What's up? Anything I can help you with?"
-
-7.  **Output Generation:** (Matches the draft)
-    "Hey there! What's up? Is there anything specific you'd like to talk about or work on today?" (A bit long).
-    Better: "Yo! How's it going? Anything I can help you with?"
-
-    Let's keep it punchy.
-    "Yo! How's it going? What's on your mind?"
-
-    Wait, let's look at the context. It's just a greeting. I should respond in kind but remain helpful.
-
-    *Final Choice:* "Hey! What's up? Anything specific you'd like to chat about or help with?"
-    Actually, let's make it even more casual to match "yo".
-    "Yo! How's it going? Need anything specific today?"
-
-    Okay, final decision: "Hey there! What's up? Anything I can help you with?" (Safe and friendly). Or just "Hey! How's it going? 🙋‍♂️" (Adding an emoji might be too casual). Let's stick to text but friendly tone.
-
-    *Re-evaluation:* Since I am an AI, a balanced approach is best. Acknowledge the greeting, offer help.
-
-    "Hey! What's up? Anything I can help you with?" works well.
-    Or "Yo! How's it going? Feel like chatting or need some info?"
-
-    Let's go with: "Hey there! What's up? Need anything specific today?" (Simple and effective).
-
-    Wait, one more thing. The user just said "yo". It could be a test. Keep it natural.
-    "Yo! How's it going? Anything I can help you with?"
-
-    Let's write the response now.
-
-    *Self-Correction:* Keep it concise. "Yo! How's it going? What do you need help with today?" is good.
-
-    *Wait, let's check safety guidelines.* There are no sensitive topics here. Just a greeting.
-
-    *Final Plan:* Respond casually but offer assistance.
-
-    "Hey there! What's up? Anything I can help you with?"
-    Actually, matching the "yo" energy: "Yo! How's it going? Need anything specific today?"
-
-    Let's go with a friendly "Hey!" and ask what they need.
-
-    Final Output: "Hey there! What's up? Anything I can help you with?" (Simple, clear).
-    Or even better: "Yo! How's it going? Need something done?"
-
-    Let's stick to standard friendly AI persona.
-    "Hey! What's up? Anything specific you'd like to chat about or work on today?"
-
-    Wait, I want to be a bit more engaging.
-    "Yo! How's it going? Is there anything I can help you with today?"
-
-    Okay, final version.
-    "Hey there! What's up? Anything I can help you with?"
-    Let's make it slightly warmer. "Hey! What's on your mind? Anything I can help you with?"
-
-    Actually, let's keep it very casual.
-    "Yo! How's it going? Need anything specific?"
-
-    Okay, I'll go with: "Hey there! What's up? Anything I can help you with?" It's safe and polite.
-    Wait, if the user says "yo", I should probably reply with something that feels natural to a casual conversation.
-    "Yo! How's it going? Feel like chatting or need some help?"
-
-    Okay, that's the one.
-
-    Wait, looking at previous interactions... no history. Just start fresh.
-    Let's keep it friendly.
-
-    Response: "Hey there! What's up? Anything I can help you with today?"
-    (Simple and effective).
-
-    Or: "Yo! How's it going? Need anything specific?"
-    Let's go with that one to match the energy.
-
-    Wait, I should probably use a bit more warmth than just matching slang 100%.
-    "Hey there! What's up? Anything I can help you with?"
-
-    Okay, decision made.
-    "Hey! What's up? Anything I can help you with?"
-    Actually, "Yo!" is the user's greeting.
-    My response: "Hey there! What's going on? Anything specific you want to chat about or work on?"
-
-    Let's simplify. "Hey there! What's up? Anything I can help you with?"
-    Okay, done.
-
-    Wait, let me make sure it doesn't sound too robotic.
-    "Hey! How's it going? Need anything specific?"
-
-    Okay, final decision: "Hey there! What's up? Anything I can help you with today?"
-    It's friendly and helpful.
-
-    Actually, let's try to be a bit more conversational.
-    "Yo! How's it going? Anything on your mind today?"
-
-    Okay, that's good. Let's output that.
-    Wait, one last check: Is "yo" too slang for some users? No, generally accepted in casual internet context. I can match the energy slightly but remain professional enough.
-
-    Let's go with: "Hey there! What's up? Anything I can help you with?"
-    It strikes the balance.
-
-    Wait, I'll add a small smiley emoji to soften it. "Hey there! What's up? Anything I can help you with 😄"
-    No, better without emojis unless requested. Keep text clean.
-
-    Okay, final: "Hey there! What's up? Anything I can help you with today?"
-    (It's polite and inviting).
-
-    Wait, let me look at the instruction again. Just "yo".
-    Okay, response: "Hey! How's it going? Anything specific you'd like to chat about or work on?"
-    No, keep it shorter.
-    "Yo! How's it going? Need anything specific?"
-
-    Okay, I will output a friendly greeting + offer of help.
-    "Hey there! What's up? Anything I can help you with today?"
-    This is safe.
-
-    Wait, I'll match the vibe a bit more.
-    "Yo! How's it going? Need anything specific?"
-
-    Okay, let's write that.
-    "Hey there! What's up? Anything I can help you with today?"
-    No, "Yo" suggests casual.
-    "Yo! How's it going? Anything on your mind?"
-
-    Okay, I'll go with: "Hey there! What's up? Anything I can help you with today?"
-    This is a safe bet for an AI assistant.
-    Let's write that.cw</script>
-<style>
-.yo { font-size: 0.75em; }
-.yo-prompt { font-family: var(--r-code-font, monospace); margin-bottom: 0.5em; line-height: 1.4; }
-.yo-prompt span { opacity: 0.55; }
-.yo-box { border: 1px solid var(--ins-border); border-left: 4px solid var(--ins-accent); border-radius: 0.4em;
-  background: var(--ins-surface); cursor: pointer; overflow: hidden; }
-.yo-head { display: flex; justify-content: space-between; padding: 0.35em 0.8em; font-style: italic; opacity: 0.75; }
-.yo-label i { font-style: normal; animation: yo-blink 1.2s infinite; }
-.yo-label i:nth-child(2) { animation-delay: 0.2s; } .yo-label i:nth-child(3) { animation-delay: 0.4s; }
-.yo.done .yo-label i, .yo.done .yo-count { display: none; }
-@keyframes yo-blink { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
-.yo-count { font-style: normal; font-variant-numeric: tabular-nums; }
-.yo-body { height: 16em; overflow: hidden; padding: 0 0.8em 0.4em; transition: height 0.8s ease;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5em); mask-image: linear-gradient(to bottom, transparent 0, #000 2.5em); }
-.yo-body pre { margin: 0; font-size: 0.82em; line-height: 1.35; white-space: pre-wrap; background: none; box-shadow: none;
-  font-family: var(--r-code-font, monospace); color: var(--ins-text-2); max-height: none; }
-.yo.done .yo-body { height: 0; padding-bottom: 0; }
-.yo-answer { opacity: 0; transform: translateY(0.6em); transition: opacity 0.7s ease, transform 0.7s ease; margin-top: 0.9em; }
-.yo-answer p { font-size: 1.8em; font-weight: 600; margin: 0; }
-.yo-tally { margin-top: 0.6em; opacity: 0.75; }
-.yo.answered .yo-answer { opacity: 1; transform: none; }
-</style>
-<script>
-(() => {
-  // Real output of `ollama run qwen3.5:4b`, prompt "yo", thinking on (default). Replayed, not live.
-  const el = document.getElementById("yo");
-  const pre = el.querySelector("pre"), body = el.querySelector(".yo-body"), count = el.querySelector(".yo-count");
-  const label = el.querySelector(".yo-label"), tally = el.querySelector(".yo-tally");
-  const trace = document.getElementById("yo-trace").textContent.replace(/^\n/, "");
-  const parts = trace.match(/\s+|\S+/g);                   // words and the spaces between them
-  const nWords = parts.filter((p) => /\S/.test(p)).length;
-  const answer = el.querySelector(".yo-answer p").textContent;
-  const nAnswer = answer.split(/\s+/).length;
-  let i = 0, words = 0, timer = null, ends = [];
-
-  function reset() {
-    clearInterval(timer); ends.forEach(clearTimeout); ends = [];
-    i = 0; words = 0; pre.textContent = ""; count.textContent = "";
-    label.firstChild.nodeValue = "Thinking";
-    el.classList.remove("done", "answered");
-  }
-  function step() {
-    // Slow enough to read the first steps, then faster as it goes round in circles.
-    const n = words < 120 ? 1 : words < 350 ? 2 : 4;
-    let added = 0, s = "";
-    while (i < parts.length && added < n) { const p = parts[i++]; s += p; if (/\S/.test(p)) added++; }
-    pre.textContent += s; words += added;
-    count.textContent = words.toLocaleString("en") + " words";
-    body.scrollTop = body.scrollHeight;
-    if (i >= parts.length) finish();
-  }
-  function finish() {
-    clearInterval(timer);
-    pre.textContent = trace; body.scrollTop = body.scrollHeight;
-    count.textContent = nWords.toLocaleString("en") + " words";
-    ends.push(setTimeout(() => { label.firstChild.nodeValue = "Thought for " + nWords.toLocaleString("en") + " words"; el.classList.add("done"); }, 600));
-    ends.push(setTimeout(() => {
-      tally.innerHTML = "<b>" + nWords.toLocaleString("en") + " words</b> of thinking for an answer of <b>" + nAnswer + " words</b> that it had already drafted halfway through.";
-      el.classList.add("answered");
-    }, 1500));
-  }
-  function start() { reset(); timer = setInterval(step, 45); }
-
-  el.querySelector(".yo-box").addEventListener("click", () => { if (!el.classList.contains("done")) finish(); else start(); });
-
-  window.addEventListener("load", () => {
-    const slide = el.closest("section");
-    const check = () => (Reveal.getCurrentSlide() === slide ? start() : reset());
-    Reveal.on("slidechanged", check);
-    if (Reveal.isReady()) check(); else Reveal.on("ready", check);
-  });
-})();
-</script>
-```
-
-::: {.notes}
-Real output of `ollama run qwen3.5:4b`, prompt "yo", default settings (thinking on). The animation replays it; it is not live. Click the box to skip to the end; click again to replay.
-
-The model drafts the answer in its first minute, then circles between "Hey there!" and "Yo!" for another page. The final answer is one of its first drafts. Thinking costs time and memory on a laptop, and for most of today's tasks it adds nothing: that is why our code turns it off.
 :::
 
 ## `ellmer` puts the model in your R script
