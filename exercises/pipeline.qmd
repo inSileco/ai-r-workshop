@@ -41,7 +41,7 @@ Read every change against this list. It is also in the `CLAUDE.md` of your proje
 | Invented functions or arguments | A function that does not exist in the package; a misnamed argument silently ignored | Run it; read `?function` |
 | Packages | A package that does not exist or is not the one meant; a GitHub package not updated in years; a new package missing from `DESCRIPTION` | Look it up on CRAN or GitHub: it exists, it is the one meant, it is maintained; it is in `DESCRIPTION` |
 | Scope | Asked to fix the figure, it also rewrote cleaning, edited raw data, or added an unlisted package | Read the whole diff |
-| Tests | An expected value copied from the function's own output; a test nobody asked for | Work out the expected result yourself; break the code and see the test fail |
+| Tests | An expected value copied from the function's own output; a test nobody asked for | Work out the expected result yourself; test what must fail with `expect_error()` |
 | Claims | A function's documentation that says what the code does not do; a cause stated in the Results; a method in the text that the code does not apply | Check the documentation and every sentence against the code and `outputs/` |
 
 # Day 1 · Building the pipeline
@@ -187,25 +187,35 @@ Not finished? Every function of Day 1, and `run.R`, are in the [`exercises/catch
 
 # Day 2 · Tests and the manuscript draft
 
-This morning, you write tests whose expected results you worked out yourself, then have Claude draft the methods and the results of the manuscript, and check every sentence. By the end, `run.R` renders a manuscript draft whose methods match the code and that states how AI was used.
+This morning, you write tests whose input and expected result you made up yourself, then have Claude draft the methods and the results of the manuscript, and check every sentence. By the end, `run.R` renders a manuscript draft whose methods match the code and that states how AI was used.
 
-The working loop is the same as on Day 1, with one more step at the start: **work out the expected result yourself, on paper, before you ask Claude for anything.**
+The working loop is the same as on Day 1, with one more step at the start: **make up the input and work out the expected result yourself, on paper, before you ask Claude for anything.**
 
 ## Tests
 
-A test states what a function must return, so that a later change cannot alter a result without you knowing. Writing one takes knowing the right answer first: that is your part. Claude writes the test code from your expectations; you review it.
+A test states what a function must return, so that a later change cannot alter a result without you knowing. You decide what goes in and what must come out; Claude writes the test code; you review it. The tests use the [testthat](https://testthat.r-lib.org/) package: see its [list of expectations](https://testthat.r-lib.org/reference/), and the chapter [Testing basics](https://r-pkgs.org/testing-basics.html) of *R Packages* (2e).
 
-The tests use the [testthat](https://testthat.r-lib.org/) package. Each test is a `test_that()` block of expectations, such as `expect_equal(result, answer)`: the function's result, then the answer you worked out. The [list of expectations](https://testthat.r-lib.org/reference/) says what each one checks, and the chapter [Testing basics](https://r-pkgs.org/testing-basics.html) of *R Packages* (2e) shows how tests are organised.
+**Start with `clean_occurrences()`.** Test the other functions if you have time, or go on to the manuscript draft. For each function:
 
-**Start with `clean_occurrences()`.** The other functions are optional: test them if you have time, or go on to the manuscript draft. For each function:
+1. **Make up a small input, and work out on paper what the function must return.** A few rows, written by hand, with one row for each rule you want to check: the table below says what the input should hold.
+2. **Ask Claude to write the test** in `tests/testthat/test-<function>.R`, from your input and your answer. Tell it not to run the function to find the expected values.
+3. **Read the test:** are the expected values yours? Is there a test you did not ask for? Remove any test you cannot explain.
+4. **Run `devtools::test()`, and read its last line:** no failure, no warning, and as many passes as the expectations you planned.
+5. **Test what must fail, too:** an input the function must refuse, such as the records without their `date` column, checked with `expect_error()`.
+6. **Commit** the tests, with a message saying what they check.
 
-1. Read the small made-up input, and work out on paper what the function must return.
-2. Ask Claude to write the test in `tests/testthat/test-<function>.R`, from your input and your expected result.
-3. Compare with the expected result below, then run `devtools::test()`.
+When a test fails, decide yourself whether the test or the function is wrong before Claude changes either: it may change the function until a wrong test passes. There are no tests for `download_data()` or for the plotting functions.
 
-**Keep the tests minimal:** one made-up input per function, and a few expectations. Claude tends to add tests you did not ask for; read the diff, and remove any test you cannot explain. When a test fails, decide yourself whether the test or the function is wrong before Claude changes either: it may change the function until a wrong test passes. There are no tests for `download_data()` or for the plotting functions.
+| Function | Your made-up input should hold |
+|---|---|
+| `clean_occurrences()` | A full date, a year and a month, and a year alone; a record with an excluded status, and one with no status; two records at the same place on the same date; and an input the function must refuse, such as one without a `date` column, checked with `expect_error()` |
+| `summarise_records()` | Two records in the same year, status, and record type; a record with no status |
+| `summarise_front()` | Two records whose distance you can work out by hand, with `probs = 1`: one degree of latitude is 6371 × π / 180 = 111.19 km |
+| `summarise_spread()` | A watershed recorded in several years; a year with no new watershed; a record with no watershed |
+| `fit_spread()` | A count that follows a logistic curve you chose, such as `round(100 / (1 + exp((2005 - year) / 4)))`: the fit must find its parameters |
 
-### `clean_occurrences()`
+::: {.callout-tip collapse="true"}
+## One possible test of `clean_occurrences()`, to compare with yours
 
 Five records, all with `state` `"Michigan"`, `recordType` `"Literature"`, `hybas_id` `"7070000000"`, and `decimalLongitude` −86:
 
@@ -217,50 +227,10 @@ Five records, all with `state` `"Michigan"`, `recordType` `"Literature"`, `hybas
 | 4 | 2007-1-1 | failed | 45 |
 | 5 | 2004-7-15 | established | 42 |
 
-What must come out? Three tests: the year and the month, the statuses, and the duplicates.
+Three tests: the years are 2004, 2005, and 2006, and the months 7, 7, and missing; the statuses are `"established"`, missing, and `"established"`; the keys kept are 1, 2, and 3. Record 4 has an excluded status, and record 5 is at the same place on the same date as record 1.
 
-- **Expected:** the years are 2004, 2005, and 2006, and the months 7, 7, and missing; the statuses are `"established"`, missing, and `"established"`; the keys kept are 1, 2, and 3. Record 4 has an excluded status, and record 5 is at the same place on the same date as record 1.
-
-### `summarise_records()`
-
-| year | status | record_type |
-|---:|---|---|
-| 2000 | established | Literature |
-| 2000 | established | Literature |
-| 2000 | *(missing)* | Literature |
-| 2001 | *(missing)* | Specimen |
-
-- **Expected:** three rows: 2000, `"established"`, `"Literature"`, 2 records; 2000, missing, `"Literature"`, 1 record; 2001, missing, `"Specimen"`, 1 record. The records with no status form a group of their own.
-
-### `summarise_front()`
-
-Two records at longitude −82: one at latitude 42 in 2000, the introduction point, and one at latitude 43 in 2002. Use `probs = 1`, so that the front is the farthest record.
-
-- **Expected:** one row per year, 2000, 2001, and 2002. The front is 0, 0, and 111.19 km: one degree of latitude on a sphere of radius 6371 km is 6371 × π / 180 = 111.19 km. The change is missing, 0, and 111.19.
-
-### `summarise_spread()`
-
-| hybas_id | year |
-|---|---:|
-| A | 2000 |
-| A | 2002 |
-| A | 2003 |
-| B | 2002 |
-| C | 2005 |
-
-- **Expected:** one row per year from 2000 to 2005; `new_watersheds` is 1, 0, 1, 0, 0, 1, and `watersheds` 1, 1, 2, 2, 2, 3. A is reached once, in 2000, however many times it is recorded after.
-- **Second test:** add a record with no watershed (in 1990): the result must not change.
-
-### `fit_spread()`
-
-A made-up spread that follows a logistic curve exactly, rounded to whole numbers: `watersheds = round(100 / (1 + exp((2005 - year) / 4)))`, for every year from 1990 to 2020.
-
-- **Expected:** the fit recovers the curve: `asym` close to 100, `xmid` close to 2005, and `scal` close to 4.
-
-### Check the tests
-
-- **Expected,** with every function tested: `devtools::test()` ends with `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 17 ]`: 9 tests, 17 expectations. If your count differs, find which tests you have that are not on this sheet, and why.
-- **Break it:** in `R/clean_occurrences.R`, comment out the line that removes the duplicates, and run the tests again. The three tests of `clean_occurrences()` fail: they share the same input, so the duplicate left in changes every result. A test that passes whatever the code does tests nothing. Put the line back, and check that the tests pass again.
+A fourth test checks what must fail: the same records without their `date` column must stop the function, with `expect_error()`.
+:::
 
 ## The manuscript draft
 
@@ -328,12 +298,12 @@ Pick one question and answer it with the whole method, without a sheet: plan it 
 
 ## Seasonal pattern
 
-In which months of the year is the round goby recorded? Use the `month` column of step 2. 124 records give only a year, and have no month: decide what to do with them, count them, and say it in the Methods. Does the pattern say when the fish is around, or when people go out and look?
+In which months of the year is the round goby recorded? 124 records give only a year, and have no month: decide what to do with them, count them, and say it in the Methods. Does the pattern say when the fish is around, or when people go out and look?
 
 ## How sensitive is the front?
 
-The front of step 4 is the 95th percentile of the distances (`probs = 0.95`). Compute it with other values, for example 0.5, 0.95, and 1, and plot them together. How much of the answer, how far and how fast the round goby went, depends on that choice? Which value would you defend in the Methods, and why?
+The front is the 95th percentile of the distances (`probs = 0.95`). Compute it with other values, for example 0.5, 0.95, and 1, and plot them together. How much of the answer, how far and how fast the round goby went, depends on that choice? Which value would you defend in the Methods, and why?
 
 ## Status over time
 
-What did the records report about the population, year after year? Using the summary of step 3, follow the share of records reported as `established`, `unknown`, and with no status. Records with no status are most of the file: are they a status of their own, or missing information? Your answer decides how you plot and describe them.
+What did the records report about the population, year after year? Follow the share of each status: `established`, `locally established`, `unknown`, and no status. Records with no status are most of the file: are they a status of their own, or missing information? Your answer decides how you plot and describe them.
