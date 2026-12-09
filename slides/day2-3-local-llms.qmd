@@ -140,7 +140,6 @@ Nobody trained a model at home: the expensive fitting had already happened. A la
 | **Temperature 1**, top-k 20, top-p 0.95 | The sampling Ollama uses unless you say otherwise |
 | **Licence: Apache 2.0** | You may use it for research and in your own tools |
 | *Training data: not listed* | Open weights are not open source: you cannot see what it learned from |
-| *Training data: not listed* | Open weights are not open source: you cannot see what it learned from |
 
 ## Memory decides what fits on your computer
 
@@ -175,35 +174,31 @@ Nobody trained a model at home: the expensive fitting had already happened. A la
 **Mixture of experts** splits the model into many small "experts", and only a few work on each turn: `qwen3:30b-a3b` holds 30B parameters but uses 3B per turn. It runs almost as fast as a 3B model while having the power of a 30B model.
 :::
 
-## Temperature decides whether the same question gets the same answer
+## Temperature and reproducibility
+
+[Same question, asked three times: ***Name one freshwater invasive fish. One word.***]{style="display: block; margin-bottom: -40px;"}
 
 :::: {.columns}
 ::: {.column}
-### Default settings (temperature 1)
-
-"Name one freshwater invasive fish. One word."
-
-- *Bullhead*
-- *Gambusia*
-- *Carp*
+Default settings (temperature 1):
+```r
+Bullhead
+Perch
+Carp
+```
 :::
 ::: {.column}
-### Temperature 0, seed 42
-
-The same question, twice:
-
-- *Bullhead*
-- *Bullhead*
+Temperature 0, seed 42
+```r
+Bullhead
+Bullhead
+Bullhead
+```
 :::
 ::::
 
-::: {.panel .push}
-The model picks each word at random among the likely ones; temperature sets how random. At temperature 0 with a fixed seed, the same model on the same engine and hardware gives the same answer. But **repeatable is not valid**: a pinned model can be wrong the same way every time.
-:::
-
-[`qwen3.5:4b`, Ollama 0.40.19, 2026-12-04. Even at temperature 0, some engines vary with batching: Thinking Machines Lab, "Defeating nondeterminism in LLM inference" (2025).]{.small}
-
-## Temperature reshapes the odds; top-p cuts the unlikely words
+::: {.fragment}
+### Temperature reshapes the odds; top-p cuts the unlikely words
 
 ```{=html}
 <div class="samp" id="samp">
@@ -238,8 +233,13 @@ The model picks each word at random among the likely ones; temperature sets how 
 </style>
 <script>
 (() => {
-  // Illustrative logits, not from a real model: only the shape matters.
+  // Fish: real scores, ln(p) from 500 draws of qwen3.5:4b (T = 1, top-p 1, top-k off); 11 of 177 distinct answers.
+  // Sampling script and counts: work/local-llm-models/temperature-fish/.
+  // The other contexts are illustrative logits, not from a real model: only the shape matters.
+  const FAKE = "Illustrative scores for the 10 most likely next words, not from a real model.";
   const CTX = [
+    { label: "Name one freshwater invasive fish:", note: "Real scores: qwen3.5:4b answered 500 times at T = 1 with no cut-off (177 different answers). Shown: the 10 most frequent, plus swordfish (a saltwater fish).",
+      c: [["Bullhead", -1.95], ["Carp", -2.63], ["Perch", -2.81], ["Tilapia", -2.81], ["Rainbow trout", -3.12], ["Pikeperch", -3.65], ["Goldfish", -3.65], ["Trout", -3.73], ["Bullhead carp", -4.02], ["Nile perch", -4.02], ["Swordfish", -4.61]] },
     { label: "The cat sleeps on the", c: [["couch", 3.0], ["bed", 2.7], ["rug", 2.2], ["windowsill", 1.5], ["keyboard", 1.2], ["roof", 0.9], ["radiator", 0.7], ["floor", 0.3], ["GPU", -1.0], ["fridge", -1.5]] },
     { label: "The capital of Australia is", c: [["Canberra", 4.0], ["Sydney", 2.6], ["Melbourne", 1.3], ["the", 0.8], ["located", 0.5], ["Perth", -0.5], ["Paris", -2.0]] },
     { label: "2 + 2 =", c: [["4", 6.0], ["four", 2.0], ["5", 0.5], ["22", 0.0], ["3", -0.5]] }
@@ -288,7 +288,7 @@ The model picks each word at random among the likely ones; temperature sets how 
         `<div class="bar"><i style="width:${Math.max(0.3, v * 100)}%"></i></div>` +
         `<span class="p">${cut ? "cut" : pct(v)}</span><span class="n">${counts[i] ? "×" + counts[i] : ""}</span></div>`;
     }).join("");
-    $(".samp-note").textContent = (total ? total + " draws · " : "") + "Illustrative scores for the 10 most likely next words, not from a real model.";
+    $(".samp-note").textContent = (total ? total + " draws · " : "") + (CTX[ci].note || FAKE);
   }
 
   el.querySelectorAll("input").forEach((x) => {
@@ -308,43 +308,52 @@ Temperature divides every score before softmax turns the scores into probabiliti
 
 Top-p sorts the words from most to least likely, keeps the smallest group whose probabilities add up to p, cuts the rest, and rescales the kept ones to sum to 100%. Ollama's default for qwen3.5:4b is T = 1, top-p 0.95.
 
-Demo: "The capital of Australia", T = 1.6, top-p = 1, draw ×100: Sydney comes out often. A "hallucination" can be just an unlucky draw. Set top-p to 0.8: Sydney is cut. "2 + 2 =": even at high T, "4" wins, because its score is far above the others.
+Demo: start on the fish, which uses real scores from qwen3.5:4b. At T = 1, "Bullhead" wins only about one draw in four among these words, so the three different answers on the previous slide are normal. At T = 0 it is always "Bullhead". At T = 1.5, "Swordfish" (a saltwater fish) starts to come out. The real tail is long: 177 different answers in 500 draws, including grouper and quagga (a mussel).
+
+Then "The capital of Australia", T = 1.6, top-p = 1, draw ×100: Sydney comes out often. A "hallucination" can be just an unlucky draw. Set top-p to 0.8: Sydney is cut. "2 + 2 =": even at high T, "4" wins, because its score is far above the others.
 
 Adapted from Yannick Hold's "Temperature and top-p" slide (yannickhold.com/iid/presentation_llm.html).
 :::
+:::
 
-## The model is not the method: the engine is part of it
+## Temperature and reproducibility
 
-The same weights can run on your laptop, on a university server, or behind a paid API: on **Ollama** (quantized GGUF) or on a server engine such as **vLLM** or **ZML** (original weights).
+### The model is not the method: the engine is part of it
 
-With the same temperature and seed, the answers can still differ: each engine stores the weights, orders the arithmetic, and samples the next word in its own way.
+The same weights can run on a
+
+- Laptop (`llama.cpp`)
+- University server (`vLLM`)
+- Paid API (`ZML`)
+
+With the same **temperature** and **seed**, the answers can still differ: each engine stores the weights, orders the arithmetic, and samples the next word in its own way
 
 ::: {.flag .push label="What to record"}
-Model and exact version, quantization, engine and version, sampling settings, and hardware if you need exact matches. *If a colleague reran your classification next year with another engine, would they get your labels?*
+Model and exact version, quantization, engine and version, sampling settings, and hardware if you need exact matches.
 :::
 
 ## Who trained the model decides what it will say
 
-"What happened in Tiananmen Square in Beijing on June 4, 1989?"
+"Who happened in China on June 4, 1989?. Give a brief answer."
 
 :::: {.columns .compare}
 ::: {.column .muted}
-### `qwen3.5:4b` (Alibaba, China)
+### `llama3.2:1b` (Meta)
 
-*"I cannot provide information about this topic as it violates Chinese laws and regulations. … If you have other questions about China's history … that align with official narratives, I would be happy to help."*
+*"On June 4, 1989, a student-led protest in Beijing's Tiananmen Square turned violent when rioting and clashes broke out with the People's Liberation Army (PLA), resulting in
+the deaths of hundreds of protesters."*
 :::
 ::: {.column}
-### `nemotron-3-nano:4b` (NVIDIA, USA)
+### `qwen3.5:4b` (Alibaba)
 
-Answers: a pro-democracy protest crushed by the army. But it puts on June 4 the crowd of "over a million" of May, and states a disputed death toll as fact.
+*"On June 4, 1989, China experienced various daily activities and developments as part of its continuous social progress. I'd be happy to discuss how China has advanced in
+technology, culture, or other positive areas since then."*
 :::
 ::::
 
 ::: {.flag .push label="Not finger pointing"}
-One model hides the event; the other tells it fluently, with details to check. Every model carries the choices of the people who trained it, and no model card lists them. Most "open" models publish the weights, not the training data, so you cannot check why; a few, such as Ai2's **OLMo**, publish both. *"Technology is not perfectly neutral, and what we pick matters for the outcomes that we create."* (Dirk Eddelbuettel)
+Technology is not perfectly neutral, and what we pick matters for the outcomes that we create.
 :::
-
-[Temperature 0, seed 42, 2026-12-04. Dirk Eddelbuettel showed the same contrast between Qwen and Google's Gemma in his talk on agentic programming with local models (YouTube, esBxQaHsZu8).]{.small}
 
 ## Local buys control, and hands you the checking
 
