@@ -1,6 +1,7 @@
 # Five made-up records: a full date, a date with no day, a date with only a
 # year, an excluded status, and a duplicate of the first record (same place,
-# same date).
+# same date). Then the same records without their date column, which must
+# stop the function.
 occurrences <- dplyr::tibble(
   key = c("1", "2", "3", "4", "5"),
   date = c("2004-7-15", "2005-7", "2006", "2007-1-1", "2004-7-15"),
@@ -24,4 +25,9 @@ test_that("excluded statuses are removed and missing statuses are kept", {
 
 test_that("records at the same place on the same date are kept once", {
   expect_equal(cleaned$key, c("1", "2", "3"))
+})
+
+test_that("records without a date column stop the function", {
+  no_date <- dplyr::select(occurrences, -date)
+  expect_error(suppressMessages(clean_occurrences(no_date)), "date")
 })
