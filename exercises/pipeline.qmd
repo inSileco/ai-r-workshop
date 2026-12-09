@@ -13,7 +13,7 @@ format:
 
 **How did the round goby records of the USGS NAS database change over time?**
 
-The round goby (*Neogobius melanostomus*) was first found in the Great Lakes in 1990. The steps below look at its records from several sides: how many there are each year and where they come from, how far from the introduction point they reach, and how many watersheds they cover.
+The round goby (*Neogobius melanostomus*) was first found in the Great Lakes in 1990. The steps below look at its records from several sides: how many there are each year and where they come from, and how many watersheds they cover.
 
 The data are the round goby records of the USGS [Nonindigenous Aquatic Species (NAS) database](https://nas.er.usgs.gov). Each record has a date, coordinates, a status, and a record type. We added `hybas_id`, the [HydroBASINS](https://www.hydrosheds.org/products/hydrobasins) watershed of each record, for the records from the United States and Canada. The file is on an AWS bucket, at <https://insileco-workshop.s3.ca-central-1.amazonaws.com/ai-r-workshop/round_goby_occurrences.csv>, so that everyone works with the same version.
 
@@ -37,7 +37,7 @@ This list is also in the `CLAUDE.md` of your project, so Claude checks the same 
 | --- | --- | --- |
 | Paths | `read.csv("C:/Users/.../occurrences.csv")`, `setwd()` | Look for paths starting with `/`, `~` or `C:`, and for `setwd()` |
 | Rows lost without warning | `filter(status != "failed")` also drops every record with no status; `drop_na()`; `as.Date()` turns partial dates into missing values | Row counts before and after each step |
-| Hard-coded values | A quantile or a list of statuses inside a function; a count typed in the text | Look for numbers inside functions and in the manuscript text |
+| Hard-coded values | A list of statuses or the years of the map panels inside a function; a count typed in the text | Look for numbers inside functions and in the manuscript text |
 | Invented functions or arguments | A function that does not exist in the package; a misnamed argument silently ignored | Run it; read `?function` |
 | Packages | A package that does not exist or is not the one meant; a GitHub package not updated in years; a new package missing from `DESCRIPTION` | Look it up on CRAN or GitHub: it exists, it is the one meant, it is maintained; it is in `DESCRIPTION` |
 | Scope | Asked to fix the figure, it also rewrote cleaning, edited raw data, or added an unlisted package | Read the whole diff |
@@ -127,37 +127,9 @@ summarise_records(cleaned)
   - the busiest year is 2021, with 1,109 records;
   - personal communications are most records of the 1990s (248 of 344), and literature almost all since 2010 (10,743 of 11,001).
 
-## 4. The invasion front
+## 4. The spread across watersheds
 
-How far from where it was introduced had the round goby been recorded by the end of each year? Measure it, then plot it.
-
-The front is not the farthest record: one odd record, far from all the others, would move it by hundreds of kilometres. It is a quantile of the distances. With `probs = 0.95`, the front is the 95th percentile: the distance that 95% of the records so far stay within. The farthest 5% are left out.
-
-```r
-summarise_front(cleaned, probs = 0.95, radius = 6371)
-plot_front(front)
-```
-
-- **`summarise_front()`** takes the cleaned records.
-  - **Arguments:** `occurrences`, the cleaned records; `probs`, the quantile of the distances taken as the front; `radius`, the radius of the Earth, in km.
-  - **Rules:**
-    1. The introduction point is the mean latitude and longitude of the records of the first year. It is computed from the data, not typed in.
-    2. The distance of each record from that point is the great-circle distance, by the [haversine formula](https://en.wikipedia.org/wiki/Haversine_formula), written in base R: no spatial package.
-    3. The front, each year, is the `probs` quantile of the distances of all the records up to the end of that year, for every year from the first record to the last, including the years with no record.
-    4. The change is the front minus the front of the year before; it is missing for the first year.
-  - **Output:** one row per year, with the columns `year`, `front` (km), and `change` (km). `run.R` writes it to `outputs/front.csv`.
-- **`plot_front()`** takes that summary and returns a ggplot of the front each year, as points joined by a line. `run.R` saves it to `outputs/front.png`, 7 by 4.5 inches, at 150 dpi, on a white background.
-- **Expected:** the function reports the introduction point, 42.789, −82.475, the mean of the 12 records of 1990, in the St. Clair River. Then 37 rows, from 1990 to 2026; the front is at 23 km in 1990, jumps to 421 km in 1993 (+398) and to 811 km in 2003 (+302), and stays between 859 and 879 km from 2004 on. It ends at 879 km in 2026.
-- **Check:**
-  - all 13,058 cleaned records are used: none has a missing coordinate or year;
-  - the front sometimes moves back a little (−11 km in 2005): it is a quantile, and a year with many new records near the introduction point lowers it. That is expected, not a bug;
-  - with `probs = 1`, the front is the farthest record, and one odd record can move it by hundreds of kilometres: try it, and compare.
-
-To discuss: the distances are straight lines, but the round goby travels along waterways and in ships' ballast water. The jumps of 1993 and 2003 are far longer than a fish swims in a year. The front has barely moved since 2008, yet the records keep coming, down the Illinois River and the Mississippi among others: what does the 95th percentile miss?
-
-## 5. The spread across watersheds
-
-The front says how far the records reach, not how much ground they cover: it has barely moved since 2008, while the records kept arriving in new rivers and lakes.
+How many watersheds had the round goby been recorded in by the end of each year?
 
 Count the watersheds reached each year, then fit a logistic curve to the count: a slow start, a fast spread, then a ceiling.
 
@@ -185,7 +157,7 @@ fit_spread(spread)
   - **Expected:** `asym` 207 (± 2.7), `xmid` 2006.6 (± 0.24), `scal` 5.26 (± 0.19).
   - **Check:** the fit runs with no warning.
 
-## 6. Plot the spread, and map the records
+## 5. Plot the spread, and map the records
 
 ```r
 plot_spread(spread, parameters)
@@ -193,7 +165,7 @@ map_spread(cleaned, by_years)
 ```
 
 - **`plot_spread()`**
-  - **Arguments:** `spread` and `parameters`, the outputs of step 5.
+  - **Arguments:** `spread` and `parameters`, the outputs of step 4.
   - **Output:** a ggplot of the watersheds reached each year, as points, and the fitted curve, as a line. `run.R` saves it to `outputs/spread.png`.
 - **`map_spread()`**
   - **Arguments:**
@@ -209,7 +181,7 @@ Keep the names and columns of the files of `outputs/` as given: the manuscript d
 
 ## End of Day 1
 
-Empty `data-raw/` and `outputs/`, run `source("analysis/run.R")`, and check that every file comes back, with the expected numbers: `outputs/` then holds `records.csv`, `front.csv`, `front.png`, `spread.csv`, `parameters.csv`, `spread.png`, and `map.png`. Then commit and push.
+Empty `data-raw/` and `outputs/`, run `source("analysis/run.R")`, and check that every file comes back, with the expected numbers: `outputs/` then holds `records.csv`, `spread.csv`, `parameters.csv`, `spread.png`, and `map.png`. Then commit and push.
 
 Not finished? Every function of Day 1, and `run.R`, are in the [`exercises/catch-up/`](https://github.com/inSileco/ai-r-workshop/tree/main/exercises/catch-up) folder of the workshop materials. Before Day 2, copy the ones you are missing into your project: the functions into `R/`, and `run.R` into `analysis/`.
 
@@ -246,21 +218,19 @@ Ask Claude to draft the Methods from `R/` and `analysis/run.R`, then check each 
 - the data: the round goby records of the NAS database, frozen on December 3, 2026, with each record's HydroBASINS watershed;
 - the cleaning rules: the dates made real dates, with the year and, when the date gives one, the month, the province codes, the statuses removed (and that records with no status are kept), and the duplicates;
 - the record counts, by year, status, and record type;
-- the front: the introduction point, the great-circle distance, and the 95th percentile of the distances up to each year;
 - the watersheds: the first year in each, the count each year, and the logistic fit.
 
 **Check:** every rule in the text is in the code, and every rule in the code is in the text.
 
 ### Results
 
-Ask Claude to draft the Results with the figures `outputs/front.png` and `outputs/spread.png`, reading every number from the files of `outputs/` in a setup chunk at the top of the draft. Then review them:
+Ask Claude to draft the Results with the figures `outputs/spread.png` and `outputs/map.png`, reading every number from the files of `outputs/` in a setup chunk at the top of the draft. Then review them:
 
 - **No number typed:** every number in the text is computed inline from `outputs/`.
 - **No cause:** the records show where and when the round goby was reported, not why it spread or slowed.
 - **Presence, not abundance:** more records in a year means more reports, not more fish.
 - **The last year is incomplete:** 2026 has 9 records, against 680 in 2025. That is not a collapse.
 - **Uncertainty:** the fitted values come with their standard errors.
-- **A flat front is not the end of the invasion:** from 2017 to 2026, the front moved by 3 km a year at most, but the records reached 34 new watersheds.
 
 **Expected numbers**, to check your text against:
 
@@ -271,9 +241,6 @@ Ask Claude to draft the Results with the figures `outputs/front.png` and `output
 | Records of 2025 and 2026 | 680 and 9 |
 | From the literature | 12,172 of 13,058 |
 | Personal communications in the 1990s | 248 of 344 |
-| Front | 23 km in 1990, 879 km in 2026 |
-| Its two largest moves | 398 km in 1993, 302 km in 2003 |
-| Its largest move in the last ten years | 3 km |
 | Watersheds reached | 208 by 2026, of which 34 from 2017 to 2026 |
 | Logistic fit | `asym` 207 (± 2.7), `xmid` 2006.6 (± 0.24), `scal` 5.26 (± 0.19) |
 
@@ -302,10 +269,6 @@ Pick one question and answer it with the whole method: plan it with Claude, revi
 ## Seasonal pattern
 
 In which months of the year is the round goby recorded? 124 records give only a year, and have no month: decide what to do with them, and say it in the Methods. Does the pattern say when the fish is around, or when people go out and look?
-
-## How sensitive is the front?
-
-Compute the front with other values of `probs`, for example 0.5, 0.95, and 1, and plot them together. How much of the answer, how far and how fast the round goby went, depends on that choice? Which value would you defend in the Methods, and why?
 
 ## Status over time
 

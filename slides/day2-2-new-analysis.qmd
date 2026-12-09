@@ -26,7 +26,7 @@ To do:
 
 ### By 12:00, one new question is answered, from the plan to the draft
 
-1. **Your own plan.**[Pick one of three questions; you decide the function, its output, its rules, and its expected result.]{.sub}
+1. **Your own plan.**[Pick one of two questions; you decide the function, its output, its rules, and its expected result.]{.sub}
 2. **Claude writes, you review.**[The function and its test, read against the checklist.]{.sub}
 3. **Into the pipeline and the draft.**[It runs from a clean start, and the Methods and the Results show it.]{.sub}
 
@@ -43,7 +43,7 @@ To do:
 
 [Part 1]{.kicker}
 
-[Pick one of three questions, and answer it on your own.]{.lead}
+[Pick one of two questions, and answer it on your own.]{.lead}
 
 ::: {.notes}
 Timing: about 5 minutes of slides, 45 minutes of work, and the last 10 minutes to run the clean start, commit, and push. The sheet gives no expected numbers for this block, on purpose: do not hand out reference answers.
@@ -60,14 +60,13 @@ Timing: about 5 minutes of slides, 45 minutes of work, and the last 10 minutes t
 
 ## A new question
 
-### Pick one of three questions
+### Pick one of two questions
 
 - **Seasonal pattern:** in which months is the round goby recorded?
-- **How sensitive is the front?** The front with other `probs`, such as 0.5 and 1.
 - **Status over time:** the share of each status, year after year.
 
 ::: {.notes}
-The questions are on the sheet too. Each one has a decision to make: the 124 records with no month, the value of `probs` to defend, and what the records with no status mean. Whatever the decision, it goes in the Methods, with how many records it touches. A question for all three: does the answer show the round goby, or the people who looked for it? The records are reports, not a survey.
+The questions are on the sheet too. Each one has a decision to make: the 124 records with no month, and what the records with no status mean. Whatever the decision, it goes in the Methods, with how many records it touches. A question for both: does the answer show the round goby, or the people who looked for it? The records are reports, not a survey.
 :::
 
 ## A new question
@@ -80,10 +79,6 @@ The questions are on the sheet too. Each one has a decision to make: the 124 rec
 4. **Add the step to `run.R`,** writing its table or figure to `outputs/`.
 5. **Add it to the draft:** a sentence in the Methods with your decision, and a paragraph with a figure or a table in the Results.[Every number computed inline from `outputs/`.]{.sub}
 6. **Commit each step on its own.**
-
-::: {.notes}
-The front question tempts Claude to change summarise_front() so that it takes several probs at once, or to rewrite the front table. That breaks the tests of the morning, outputs/front.csv, and the manuscript draft. A new function that calls summarise_front() once for each value is enough. It is the Scope item of the checklist, applied to their own project.
-:::
 
 ## Checkpoint
 

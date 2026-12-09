@@ -71,7 +71,7 @@ Commit only code you have read and understood. Claude's explanation of its own c
 |------|---------------------------|
 | **Paths** | `read.csv("C:/Users/.../occurrences.csv")`, `setwd()` |
 | **Rows lost without warning** | `filter(status != "failed")` also drops every record with no status; `drop_na()`; `as.Date()` turns partial dates into missing values |
-| **Hard-coded values** | A quantile or a list of statuses inside a function |
+| **Hard-coded values** | A list of statuses or the years of the map panels inside a function |
 | **Invented functions, arguments, or packages** | A function that does not exist in the package; a misnamed argument silently ignored; a package that does not exist or is not the one meant; a new package missing from `DESCRIPTION` |
 | **Scope** | Asked to fix the figure, it also rewrote cleaning, edited raw data, or added an unlisted package |
 | **Tests** | A test nobody asked for. Tests come on Day 2 |
@@ -106,7 +106,7 @@ Tests: today, Claude should write none; participants write them on Day 2. Claims
 ::: {.figures}
 - **13,626** records in the frozen file
 - **1990–2026** the years they cover
-- **3** angles on the question: records, front, watersheds
+- **2** angles on the question: records and watersheds
 :::
 :::
 ::::
@@ -116,7 +116,7 @@ Tests: today, Claude should write none; participants write them on Day 2. Claims
 :::
 
 ::: {.notes}
-The three angles are steps 3, 4, and 5 of the sheet.
+The two angles are steps 3 and 4 of the sheet.
 :::
 
 ## The project
@@ -128,9 +128,8 @@ The three angles are steps 3, 4, and 5 of the sheet.
 | **1. Download** | `download_data()` | `data-raw/occurrences.csv` |
 | **2. Clean** | `clean_occurrences()` | |
 | **3. Summarise the records** | `summarise_records()` | `outputs/records.csv` |
-| **4. The invasion front** | `summarise_front()`, `plot_front()` | `outputs/front.csv`, `outputs/front.png` |
-| **5. The spread across watersheds** | `summarise_spread()`, `fit_spread()` | `outputs/spread.csv`, `outputs/parameters.csv` |
-| **6. Plot the spread, and map the records** | `plot_spread()`, `map_spread()` | `outputs/spread.png`, `outputs/map.png` |
+| **4. The spread across watersheds** | `summarise_spread()`, `fit_spread()` | `outputs/spread.csv`, `outputs/parameters.csv` |
+| **5. Plot the spread, and map the records** | `plot_spread()`, `map_spread()` | `outputs/spread.png`, `outputs/map.png` |
 
 ::: {.panel .push}
 `source("analysis/run.R")` runs every step in order. Each step is in the exercise sheet: the function's name, arguments, output, rules, and the numbers to expect.
@@ -144,7 +143,7 @@ Same interfaces for everyone, so that tomorrow's tests and manuscript draft work
 
 [Part 3]{.kicker}
 
-[Six steps, from the raw file to the map, then a run from a clean start.]{.lead}
+[Five steps, from the raw file to the map, then a run from a clean start.]{.lead}
 
 ## Building the pipeline
 
@@ -200,29 +199,9 @@ A date with no month gets no month, not January: the January check is on the she
 On the sheet: personal communications are most records of the 1990s, the literature almost all of them since 2010. Let them find it in their own table.
 :::
 
-## Step 4 · The invasion front
+## Step 4 · The spread across watersheds
 
-### The front is the distance that 95% of the records stay within
-
-:::: {.columns}
-::: {.column}
-1. **The introduction point** is the mean position of the records of the first year, computed from the data.
-2. **Each record's distance** from that point, in km, along the surface of the Earth.
-3. **Each year, the front** is the 95th percentile of the distances of all the records so far.
-4. **`plot_front()` draws it,** and `run.R` saves it to `outputs/front.png`.
-:::
-::: {.column}
-![](img/front.png){width="100%" fig-alt="The distance of the invasion front from the introduction point, by year, from 1990 to 2026: it jumps in 1993 and 2003, then levels off near 870 km."}
-:::
-::::
-
-::: {.notes}
-The quantile is the argument `probs = 0.95`; with `probs = 1`, the front is the farthest record. The sheet asks them to try it, and the 11:00 block on Day 2 has a question on it. The front sometimes moves back a little: a year with many new records near the introduction point lowers the quantile. That is expected, not a bug.
-:::
-
-## Step 5 · The spread across watersheds
-
-### The watershed count shows the spread that the front misses
+### The spread is the number of watersheds reached each year
 
 1. **`summarise_spread()` counts the watersheds reached by the end of each year,** in `outputs/spread.csv`.
 2. **`fit_spread()` fits a logistic curve to that count:** a slow start, a fast spread, then a ceiling.
@@ -232,10 +211,10 @@ The quantile is the argument `probs = 0.95`; with `probs = 1`, the front is the 
    - `scal`, the pace of the rise, in years: the smaller, the faster.
 
 ::: {.notes}
-The front has barely moved since 2008, while the records keep reaching new watersheds: the count measures the spread another way. The fit is a plain nls() with SSlogis(). If someone asks: each year's count includes the year before, so its standard errors are too small.
+The fit is a plain nls() with SSlogis(). If someone asks: each year's count includes the year before, so its standard errors are too small.
 :::
 
-## Step 6 · Plot the spread, and map the records
+## Step 5 · Plot the spread, and map the records
 
 ### Two figures: the count against its curve, and the records on a map
 
@@ -244,7 +223,7 @@ The front has barely moved since 2008, while the records keep reaching new water
 #### `plot_spread(spread, parameters)`
 
 - **Points:** the watersheds reached each year.
-- **Line:** the logistic curve of step 5.
+- **Line:** the logistic curve of step 4.
 - `run.R` saves it to `outputs/spread.png`. If the line misses the points, look at the fit again.
 :::
 ::: {.column}

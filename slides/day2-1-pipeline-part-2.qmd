@@ -21,7 +21,7 @@ Parts and estimated time:
 
 Expected results come from exercises/pipeline.qmd. Change them there first.
 
-Images: img/front.png is the figure of step 4 of the pipeline. The two diagrams are inline SVG, drawn for this deck.
+Images: img/spread.png is the figure of step 5 of the pipeline. The two diagrams are inline SVG, drawn for this deck.
 
 To do:
 - Time the deck in a dry run.
@@ -335,9 +335,9 @@ bibliography: references.bib
 
 The round goby (*Neogobius melanostomus*)
 was first found in **1990** [@jude1992].
-Its front is shown in @fig-front.
+Its spread is shown in @fig-spread.
 
-![The invasion front.](front.png){#fig-front}
+![The spread across watersheds.](spread.png){#fig-spread}
 
 ## References
 ```
@@ -350,9 +350,9 @@ Its front is shown in @fig-front.
 <div style="border: 1px solid #c9d6de; border-radius: 12px; padding: 18px 26px; background: #ffffff; box-shadow: 0 6px 18px rgba(7, 72, 94, 0.12); font-size: 0.66em; line-height: 1.45; color: #212529;">
   <div style="font-size: 1.9em; font-weight: 600; margin-bottom: 0.3em;">Round goby records</div>
   <div style="font-size: 1.4em; font-weight: 600; border-bottom: 1px solid #dee2e6; padding-bottom: 0.15em; margin-bottom: 0.5em;">Introduction</div>
-  <div>The round goby (<em>Neogobius melanostomus</em>) was first found in <strong>1990</strong> (<span style="color: #2a76dd;">Jude et al. 1992</span>). Its front is shown in <span style="color: #2a76dd; text-decoration: underline;">Figure 1</span>.</div>
-  <img src="img/front.png" alt="The distance of the invasion front from the introduction point, by year, from 1990 to 2026." style="display: block; width: 62%; margin: 0.5em auto 0.2em;">
-  <div style="color: #5a6570;">Figure 1: The invasion front.</div>
+  <div>The round goby (<em>Neogobius melanostomus</em>) was first found in <strong>1990</strong> (<span style="color: #2a76dd;">Jude et al. 1992</span>). Its spread is shown in <span style="color: #2a76dd; text-decoration: underline;">Figure 1</span>.</div>
+  <img src="img/spread.png" alt="The number of watersheds where the round goby was recorded, by year, from 1990 to 2026, with the fitted logistic curve: a slow start, a fast rise around 2007, and a ceiling near 210." style="display: block; width: 62%; margin: 0.5em auto 0.2em;">
+  <div style="color: #5a6570;">Figure 1: The spread across watersheds.</div>
   <div style="font-size: 1.15em; font-weight: 600; border-top: 1px solid #dee2e6; margin-top: 0.6em; padding-top: 0.4em;">References</div>
   <div style="padding-left: 1.5em; text-indent: -1.5em;">Jude, David J., Robert H. Reider, and Gerald R. Smith. 1992. “Establishment of Gobiidae in the Great Lakes Basin.” <em>Canadian Journal of Fisheries and Aquatic Sciences</em> 49 (2): 416–21.</div>
 </div>
@@ -361,7 +361,7 @@ Its front is shown in @fig-front.
 ::::
 
 ::: {.notes}
-The right side copies a real render of the left side (`format: html`), with the figure of step 4. The reference list is added at the end of the document; in the template, `::: {#refs}` puts it under the References heading.
+The right side copies a real render of the left side (`format: html`), with the figure of step 5. The reference list is added at the end of the document; in the template, `::: {#refs}` puts it under the References heading.
 :::
 
 ## The manuscript
@@ -428,12 +428,12 @@ Not every key shows in every format (the Quarto page says so): check the render.
 
  The round goby (*Neogobius melanostomus*)
 -was first found in **1990** [@jude1992].
--Its front is shown in @fig-front.
+-Its spread is shown in @fig-spread.
 +was first found in the St. Clair River
 +in **1990** [@jude1992].
-+Its invasion front is shown in @fig-front.
++Its spread across watersheds is shown in @fig-spread.
 
- ![The invasion front.](front.png){#fig-front}
+ ![The spread across watersheds.](spread.png){#fig-spread}
 ```
 :::
 
@@ -454,8 +454,8 @@ The diff is real `git diff` output for the snippet of the `.qmd` slide, two slid
 | `## Introduction` | a section heading |
 | `*Neogobius*` and `**1990**` | *Neogobius*, in italics, and **1990**, in bold |
 | `- a first point` | a bulleted list |
-| `![The invasion front.](front.png){#fig-front}` | the figure, numbered, with its caption |
-| `@fig-front` | "Figure 1", a link to the figure |
+| `![The spread across watersheds.](spread.png){#fig-spread}` | the figure, numbered, with its caption |
+| `@fig-spread` | "Figure 1", a link to the figure |
 | `[@jude1992]` | "(Jude et al. 1992)", from the entry `jude1992` of `references.bib` |
 | `@jude1992` | "Jude et al. (1992)", when the authors are part of the sentence |
 | `::: {#refs}`<br>`:::` | the list of references, where you put it |
@@ -623,7 +623,7 @@ We used Claude Code (Anthropic) to draft the Methods and Results from our code a
 ### Then Claude drafts the Methods and the Results; you check every sentence
 
 1. **Ask Claude to draft the Methods from `R/` and `analysis/run.R`.**[Check each sentence against the code; the sheet lists what the Methods must state.]{.sub}
-2. **Ask Claude to draft the Results, with `front.png` and `spread.png`.**[Every number computed inline from `outputs/`; the sheet gives the expected numbers.]{.sub}
+2. **Ask Claude to draft the Results, with `spread.png` and `map.png`.**[Every number computed inline from `outputs/`; the sheet gives the expected numbers.]{.sub}
 3. **Write the use of AI.**[Yourself, or Claude drafts it and you correct it: the tool, what it did, and what you did.]{.sub}
 4. **Render, read the whole draft, and commit.**[With a message saying what the draft now holds.]{.sub}
 

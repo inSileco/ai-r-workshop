@@ -28,27 +28,14 @@ dir.create("outputs", showWarnings = FALSE)
 readr::write_csv(records, "outputs/records.csv")
 
 
-# 4. How far did the invasion front go each year?
-front <- summarise_front(cleaned)
-readr::write_csv(front, "outputs/front.csv")
-ggplot2::ggsave(
-  "outputs/front.png",
-  plot_front(front),
-  width = 7,
-  height = 4.5,
-  dpi = 150,
-  bg = "white"
-)
-
-
-# 5. Count the watersheds reached each year, and fit the logistic curve
+# 4. Count the watersheds reached each year, and fit the logistic curve
 spread <- summarise_spread(cleaned)
 readr::write_csv(spread, "outputs/spread.csv")
 parameters <- fit_spread(spread)
 readr::write_csv(parameters, "outputs/parameters.csv")
 
 
-# 6. Plot the spread, and map the records over time
+# 5. Plot the spread, and map the records over time
 ggplot2::ggsave(
   "outputs/spread.png",
   plot_spread(spread, parameters),
