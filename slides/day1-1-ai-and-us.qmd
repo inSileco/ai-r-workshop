@@ -35,6 +35,7 @@ format: insileco-revealjs
 ::: {.incremental}
 - Designing this workshop was challenging...
     - learning objectives hard to define
+    - do we know more than you do?
     - can't you just use Claude?
 - ... but it was good for us
     - clarify what we do
@@ -42,7 +43,8 @@ format: insileco-revealjs
 - Material:
     - slides created with [Quarto](https://quarto.org/) with our template
     - structure/idea: us
-    - code examples: us + Claude
+    - code examples: us + Claude Opus 5.5
+    - reference: articles, wikipedia, videos, chats with Claude
     - grammar/typo review: Claude Opus 5.5
 :::
 
@@ -88,20 +90,31 @@ format: insileco-revealjs
 
 ## Neuron and Turing machine
 
-- McCulloch and Pitts: *A Logical Calculus of the Ideas Immanent in Nervous Activity* 1942
+- 1943: McCulloch and Pitts: *A Logical Calculus of the Ideas Immanent in Nervous Activity*
 
+
+::: {.fragment}
 - neuron -> 0/1 (activated/not activated; synaptic transmission)
 - acyclic nets (net = neural network) can perform all logical functions
 - cyclic nets
     - circles provide memory
     - equivalent to a Turing machine
 
+:::
+
+::: {.fragment}
 - every neuron does something simple, but together they can achieve a lot
 - just like electrical circuits (Shannon)!
 
 
+:::
 
-## Founding fathers -- 1950 the Dartmouth workshop
+
+::: {.references}
+[McCulloch & Pitts 1943](https://doi.org/10.1007/BF02478259){target="_blank"}
+:::
+
+## Founding fathers -- Summer 1956 the Dartmouth workshop
 
 - McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon
 
@@ -636,7 +649,8 @@ Chain of weighted sums and activations:
 
 - automating the reading of documents
 - specifically bank checks
-- **LeCun** et al. 1998, with **Bengio**
+- 1998 **LeCun** et al. 1998 (**Bengio*)*: Gradient-based learning applied to document recognition
+- [Convolutional Network Demo](https://www.youtube.com/watch?v=H0oEr40YhrQ)
 
 ::: {.references}
 [LeCun et al. 1998](https://doi.org/10.1109/5.726791){target="_blank"}
@@ -712,7 +726,7 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 :::
 
 ::: {.references}
-[Posit 2026, cuda.ml 0.4.0](https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/){target="_blank"}
+[Krizhevsky et al. 2017](https://doi.org/10.1145/3065386){target="_blank"}; [Posit 2026, cuda.ml 0.4.0](https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/){target="_blank"}
 :::
 
 :::{.notes}
@@ -737,7 +751,7 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
     - Ackley, D. H., **Hinton**, G. E., & Sejnowski, T. J. (1985). A learning algorithm for Boltzmann machines. Cognitive Science, 9(1), 147–169. https://doi.org/10.1207/s15516709cog0901_7
 - 1990: Elman network, simple RNN
     - Elman, Jeffrey L. “Finding Structure in Time.” Cognitive Science 14, no. 2 (1990): 179–211. https://doi.org/10.1207/s15516709cog1402_1.
-    - Finding Structure in Time. The hidden state is copied back as input at the next step. This is the "" that textbooks show.
+    - The hidden state is copied back as input at the next step.
 
 :::
 
@@ -758,7 +772,7 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
     - WMT'14 dataset
 - 2015: Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units."
     - frequent words = 1 token
-    - rare words -> pieces
+    - rare words ➡️ split into several pieces ➡️ >= 2 tokens
 
 ::: {.references}
 [Bengio et al. 1994](https://doi.org/10.1109/72.279181){target="_blank"}; [Sutskever et al. 2014](https://doi.org/10.48550/arXiv.1409.3215){target="_blank"}; [Sennrich et al. 2015](https://doi.org/10.48550/arXiv.1508.07909){target="_blank"}
@@ -884,7 +898,7 @@ K-V cache = context; max K-V cache = context window
 
 ## Transformers
 
-1. Vocabulary (fixed size): set of tokens -> tokenizer
+1. Vocabulary (fixed size): set of tokens + tokenizer
 2. dimension `d` (hidden size)
 3. per layer:
     - $W_Q$, $W_K$, $W_V$, $W_O$ matrices: d²
@@ -1077,7 +1091,6 @@ Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turi
 - per-token usage
 - the price of a token depends on the model
 - 1 token ≈ 4 characters ≈ ¾ of a word
-- 1,000 words ≈ 1,300 tokens
 - message in / thinking / message out / tool calls
 
 :::
