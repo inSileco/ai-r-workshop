@@ -13,7 +13,7 @@ format: insileco-revealjs
 
 [Welcome]{.kicker}
 
-[Round of introduction + why are you here? + are you using AI?]{.lead}
+[Round of introductions + why are you here? + are you using AI?]{.lead}
 
 
 ## About this workshop
@@ -69,7 +69,7 @@ format: insileco-revealjs
 
 ::: {.fragment}
 - **Claude** Shannon
-    - A Mathematical Theory of Communication (1948)
+    - *A Mathematical Theory of Communication* (1948)
         - Shannon entropy
         - how information can be transmitted through a noisy channel
         - compression and redundancy
@@ -119,7 +119,7 @@ format: insileco-revealjs
 
 ## Founding fathers -- 1956 the Dartmouth workshop
 
-1. **Dr. Marvin Minsky** --> SNARC; *Perceptron*
+1. **Dr. Marvin Minsky** --> SNARC; *Perceptrons*
 1. Dr. Julian Bigelow --> Cybernetics; first computer with John von Neumann
 1. Professor D.M. Mackay --> Information Theory
 1. Mr. Ray Solomonoff --> algorithmic probability
@@ -536,7 +536,7 @@ Chain of weighted sums and activations:
 :::
 
 
-## Using the Neural network
+## Using the neural network
 
 ![Neural network on `obs2`: fitted weights, cross-validated confusion matrix, and predicted P(`obs2` = "cat1") along `var4`](fig/neural_network_obs2.png)
 
@@ -564,6 +564,25 @@ Chain of weighted sums and activations:
 - 45 + 8 = 53: the "53 weights" that `nnet` reports (it calls every parameter a weight), fitted on 100 rows.
 - Script: `scripts/neural_network_architectures.R`.
 :::
+
+
+## 1951: Stochastic Neural Analog Reinforcement Calculator (SNARC)
+
+
+
+![](img/SNARC.png)
+
+- learned to guide a simulated rat through a maze
+- 40 artificial neurons
+    - vacuum tubes, wired together at random
+- adjustable connections:
+    - a connection = a potentiometer
+    - setting the probability that a signal would pass through it
+- mechanical learning mechanism:
+    - motors and clutches turned those knobs
+
+
+
 
 
 ## Multi-layer perceptron (MLP)
@@ -613,7 +632,7 @@ Chain of weighted sums and activations:
 
 ## Recognizing patterns: Convolutional Neural Networks (CNN)
 
-### in the '80s–'90s
+### In the '80s–'90s
 
 - automating the reading of documents
 - specifically bank checks
@@ -659,14 +678,14 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 - For several years:
     - hand-crafted models
     - deriving meaningful data from images
-    - compare to a reference database
-    - then classify
+    - comparing them to a reference database
+    - then classifying
 :::
 
 :::{.fragment}
-- Team Krizhevsky, Alex, Ilya Sutskever, and **Geoffrey E. Hinton** showed up
-    - beat them all by 10% using Deep Convolutional Neural Networks
-    - models developped by **LeCun**
+- The team of Alex Krizhevsky, Ilya Sutskever, and **Geoffrey E. Hinton** showed up
+    - beat them all by 10% using deep convolutional neural networks
+    - models developed by **LeCun**
 :::
 
 ::: {.references}
@@ -712,9 +731,9 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 - 1943: McCulloch and Pitts
     - theory: neurons with loops = memory
-- 1982: Hopfield network.
+- 1982: Hopfield network
     - Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences 79, no. 8 (1982): 2554–58. https://doi.org/10.1073/pnas.79.8.2554.
-- 1985: Hopfile d
+- 1985: Boltzmann machine
     - Ackley, D. H., **Hinton**, G. E., & Sejnowski, T. J. (1985). A learning algorithm for Boltzmann machines. Cognitive Science, 9(1), 147–169. https://doi.org/10.1207/s15516709cog0901_7
 - 1990: Elman network, simple RNN
     - Elman, Jeffrey L. “Finding Structure in Time.” Cognitive Science 14, no. 2 (1990): 179–211. https://doi.org/10.1207/s15516709cog1402_1.
@@ -730,16 +749,16 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 ## Adding memory: Recurrent Neural Network (RNN)
 
 
-- 1994: **Bengio** et al. “Learning Long-Term Dependencies with Gradient Descent Is Difficult"
+- 1994: **Bengio** et al. "Learning Long-Term Dependencies with Gradient Descent Is Difficult"
     - RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
 - 2014: Sutskever et al. "Sequence to Sequence Learning with Neural Networks."
-    - French to Englis let's predict works
+    - French to English: let's predict words
     - multilayer Long Short-Term Memory (LSTM)
     - 160,000 most frequent English words ➡️ 80,000 most frequent French words
     - WMT'14 dataset
 - 2015: Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units."
     - frequent words = 1 token
-    - rare works -> pieces
+    - rare words -> pieces
 
 ::: {.references}
 [Bengio et al. 1994](https://doi.org/10.1109/72.279181){target="_blank"}; [Sutskever et al. 2014](https://doi.org/10.48550/arXiv.1409.3215){target="_blank"}; [Sennrich et al. 2015](https://doi.org/10.48550/arXiv.1508.07909){target="_blank"}
@@ -748,14 +767,14 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 
 
-## Attention mechanims
+## Attention mechanism
 
 ::: {.incremental}
 - 2014: Bahdanau et al. "Neural Machine Translation by Jointly Learning to Align and Translate"
     - RNN + a scoring network
-    - keeps one vector per source word ➡️ input to predict the next work
-    - also use previous neuron states
-    - translation still stable as sentences grew,
+    - keeps one vector per source word ➡️ input to predict the next word
+    - also uses previous neuron states
+    - translation stays stable as sentences grow
 :::
 
 ::: {.fragment}
@@ -779,31 +798,75 @@ On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
 
 ## Attention in practice
 
+"The animal was tired, **it** slept": what does *it* refer to?
+
 :::{.incremental}
-1. Token are represented as a vector: **embedding** of dimension `d` (hidden size)
-2. Attention mechanism:
-    - Query Q: W_Q (dxd): related with what we encode
-    - Key K: W_K (dxd): related with what we use as input to output
-    - V V: W_V (dxd): as a result of calculations
+1. Each token is a vector: its **embedding**, of dimension `d` (hidden size)
+    - "animal" ➡️ (-0.223, 1.22, 0.961, -0.888, ...)
+2. Three learned matrices ($W_Q$, $W_K$, $W_V$, each `d` × `d`) turn it into three vectors
+    - **Query**, what the token looks for: *it* ➡️ "a noun I could refer to"
+    - **Key**, how the token can be found: *animal* ➡️ "I am a noun"
+    - **Value**, what the token passes on: *animal* ➡️ "singular, animate"
+3. **Score**: the query of *it* × the key of each earlier token
+    - *animal*: 8; *The*, *was*, *tired*: 0
+4. **Softmax**: the scores become weights that sum to 1
+    - *animal*: 99.9%; the others: ≈ 0%
+5. **Blend**: *it* receives the weighted sum of the values ➡️ "a pronoun for the animal"
+
 :::
+
+
+::: {.fragment .flag .push}
+K-V cache = context; max K-V cache = context window
+:::
+
 
 ::: {.references}
 [Wikipedia, Attention (machine learning)](https://en.wikipedia.org/wiki/Attention_(machine_learning)){target="_blank"}
 :::
 
+::: {.notes}
+- One token, *it*, followed through one attention operation (one head). Every token does the same at once: each has its own query, key and value.
+- Query × key is a dot product: large when the two vectors point the same way, i.e. when what *it* looks for matches what *animal* advertises.
+- Key and value are separate because how a token is found and what it delivers differ: *animal* is found as a noun, but what *it* needs from it is its meaning.
+- The softmax is the same as for the outputs of `nnet`: exp(8) / (exp(8) + 3 × exp(0)) = 99.9%.
+- Only earlier tokens are scored: *slept* comes after *it* and is masked.
+- The scores and the meanings in quotes are made up for the example. In a trained model, the numbers of a query or a key are not interpretable one by one.
+- What is learned: the three matrices. What is recomputed for every sentence: queries, keys, values and weights.
+:::
 
 
-## Transformers
-
-1. Vocabulary (fixed size): set of token -> tokenizer
-2. dimension `d` (hidden size)
-3. per layer:
-    - W_Q. W_K, W_V, W_O matrices: d²
-    - MLP parameters ~ d -> 4d hidden layer
-    - weights: dx4d * dx4d d²
 
 
-parameters ≈ 12 × layers × d_model²  +  vocabulary × d_model
+## Masked multi-head self-attention
+
+
+:::{.incremental}
+- **Self**-attention: the tokens of a text look at each other
+    - every token has its own query, key and value; all are processed at once
+- **Masked**: a token only looks at the tokens before it
+    - *it* cannot see *slept*: the model has to predict it
+- **Multi-head**: several attentions in parallel, each with its own question
+    - head 1, "what do I refer to?" ➡️ *animal*
+    - head 2, "what is said about me?" ➡️ *tired*
+    - a single head would get a blur of *animal* and *tired*
+- **4 matrices** per layer, each `d` × `d`
+    - $W_Q$, $W_K$, $W_V$: shared out between the heads
+    - $W_O$: merges the answers of the heads into the vector of the token
+:::
+
+::: {.notes}
+- Self: in Bahdanau et al. 2014, the translation looked at the source sentence. Here a text looks at itself, each token at the others.
+- Masked: during training the model predicts every next token of the text at once, so a token must not see the ones that follow. This is also what allows all the tokens to be processed in parallel.
+- Multi-head: one attention gives a token one set of weights that sum to 1, so one look. To get two unrelated pieces of information it would have to split its weight, and would receive their average. Each head has its own softmax, so its own look.
+- The heads cost nothing extra: the vectors of queries, keys and values are cut into as many parts as there are heads (`d` = 4,096 and 32 heads: 128 numbers per head). Several coarse looks instead of one fine look.
+- $W_O$: the answers of the heads are put end to end and multiplied by $W_O$, which writes them where the next layers can use them. Not $W_Q$.
+- The roles of the heads are not assigned, they emerge from training; the two questions here are illustrative.
+- 4 matrices of `d` × `d`: 4 × `d`² weights per layer for attention (next slides).
+:::
+
+
+
 
 
 ## Transformers
@@ -821,8 +884,60 @@ parameters ≈ 12 × layers × d_model²  +  vocabulary × d_model
 
 ## Transformers
 
+1. Vocabulary (fixed size): set of tokens -> tokenizer
+2. dimension `d` (hidden size)
+3. per layer:
+    - $W_Q$, $W_K$, $W_V$, $W_O$ matrices: d²
+    - MLP parameters ~ d -> 4d hidden layer
+    - weights: dx4d * dx4d d²
+
+parameters ≈ 12 × layers × d_model²  +  vocabulary × d_model
+
+
+
+## Transformers
+
+- GPT-3's published architecture:
+    - 96 layers
+    - model dimension of 12,288
+    - vocabulary of 50,257 tokens
+    - context of 2,048 tokens
+
 - × N layers: GPT-3 (2020) stacks 96 of them, 175 billion weights. Our `nnet` network: 53.
-- ChatGPT and Claude are both built on the transformer, and specifically on the decoder-only kind shown on the previous slide: they predict the next token from all the previous ones, one token at a time. Beyond that, the details are only partly public.
+
+| Component | Calculation | Parameters |
+|---|---|---:|
+| Attention ($W_Q$, $W_K$, $W_V$, $W_O$) | 4 × 12,288² × 96 layers | 58.0 billion |
+| MLP | 8 × 12,288² × 96 layers | 116.0 billion |
+| Token embeddings | 50,257 × 12,288 | 0.62 billion |
+| Position embeddings | 2,048 × 12,288 | 0.03 billion |
+| **Total** | | **≈ 174.6 billion** |
+
+
+::: {.references}
+[Brown et al. 2020](https://doi.org/10.48550/arXiv.2005.14165){target="_blank"}
+:::
+
+::: {.notes}
+- The count follows the formula of the previous slide: 12 × layers × `d`² for the layers (4 for attention, 8 for the MLP), plus vocabulary × `d` for the embedding table.
+- 12,288² ≈ 151 million: one `d` × `d` matrix. Each layer has the equivalent of 12 of them, about 1.8 billion weights, and there are 96 layers.
+- The layers are 99.6% of the model, the embedding table 0.4%. The MLPs hold two thirds of the weights, attention one third.
+- Not in the table: biases and normalisation, about 0.02 billion. The total rounds to the 175 billion reported by OpenAI.
+- Position embeddings: one vector of length `d` per position in the context (2,048), learned like the token embeddings.
+- Brown, T.B., Mann, B., Ryder, N., Subbiah, M., et al. (2020). Language Models are Few-Shot Learners. arXiv:2005.14165, doi:10.48550/arXiv.2005.14165. Architecture in its Table 2.1.
+:::
+
+
+
+
+## Transformers
+
+
+- ChatGPT and Claude are both built on the kind of transformer (decoder-only) shown earlier:
+    - they predict the next token from all the previous ones
+    - one token at a time
+    - but with lots of computation in parallel, which is not possible in an RNN
+
 
 
 :::{.notes}
@@ -839,7 +954,7 @@ A similar approach is used in ChatGPT.
 
 ## Transformers
 
-Let's say a 100 tokens reques, what happens?
+Take a 100-token request: what happens?
 
 ::: {.incremental}
 1. Tokenize: your text is split into 100 tokens, each replaced by its ID.
@@ -848,14 +963,12 @@ Let's say a 100 tokens reques, what happens?
 4. Predict: the final vector of the last token is converted into a score for every token in the vocabulary, and one token is sampled from the resulting probabilities.
 5. Loop: that new token is appended as token 101. Only it is run through the layers, attending to the cached keys and values, to produce token 102, and so on.
 6. Stop: generation ends when the model produces a special end token or hits the output limit.
-:::
-
 
 <!-- So your 100 tokens are processed once, in a single parallel pass, and the answer is then generated one token at a time. -->
 
-- So the work is parallel across tokens and sequential across layers.
-- Each layer only needs the previous layer's output
-
+- work is parallel across tokens and sequential across layers
+- each layer only needs the previous layer's output
+:::
 
 
 
@@ -906,7 +1019,7 @@ Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turi
 
 - **Geoffrey Hinton** (UoT)
      - backpropagation (1986)
-     - Boltzmann machines (1983–1985): learns a probability distribution over data
+     - Boltzmann machines (1983–1985): learn a probability distribution over data
      - AlexNet
      - autoencoders reduce dimensions far better than PCA
      - 2024 Nobel Prize in Physics with John J. Hopfield
@@ -928,10 +1041,10 @@ Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turi
 
 Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turing Award for foundational breakthroughs in deep learning and neural networks
 
-- **Yoshua Bengio** (UdM)
+- **Yoshua Bengio** (UdeM)
     - A Neural Probabilistic Language Model: neural networks can learn language patterns by predicting the next word
     - Why RNNs struggle with long sequences (1994)
-    - Attention (2014). Bahdanau, Cho & Bengio
+    - Attention (2014): Bahdanau, Cho & Bengio
     - Founded Mila
 
 
@@ -961,10 +1074,10 @@ Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turi
 
 ### We pay
 
-- per token usage
+- per-token usage
 - the price of a token depends on the model
-- 1 token ≈ 4 characters ≈ ¾ of a word.
-- 1,000 words ≈ 1,300 tokens.
+- 1 token ≈ 4 characters ≈ ¾ of a word
+- 1,000 words ≈ 1,300 tokens
 - message in / thinking / message out / tool calls
 
 :::
