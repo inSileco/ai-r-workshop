@@ -7,31 +7,20 @@ footer: "Reproducible research with R and AI · Day 2"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-941. Copy layouts from _template.qmd. Each slide title states a message. -->
-<!-- First draft, 2026-12-04. Decisions and sources: work/local-models/grill-record.md (not committed). -->
-
 ## This afternoon
 
-:::: {.columns}
-::: {.column}
 [Talk · 25 minutes]{.kicker}
 
 **Local models:** what they are and the tools to run them.
 
-[Results · 15 minutes]{.kicker}
-
-**What we found,** and three questions for the discussion.
-:::
-::: {.column}
 [Hands-on · 65 minutes]{.kicker}
 
 **`qwen3.5:4b` on your laptop, from R:** functions, SQL, and Methods.
-:::
-::::
 
-::: {.panel .push}
-A local model is a tool you control, not one you can trust unchecked.
-:::
+[Results · 15 minutes]{.kicker}
+
+**What we found,** and three questions for the discussion.
+
 
 # How a language model ended up on your laptop
 
@@ -90,7 +79,7 @@ Since then, open-weight families multiply: Llama, Mistral, Gemma, Qwen, DeepSeek
 
 - **Models:** smaller ones, trained on more data, then compressed
 - **Engines:** llama.cpp tuned for each chip (Metal on Macs, CUDA on NVIDIA), with its own compact file format
-- **Hardware:** laptops whose processor and graphics share one large memory (Apple Silicon, since 2020)
+- **Hardware:** More memory in GPU gaming cards (RTX3090 24GB, 2020) and Macs whose processor and graphics share one memory
 :::
 
 ::: {.flag .push label="Fit vs predict"}
@@ -501,13 +490,13 @@ curl -fsSL https://llmfit.axjns.dev/install.sh | sh     # Linux install
 
 ### Each has its own design goals
 
-- Which models it supports, and who chooses.
-- What the model may do without asking: plan mode, then build mode.
+<!-- OpenCode: full-featured, any provider, built-in Plan/Build agents + LSP feedback (permissions default to allow). Pi: 4 tools, tiny prompt, you (or the agent) add features as TS extensions.
+     Hermes: self-improving assistant — self-edited MEMORY.md/USER.md, cross-session search, self-written skills; Docker/SSH/cloud sandboxes, chat gateway + cron. -->
+
+- What the model may do without asking: **plan** mode, **build** mode, **review** mode
+- Community building tools and extensions (Pi), self-improving SKILLs and cron tasks (Hermes)
 - Where it runs: some users wrap it in a sandbox so it cannot read every file on the laptop.
 
-::: {.flag .push label="What we found"}
-As autonomous agents rebuilding a version of this workshop's pipeline, no 4B model got there: they timed out, stopped on R errors, or never called the tools properly. On a laptop, a small model works better when you drive it step by step from R.
-:::
 
 ## `ellmer` puts the model in your R script
 
@@ -626,7 +615,7 @@ Count your marks before you look at ours.
 
 [Results]{.kicker}
 
-[Two weeks of tests of small local models on this workshop's own work, against Claude.]{.lead}
+[Results small local models on this workshop's own work, against Claude.]{.lead}
 
 ## With the right context, a 4B model writes SQL almost as well as Claude
 
@@ -703,45 +692,4 @@ Context helped less here than for SQL: the pipeline needs packages and data step
 
 ::: {.flag .push label="Fluent is not faithful"}
 The errors are in the details: records said to be removed that the code keeps, duplicates defined on the wrong columns, a parameter given the wrong meaning.
-:::
-
-# Before we talk
-
-[Closing]{.kicker}
-
-[What you saw this afternoon, as three questions for your own research.]{.lead}
-
-## Three questions before a model becomes part of your method
-
-1. **What can you preserve?**[The weights, their version and quantization, the engine, the settings, the prompt. Today: all of it fits in your project, and none of it depends on a company.]{.sub}
-2. **Who decided what the model knows, and what it will not say?**[The people who trained it, and the people whose text it was trained on. Today: one model would not talk about June 4, 1989.]{.sub}
-3. **What evidence shows that its output is right?**[Repeatable is not valid. Today: your tests, a reference answer, and your reading of every sentence.]{.sub}
-
-## {.dark}
-
-[Which parts of a scientific method should a research group be able to keep, inspect, and control for itself?]{.lead}
-
-::: {.flag .push label="15:30"}
-AI and us in academia: what you will delegate, what you will keep, and how you will say so.
-:::
-
-## Sources
-
-::: {.small}
-- Our tests: `work/local-llm-models/` (SQL, pipeline rebuild, step-by-step, Methods), 2026-11-30 to 2026-12-04, MacBook Pro M5, 24 GB, Ollama 0.40.19.
-- OpenAI, "GPT-2: 1.5B release", November 2019. OpenAI, "OpenAI API", June 2020. OpenAI, "Introducing ChatGPT", November 2022.
-- Touvron et al., "LLaMA: open and efficient foundation language models", arXiv:2302.13971, February 2023.
-- Gerganov, llama.cpp, github.com/ggml-org/llama.cpp. Willison, "Large language models are having their Stable Diffusion moment", simonwillison.net, 11 March 2023.
-- Hinton, Vinyals and Dean, "Distilling the knowledge in a neural network", arXiv:1503.02531, 2015. DeepSeek-AI, "DeepSeek-R1", arXiv:2501.12948, January 2025. Muralidharan et al., "Compact language models via pruning and knowledge distillation" (Minitron), arXiv:2407.14679, 2024. Qwen Team, "Qwen3 technical report", arXiv:2505.09388, 2025.
-- ggml-org, GGUF file format, github.com/ggml-org/ggml/blob/master/docs/gguf.md, August 2023. ZML, github.com/zml/zml.
-- Groeneveld et al., "OLMo: accelerating the science of language models", Ai2, 2024.
-- Ouyang et al., "Training language models to follow instructions with human feedback", arXiv:2203.02155, 2022. Zhou et al., "LIMA: less is more for alignment", arXiv:2305.11206, 2023.
-- Hu et al., "LoRA", arXiv:2106.09685, 2021. Dettmers et al., "QLoRA", arXiv:2305.14314, 2023. Liu et al., "DoRA", arXiv:2402.09353, 2024.
-- Gururangan et al., "Don't stop pretraining", arXiv:2004.10964, 2020. Chen et al., "Meditron-70B", arXiv:2311.16079, 2023.
-- Rafailov et al., "Direct preference optimization", arXiv:2305.18290, 2023. Hong et al., "ORPO", arXiv:2403.07691, 2024. Ethayarajh et al., "KTO", arXiv:2402.01306, 2024. Shao et al., "DeepSeekMath" (GRPO), arXiv:2402.03300, 2024.
-- Zhao et al., "LoRA Land: 310 fine-tuned LLMs that rival GPT-4", arXiv:2405.00732, 2024.
-- Unsloth, unsloth.ai. mlx-lm, github.com/ml-explore/mlx-lm. Axolotl, github.com/axolotl-ai-cloud/axolotl. TRL, huggingface.co/docs/trl. Ollama Modelfile `ADAPTER`, docs.ollama.com.
-- He and Thinking Machines Lab, "Defeating nondeterminism in LLM inference", September 2025.
-- Eddelbuettel, talk on agentic statistical programming with local models, YouTube esBxQaHsZu8, 2026.
-- Ollama, ollama.com. llmfit, github.com/AlexsJones/llmfit. OpenCode, opencode.ai. ellmer, ellmer.tidyverse.org.
 :::
