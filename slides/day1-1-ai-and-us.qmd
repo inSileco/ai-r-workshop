@@ -15,6 +15,15 @@ format: insileco-revealjs
 
 [Round of introductions + why are you here? + are you using AI?]{.lead}
 
+## Happy birthday Dave!
+
+![](img/dave.png)
+
+## Happy birthday Dave!
+
+![](img/dave_orig.jpg)
+
+
 
 ## About this workshop
 
