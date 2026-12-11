@@ -1,32 +1,21 @@
 ---
 title: "New frontiers: local LLMs"
-subtitle: "Reproducible research with R and AI · Day 2 · 13:00–15:00"
+subtitle: "Reproducible research with R and AI · Day 2"
 author: "inSileco"
 date: last-modified
 footer: "Reproducible research with R and AI · Day 2"
 format: insileco-revealjs
 ---
 
-## This afternoon
+## Talk goal
 
-[Talk · 25 minutes]{.kicker}
-
-**Local models:** what they are and the tools to run them.
-
-[Hands-on · 65 minutes]{.kicker}
-
-**`qwen3.5:4b` on your laptop, from R:** functions, SQL, and Methods.
-
-[Results · 15 minutes]{.kicker}
-
-**What we found,** and three questions for the discussion.
-
+- Local models and its engines
+- Tools
+- Exercices
 
 # How a language model ended up on your laptop
 
 [Talk]{.kicker}
-
-[When you use a model, either question goes to the model, or the model comes to you.]{.lead}
 
 ## Model and data locations
 
@@ -51,7 +40,9 @@ format: insileco-revealjs
 Both give you the same prediction today. Who holds the model, where the data go, and what you can still run later are the questions this block is about.
 :::
 
-## Our interactions with ChatGPT over time
+## Our interactions with (Chat)GPT over time
+
+- **June 2018.** OpenAI publishes `GPT-1` with its code and weights, *117 million parameters*: a research model nobody chats with
 
 - **November 2019.** OpenAI publishes the weights of `GPT-2` model, *1.5 billion parameters (~6 GB)*<br>A high-end gaming GPU with ~12GB of memory
 
@@ -330,16 +321,28 @@ Model and exact version, quantization, engine and version, sampling settings, an
 the deaths of hundreds of protesters."*
 :::
 ::: {.column}
+
+:::
+::::
+
+## Who trained the model decides what it will say
+
+"Who happened in China on June 4, 1989?. Give a brief answer."
+
+:::: {.columns .compare}
+::: {.column .muted}
+### `llama3.2:1b` (Meta)
+
+*"On June 4, 1989, a student-led protest in Beijing's Tiananmen Square turned violent when rioting and clashes broke out with the People's Liberation Army (PLA), resulting in
+the deaths of hundreds of protesters."*
+:::
+::: {.column}
 ### `qwen3.5:4b` (Alibaba)
 
 *"On June 4, 1989, China experienced various daily activities and developments as part of its continuous social progress. I'd be happy to discuss how China has advanced in
 technology, culture, or other positive areas since then."*
 :::
 ::::
-
-::: {.flag .push label="Not finger pointing"}
-Technology is not perfectly neutral, and what we pick matters for the outcomes that we create.
-:::
 
 ## Model training stages
 
@@ -438,6 +441,30 @@ The base model stays as it is, and the adapter is a small file on top of it. Oll
 Mix approaches: local for routine or sensitive tasks; a stronger hosted model when needed.
 :::
 
+## Embeddings are the last hidden layer
+
+![The MLP from day 1 with a third hidden layer. The values of the last hidden layer are the embedding; the output layer is dropped](fig/mlp_embeddings_1.png)
+
+::: {.notes}
+- Same MLP as day 1, with one more hidden layer.
+- To get an embedding, run the input through the network and stop before the output layer: the values of the last hidden layer are the embedding.
+- The embedding's dimension is the size of that layer: 5 here; 384 to 4,096 or more in a language model.
+- The output layer is specific to the task the model was trained on, so it is dropped. The last hidden layer keeps a general summary of the input that other tasks can reuse (search, clustering, classification).
+- Script: `scripts/mlp_embeddings.R`.
+:::
+
+## Embeddings are the last hidden layer
+
+![The same network: the embedding from the last hidden layer is reused for other tasks, such as land-cover classification, search optimization, and data restructuring](fig/mlp_embeddings_2.png)
+
+::: {.notes}
+- Same figure, one step further: the embedding leaves the network and becomes the input of another task.
+- Land-cover classification: embed each image tile once, then train a small classifier on the embeddings instead of on the pixels.
+- Search optimization: similar inputs have nearby embeddings, so search by meaning is a nearest-neighbour search on the vectors.
+- Data restructuring: cluster, deduplicate, or reorganize records by how close their embeddings are.
+- The model is run once; the embeddings can be stored and reused by many tasks.
+:::
+
 # The tools
 
 [Talk]{.kicker}
@@ -486,7 +513,7 @@ curl -fsSL https://llmfit.axjns.dev/install.sh | sh     # Linux install
 - It gives the model tools: read files, run code, edit your project
 - `Claude Code`, `codex` are harnesses made by the company that makes the model
 - **OpenCode**, **Pi**, **Hermes** and others are open source, built by independent developers
-- `ollama launch opencode` starts OpenCode on a local model
+- `ollama launch opencode` (or `claude`, `pi`, `hermes`) starts the harness on a local model
 
 ### Each has its own design goals
 
@@ -521,6 +548,34 @@ chat$chat("Name one freshwater invasive fish. One word.")
 - Each `chat$chat()` adds to the same conversation; start a new `chat` for a clean slate.
 :::
 ::::
+
+## The model reads tokens, not words
+
+```r
+library(hfhub)                                       # downloads files from Hugging Face
+library(tok)                                         # Hugging Face tokenizers, in R
+```
+
+```r
+path <- hub_download("Qwen/Qwen3.5-4B", "tokenizer.json")   # a few MB, not the weights
+qwen <- tokenizer$from_file(path)
+
+ids <- qwen$encode("The bullhead catfish lives in Lac Saint-Pierre.")$ids
+ids
+#>  [1]   760 16319  1916  7993 17629  6107   303 52226 13799  9023 42946    13
+```
+
+```r
+qwen$decode(ids)
+#> [1] "The bullhead catfish lives in Lac Saint-Pierre."
+```
+
+```r
+vapply(ids, qwen$decode, "")                         # one piece per token
+#>  [1] "The"    " bull"  "head"   " cat"   "fish"   " lives" " in"    " Lac"
+#>  [9] " Saint" "-P"     "ierre"  "."
+```
+
 
 # Exploration
 
