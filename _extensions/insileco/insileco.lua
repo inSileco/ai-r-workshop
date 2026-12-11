@@ -17,7 +17,8 @@ local backgrounds = {
 local function texture(theme)
   local file = theme == "dark" and "terrain-light.svg" or "terrain-dark.svg"
   local path = quarto.utils.resolve_path("textures/" .. file)
-  return pandoc.path.make_relative(path, pandoc.system.get_working_directory())
+  -- `true` allows "../": decks in a subfolder point up to the extension.
+  return pandoc.path.make_relative(path, pandoc.system.get_working_directory(), true)
 end
 
 local function add_texture(attributes, theme, prefix)

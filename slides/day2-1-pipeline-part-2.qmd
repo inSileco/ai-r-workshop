@@ -7,24 +7,643 @@ footer: "Reproducible research with R and AI · Day 2"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-939. Copy layouts from _template.qmd. Each slide title states a message. -->
+## Goals of this morning
 
-# Testing what Claude wrote
+<!--
+Slides of CST-939. Layouts come from _template.qmd. Each slide title states a message.
+Nothing may come before the first heading: Quarto would make it an empty slide.
 
-[Talk and hands-on]{.kicker}
+Parts and estimated time:
+1. Testing functions: talk, to time
+2. Exercise, test clean_occurrences(): to time
+3. The manuscript in Quarto: talk, to time
+4. Exercise, Methods and Results: to time, ends with the clean-start checkpoint
 
-[Write down what a function must return, have Claude write the tests from it, review them, and run devtools::test().]{.lead}
+Expected results come from exercises/pipeline.qmd. Change them there first.
 
-## A slide title that states a message
+Images: img/spread.png is the figure of step 5 of the pipeline. img/diagrams/test-results.svg is drawn by img/make_diagrams.py, from a real run of devtools::test(). The two other diagrams are inline SVG, drawn for this deck.
 
-- To write.
+To do:
+- Time the deck in a dry run.
+-->
 
-# Drafting the manuscript methods from the code
+### By 10:30, the pipeline has tests and a manuscript draft
 
-[Hands-on]{.kicker}
+1. **Tests from your own answers.**[You work out on paper what a function must return; Claude writes the test; you read it and run it.]{.sub}
+2. **A draft whose numbers come from the code.**[Claude drafts the Methods and the Results; you check every sentence.]{.sub}
+3. **It all still runs from a clean start.**[Tests pass, outputs come back, the draft renders.]{.sub}
 
-[Claude drafts the methods from the code; participants check every sentence against it and add an AI-use statement.]{.lead}
+# Testing functions
 
-## A slide title that states a message
+[Part 1]{.kicker}
 
-- To write.
+[What a test is, how to write one, and what to test.]{.lead}
+
+## Testing
+
+### You already test your functions, in the console
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.45em;"}
+```r
+str_dup("a", 3)
+#> [1] "aaa"
+```
+:::
+:::
+::: {.column}
+- **Write a function, try it in the console,** and repeat until it looks right.
+- **Nothing records what you checked:** the cases you tried are gone when you close R.
+- **A later change can break what used to work,** and nothing tells you.
+:::
+::::
+
+::: {.references}
+[Wickham & Bryan, *R Packages* (2e), chapter 13](https://r-pkgs.org/testing-basics.html){target="_blank"}
+:::
+
+## Unit tests
+
+### A unit test is a check written in a file, so it can run again
+
+- **It checks one unit:** usually one function, on its own.
+- **It holds a small input and the result you expect,** both written by hand.
+- **It runs again after every change,** with all the other tests, in one command.
+
+::: {.notes}
+In R Packages (2e), a unit is "a single unit of functionality": often one function, sometimes one argument of a larger function, or a few closely related functions. Here, each test targets one function. The command is devtools::test(), shown later.
+:::
+
+## Unit tests
+
+### The test compares the function's result with your answer
+
+```{=html}
+<svg viewBox="0 0 1440 400" width="100%" role="img" aria-label="A made-up input goes through the function, in function.R, to a result, and through you, on paper, to your answer. A test compares the two: the same gives PASS, a difference gives FAIL." style="font-family: Poppins, sans-serif; max-height: 430px;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#07485e"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#07485e" stroke-width="3">
+    <path d="M 260 200 H 300 V 75 H 362" marker-end="url(#arrow)"/>
+    <path d="M 300 200 V 325 H 362" marker-end="url(#arrow)"/>
+    <path d="M 640 75 H 702" marker-end="url(#arrow)"/>
+    <path d="M 640 325 H 702" marker-end="url(#arrow)"/>
+    <path d="M 980 75 H 1050 V 200 H 1102" marker-end="url(#arrow)"/>
+    <path d="M 980 325 H 1050 V 200"/>
+  </g>
+  <rect x="0" y="145" width="260" height="110" rx="16" fill="#edf3f7"/>
+  <text x="130" y="192" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">Made-up input</text>
+  <text x="130" y="226" text-anchor="middle" font-size="19" fill="#396d7e">a few rows, by hand</text>
+  <rect x="370" y="20" width="270" height="110" rx="16" fill="#07485e"/>
+  <text x="505" y="67" text-anchor="middle" font-size="26" font-weight="600" fill="#ffffff">The function</text>
+  <text x="505" y="101" text-anchor="middle" font-size="19" fill="#ceee60" font-family="monospace">function.R</text>
+  <rect x="710" y="20" width="270" height="110" rx="16" fill="#edf3f7"/>
+  <text x="845" y="67" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">Its output</text>
+  <text x="845" y="101" text-anchor="middle" font-size="19" fill="#396d7e">what it returns</text>
+  <rect x="370" y="270" width="270" height="110" rx="16" fill="#ceee60"/>
+  <text x="505" y="317" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">You, on paper</text>
+  <text x="505" y="351" text-anchor="middle" font-size="19" fill="#07485e">before running the code</text>
+  <rect x="710" y="270" width="270" height="110" rx="16" fill="#f5fcdf" stroke="#ceee60" stroke-width="3"/>
+  <text x="845" y="317" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">Your answer</text>
+  <text x="845" y="351" text-anchor="middle" font-size="19" fill="#396d7e">what it must return</text>
+  <rect x="1110" y="125" width="330" height="150" rx="16" fill="#07485e"/>
+  <text x="1275" y="170" text-anchor="middle" font-size="26" font-weight="600" fill="#ffffff">The test compares</text>
+  <text x="1275" y="212" text-anchor="middle" font-size="21" fill="#ceee60">same → PASS</text>
+  <text x="1275" y="246" text-anchor="middle" font-size="21" fill="#ffffff">different → FAIL</text>
+</svg>
+```
+
+- Later, the function changes for another reason: if a result moves, **the test fails**.
+- The lower path is yours: **knowing the right answer first**.
+
+::: {.flag .push label="Tests"}
+An expected value copied from the function's output tests nothing.
+:::
+
+## Unit tests
+
+### testthat is the R package for writing and running unit tests
+
+:::: {.columns}
+::: {.column style="flex: 1 1 0;"}
+- **Each function gets its own test file,** in `tests/testthat/`: the tests of `clean_occurrences()` go in `test-clean_occurrences.R`.
+- **`devtools::test()` runs every test file,** and counts what passes and what fails.
+- **Your project is already set up for it:** the folder exists, and testthat is in `DESCRIPTION`.
+:::
+::: {.column style="flex: 1.2 1 0;"}
+![](img/diagrams/test-results.svg){width="100%" fig-alt="The console after devtools::test(): one test file, clean_occurrences, with 5 expectations met, then the last line, FAIL 0, WARN 0, SKIP 0, PASS 5. FAIL counts the expectations not met, WARN the warnings, even when tests pass, SKIP the tests not run, and PASS the expectations met."}
+:::
+::::
+
+::: {.references}
+[testthat](https://testthat.r-lib.org/){target="_blank"}
+:::
+
+::: {.notes}
+Live demo.
+:::
+
+## Unit tests
+
+### A test is a name and a few expectations
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.45em;"}
+```r
+test_that("basic duplication works", {
+  expect_equal(str_dup("a", 3), "aaa")
+  expect_equal(str_dup("abc", 2), "abcabc")
+  expect_equal(str_dup(c("a", "b"), 2), c("aa", "bb"))
+  expect_equal(str_dup(c("a", "b"), c(2, 3)), c("aa", "bbb"))
+})
+#> Test passed with 4 successes.
+```
+:::
+
+[A test of `stringr::str_dup()`.]{.small}
+:::
+::: {.column}
+- **`test_that("…", { })`** is one test. Its name says what it checks.
+- **`expect_equal(result, answer)`** is one expectation: the function's result on the left, your answer on the right.
+- **Each answer is written by hand**, and you can check it at a glance: `"a"` three times is `"aaa"`.
+- **The inputs are tiny on purpose**: one letter, two letters, two values.
+:::
+::::
+
+::: {.references}
+[Wickham & Bryan, *R Packages* (2e), chapter 13](https://r-pkgs.org/testing-basics.html#test-organisation){target="_blank"}
+:::
+
+## Unit tests
+
+### testthat gives one `expect_*()` function for each kind of check
+
+| Function | Passes when | Example |
+|------|------|------|
+| `expect_equal()` | the two are equal; numbers within a tiny tolerance | `expect_equal(sqrt(2)^2, 2)` |
+| `expect_identical()` | the two are exactly the same | `expect_identical(sqrt(2)^2, 2)` fails: a rounding error |
+| `expect_error()` | the code stops with an error | `expect_error(1 / "a")` |
+| `expect_warning()` | the code gives a warning | `expect_warning(log(-1))` |
+| `expect_no_warning()` | the code gives no warning | `expect_no_warning(sqrt(4))` |
+
+::: {.references}
+[testthat reference: more than 40 expectations](https://testthat.r-lib.org/reference/){target="_blank"}
+:::
+
+## Unit tests
+
+### Your turn: what should `get_year()` return?
+
+::: {style="font-size: 1.45em;"}
+```r
+# Year of a date written "2004-7-15", "2005-7", or "2006"
+get_year <- function(date) {
+  as.integer(substr(date, 1, 4))
+}
+```
+:::
+
+::: {.flag label="Hands-on · 2 minutes"}
+1. **On paper, pick two or three dates**, and write the year each should return.
+2. **What should a missing date return?**
+3. **What should `"15-7-2004"` return?**
+:::
+
+::: {.notes}
+Give two minutes, then ask a few people. The first two questions have clear answers: 2004, 2005, 2006, and NA for a missing date. The third has none until someone decides. As written, `get_year("15-7-2004")` returns NA with the warning "NAs introduced by coercion". Should it give 2004, NA, or stop with an error? The test records whichever you decide. The next slide takes 2004: the test fails, because of the function.
+:::
+
+## Unit tests
+
+### One answer: the dates and the decisions are yours
+
+::: {style="font-size: 1.45em;"}
+```r
+test_that("get_year() reads the year of each date format", {
+  expect_equal(get_year(c("2004-7-15", "2005-7", "2006")), c(2004, 2005, 2006))
+  expect_equal(get_year(NA), NA_integer_)
+  expect_equal(get_year("15-7-2004"), 2004)
+})
+#> ── Failure: get_year() reads the year of each date format ──
+#> Expected `get_year("15-7-2004")` to equal 2004.
+#> Error: Test failed with 1 failure and 2 successes.
+```
+:::
+
+- **The first two lines** hold answers anyone can check by reading the dates.
+- **The third line holds a decision:** a date written day first still has a year, 2004. The function gives `NA`, so the test fails: the function needs a change, not the test.
+
+::: {.notes}
+The failure comes from the function, not from the test: the test holds the right answer, and the function does not meet it. Some will answer NA or an error for "15-7-2004" instead. Then the third line reads expect_warning() or expect_error(), and the test passes as the function stands. Either way, the test records the decision.
+:::
+
+## Unit tests
+
+### Claude writes more tests than you ask for
+
+- **Ask for the tests you planned:** your input, your answer, and the expectation to use, such as `expect_equal()`.
+- **Read every test it writes:** a test you did not plan, or an expected value copied from the function's output, goes.
+- **Run one file while you work:** `devtools::test(filter = "get_year")` runs `tests/testthat/test-get_year.R` only. Run them all with `devtools::test()` before you commit.
+
+::: {.notes}
+`filter` is a regular expression matched against the file names, without `test-` and `.R`. In Positron, `devtools::test_active_file()` runs the tests of the file open in the editor.
+:::
+
+# Exercise: test `clean_occurrences()`
+
+[Part 2]{.kicker}
+
+[Your first unit test, on a function of your own pipeline.]{.lead}
+
+## Exercise: test `clean_occurrences()`
+
+### Testing adds one step to the loop: the answer comes first
+
+1. **Make up a small input, and work out on paper what it must return.**[A few rows by hand, one for each rule to check: the sheet lists what to include.]{.sub}
+2. **Ask Claude to write the test from your input and your answer.**[In `tests/testthat/test-<function>.R`. Tell it not to run the function to find the expected values.]{.sub}
+3. **Read the test.**[Are the expected values yours? Is there a test you did not ask for? Remove any test you cannot explain.]{.sub}
+4. **Test what must fail, too.**[An input the function must refuse, checked with `expect_error()`.]{.sub}
+5. **Run `devtools::test()`, and read its whole last line.**[No failure, no warning, and as many passes as the expectations you planned.]{.sub}
+6. **Commit.**[The tests, with a message saying what they check.]{.sub}
+
+::: {.flag .push label="Exercise"}
+Test `clean_occurrences()` with Claude, from your own input and answer.
+:::
+
+::: {.notes}
+Say it aloud: when a test fails, decide yourself whether the test or the function is wrong before Claude changes either. It may change the function until a wrong test passes.
+
+Step 5, if someone asks why a warning matters when every test passes: while we built the reference pipeline, the tests passed with 5 warnings. Claude had used `dplyr::case_match()`, deprecated in the installed dplyr. The results were right; only the warnings showed it (notes/demo-mistakes.md, entry 1). Tell it as a story, with that context: the participants have not seen this code.
+:::
+
+# The manuscript in Quarto
+
+[Part 3]{.kicker}
+
+[What Quarto is, and how the manuscript draft is written.]{.lead}
+
+## The manuscript
+
+### A Quarto document holds the text and the code that computes its numbers
+
+```{=html}
+<svg viewBox="0 0 1440 400" width="100%" role="img" aria-label="index.qmd, your text and R code, and outputs/, the tables and figures of run.R, go into Quarto, which runs the R code and writes the document, as index.html or index.docx." style="font-family: Poppins, sans-serif; max-height: 430px;">
+  <defs>
+    <marker id="arrow-quarto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#07485e"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#07485e" stroke-width="3">
+    <path d="M 300 75 H 420 V 200 H 532" marker-end="url(#arrow-quarto)"/>
+    <path d="M 300 325 H 420 V 200"/>
+    <path d="M 900 200 H 1020"/>
+    <path d="M 1020 200 V 130 H 1132" marker-end="url(#arrow-quarto)"/>
+    <path d="M 1020 200 V 270 H 1132" marker-end="url(#arrow-quarto)"/>
+  </g>
+  <rect x="0" y="20" width="300" height="110" rx="16" fill="#ceee60"/>
+  <text x="150" y="67" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">index.qmd</text>
+  <text x="150" y="101" text-anchor="middle" font-size="19" fill="#07485e">your text and R code</text>
+  <rect x="0" y="270" width="300" height="110" rx="16" fill="#edf3f7"/>
+  <text x="150" y="317" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">outputs/</text>
+  <text x="150" y="351" text-anchor="middle" font-size="19" fill="#396d7e">the tables and figures of run.R</text>
+  <rect x="540" y="125" width="360" height="150" rx="16" fill="#07485e"/>
+  <text x="720" y="175" text-anchor="middle" font-size="26" font-weight="600" fill="#ffffff">Quarto renders</text>
+  <text x="720" y="214" text-anchor="middle" font-size="21" fill="#ceee60">runs the R code,</text>
+  <text x="720" y="246" text-anchor="middle" font-size="21" fill="#ffffff">then writes the document</text>
+  <rect x="1140" y="80" width="300" height="100" rx="16" fill="#edf3f7"/>
+  <text x="1290" y="139" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">index.html</text>
+  <rect x="1140" y="220" width="300" height="100" rx="16" fill="#edf3f7"/>
+  <text x="1290" y="279" text-anchor="middle" font-size="26" font-weight="600" fill="#07485e">index.docx</text>
+</svg>
+```
+
+- **You write one plain-text file**: the text, and the R code that reads `outputs/`.
+- **Each render runs the code again**: when `outputs/` change, the numbers and the figures follow.
+
+
+## The manuscript
+
+### The `.qmd` on the left renders as the document on the right
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.3em;"}
+```markdown
+---
+title: "Round goby records"
+bibliography: references.bib
+---
+
+## Introduction
+
+The round goby (*Neogobius melanostomus*)
+was first found in **1990** [@jude1992].
+Its spread is shown in @fig-spread.
+
+![The spread across watersheds.](spread.png){#fig-spread}
+
+## References
+```
+:::
+
+[The header, between the two `---` lines, sets up the document: its title, and the file of its references.]{.small}
+:::
+::: {.column}
+```{=html}
+<div style="border: 1px solid #c9d6de; border-radius: 12px; padding: 18px 26px; background: #ffffff; box-shadow: 0 6px 18px rgba(7, 72, 94, 0.12); font-size: 0.66em; line-height: 1.45; color: #212529;">
+  <div style="font-size: 1.9em; font-weight: 600; margin-bottom: 0.3em;">Round goby records</div>
+  <div style="font-size: 1.4em; font-weight: 600; border-bottom: 1px solid #dee2e6; padding-bottom: 0.15em; margin-bottom: 0.5em;">Introduction</div>
+  <div>The round goby (<em>Neogobius melanostomus</em>) was first found in <strong>1990</strong> (<span style="color: #2a76dd;">Jude et al. 1992</span>). Its spread is shown in <span style="color: #2a76dd; text-decoration: underline;">Figure 1</span>.</div>
+  <img src="img/spread.png" alt="The number of watersheds where the round goby was recorded, by year, from 1990 to 2026, with the fitted logistic curve: a slow start, a fast rise around 2007, and a ceiling near 210." style="display: block; width: 62%; margin: 0.5em auto 0.2em;">
+  <div style="color: #5a6570;">Figure 1: The spread across watersheds.</div>
+  <div style="font-size: 1.15em; font-weight: 600; border-top: 1px solid #dee2e6; margin-top: 0.6em; padding-top: 0.4em;">References</div>
+  <div style="padding-left: 1.5em; text-indent: -1.5em;">Jude, David J., Robert H. Reider, and Gerald R. Smith. 1992. “Establishment of Gobiidae in the Great Lakes Basin.” <em>Canadian Journal of Fisheries and Aquatic Sciences</em> 49 (2): 416–21.</div>
+</div>
+```
+:::
+::::
+
+::: {.notes}
+The right side copies a real render of the left side (`format: html`), with the figure of step 5. The reference list is added at the end of the document; in the template, `::: {#refs}` puts it under the References heading.
+:::
+
+## The manuscript
+
+### The header sets up the whole document
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.2em;"}
+```yaml
+---
+title: "Round goby records"
+author:
+  - name: First Last
+    orcid: 0000-0000-0000-0000
+    affiliations:
+      - name: Your university
+date: last-modified
+abstract: |
+  How the round goby records changed over time.
+keywords: [invasive species, Great Lakes]
+bibliography: references.bib
+csl: ecology.csl
+number-sections: true
+toc: true
+---
+```
+:::
+:::
+::: {.column}
+- **Who and when:** `title`, `author`, with an ORCID and an affiliation, and `date`.
+- **What it is about:** `abstract` and `keywords`.
+- **Its references:** `bibliography`, the file of references, and `csl`, a journal's citation style.
+- **How it looks:** `number-sections` numbers the headings; `toc` adds a table of contents.
+:::
+::::
+
+::: {.references}
+[Quarto: scholarly front matter](https://quarto.org/docs/authoring/front-matter.html){target="_blank"}; [Quarto: citations](https://quarto.org/docs/authoring/citations.html){target="_blank"}
+:::
+
+::: {.notes}
+Not every key shows in every format (the Quarto page says so): check the render. In the template, the formats (HTML and Word) are set in manuscript/_quarto.yml, not in the header. ecology.csl is an example: the file must be in the folder, downloaded from the Zotero style repository.
+:::
+
+## The manuscript
+
+### Git shows what changed in the text, line by line
+
+```{=html}
+<style>
+.git-diff code > span:has(> .st) { background: #fde8e8; display: inline-block; width: 100%; }
+.git-diff code > span:has(> .va) { background: #e3f5e1; display: inline-block; width: 100%; }
+.git-diff code .st { color: #a3262a; }
+.git-diff code .va { color: #1d6b34; }
+</style>
+```
+
+[`git diff manuscript/index.qmd`]{.kicker}
+
+::: {.git-diff style="font-size: 1.4em;"}
+```{.diff code-line-numbers="false"}
+ ## Introduction
+
+ The round goby (*Neogobius melanostomus*)
+-was first found in **1990** [@jude1992].
+-Its spread is shown in @fig-spread.
++was first found in the St. Clair River
++in **1990** [@jude1992].
++Its spread across watersheds is shown in @fig-spread.
+
+ ![The spread across watersheds.](spread.png){#fig-spread}
+```
+:::
+
+- **Red lines were removed, green lines were added**: Positron's Git panel shows the same.
+- **Start each sentence or clause on a new line**: a diff then shows only the sentence you changed, not the whole paragraph.
+- **Read the diff of the draft as you read the diff of the code**, then commit: each version of the text stays in the history.
+
+::: {.notes}
+The diff is real `git diff` output for the snippet of the `.qmd` slide, two slides back, with its header lines removed. The round goby was first found in the St. Clair River in 1990 (Jude et al. 1992). A Word file with tracked changes shows the same thing, but only until someone accepts them; git keeps every version.
+:::
+
+## The manuscript
+
+### Markdown marks up the text, the figures, and the citations
+
+| You write | You get |
+|------|------|
+| `## Introduction` | a section heading |
+| `*Neogobius*` and `**1990**` | *Neogobius*, in italics, and **1990**, in bold |
+| `- a first point` | a bulleted list |
+| `![The spread across watersheds.](spread.png){#fig-spread}` | the figure, numbered, with its caption |
+| `@fig-spread` | "Figure 1", a link to the figure |
+| `[@jude1992]` | "(Jude et al. 1992)", from the entry `jude1992` of `references.bib` |
+| `@jude1992` | "Jude et al. (1992)", when the authors are part of the sentence |
+| `::: {#refs}`<br>`:::` | the list of references, where you put it |
+
+[A figure label must start with `fig-`.]{.small}
+
+::: {.references}
+[Quarto: Markdown basics](https://quarto.org/docs/authoring/markdown-basics.html){target="_blank"}; [Quarto: citations](https://quarto.org/docs/authoring/citations.html){target="_blank"}
+:::
+
+## The manuscript
+
+### Chunks run R; inline code puts a value in the text
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.45em;"}
+````markdown
+```{{r}}
+#| echo: false
+n <- nrow(cars)
+```
+
+We measured `{r} n` cars.
+````
+:::
+
+[Renders as:]{.kicker}
+
+::: {.panel}
+We measured 50 cars.
+:::
+:::
+::: {.column}
+- **A chunk**, between ```` ```{r} ```` and ```` ``` ````, runs when the document renders.
+- **`#|` lines set its options**: `echo: false` hides the code and keeps its result; `include: false` hides both.
+- **`` `{r} n` `` in a sentence** is replaced by the value of `n`.
+- **No number typed:** change the data, render again, and the sentence follows.
+:::
+::::
+
+::: {.references}
+[Quarto: using R](https://quarto.org/docs/computations/r.html){target="_blank"}; [Quarto: inline code](https://quarto.org/docs/computations/inline-code.html){target="_blank"}
+:::
+
+## The manuscript
+
+### The `manuscript/` folder is a Quarto project that renders to HTML and Word
+
+:::: {.columns}
+::: {.column}
+::: {style="font-size: 1.45em;"}
+```text
+manuscript/
+├── _quarto.yml       a manuscript, in HTML and Word
+├── index.qmd         the draft
+├── references.bib    the references it cites
+└── _manuscript/      written by each render
+    ├── index.html
+    └── index.docx
+```
+:::
+:::
+::: {.column}
+- **One command renders it**, from the R console: `quarto::quarto_render("manuscript")`. It becomes the last step of `run.R`.
+- **The code runs from `manuscript/`**: paths go up one folder, as in `../outputs/records.csv`.
+- **Edit `index.qmd`, never `index.docx`**: the next render overwrites it.
+:::
+::::
+
+# Exercise: the Methods and the Results
+
+[Part 4]{.kicker}
+
+[Draft the Methods and the Results.]{.lead}
+
+## Exercise: the Methods and the Results
+
+### The manuscript starts by hand: render it, and add one computed number
+
+1. **Render the draft as it is.**[Run `quarto::quarto_render("manuscript")`, and open `manuscript/_manuscript/index.html`: the introduction, its citations, and the empty sections.]{.sub}
+2. **By hand, add a setup chunk at the top of `index.qmd`.**[It reads `../outputs/records.csv`, with `#| include: false`.]{.sub}
+3. **Under Results, write one sentence with the number of records, computed inline.**[The sum of the `records` column, 13,058. Wrap it in `format(n, big.mark = ",")`: without it, the number can show as 13058 or 1.3058 × 10⁴.]{.sub}
+
+::: {.flag .push label="Why by hand"}
+Five minutes of Quarto by hand, so that you can read what Claude writes next.
+:::
+
+::: {.notes}
+Without format(), the number shows as 13058, or as 1.3058 × 10⁴ when the file is read with readr (a double). format(n, big.mark = ",") gives 13,058. Keep the chunk and the sentence: Claude's Results draft builds on the setup chunk.
+:::
+
+## Exercise: the Methods and the Results
+
+### Claude drafts the Methods; you check each sentence against the code
+
+- **Claude writes the Methods from `R/` and `analysis/run.R`.** The sheet lists what they must state.
+- **You match each sentence to the code:** every step in the text is in the code, and every step in the code is in the text.
+
+## Exercise: the Methods and the Results
+
+### Claude drafts the Results; you check each sentence against `outputs/`
+
+- **Claude writes the Results from `outputs/` and the two figures,** with every number computed inline.
+- **You check what each sentence claims:** the records show where and when the round goby was reported, not why, and not how many fish.
+- **The sheet lists the traps and the expected numbers.**
+
+## Exercise: the Methods and the Results
+
+### Publishers accept AI, if you say how you used it
+
+- **Name the tool, and what it did:** the code, the tests, the draft.
+- **Say it in the Methods** when AI wrote code or analysed data.
+- **You stay responsible** for the code and the text.
+- **Some limit what AI may write:** the Results, for example.
+
+::: {.notes}
+The policies of the next slide were checked verbatim on the publisher's page on 2026-12-03: notes/references-ai-policies.md. Policies change: read the pages again before the workshop. Sage, Canadian Science Publishing, and the nature.com policy page could not be read by our tools (blocked or login): they are not on the slides.
+:::
+
+## Exercise: the Methods and the Results
+
+### What four publishers ask
+
+| Publisher | What it asks |
+|------|------|
+| **Elsevier** | Code written with AI, declared in detail in the Methods |
+| **Wiley** | AI in the analysis, in the Methods; drafting help, in the Acknowledgments |
+| **Taylor & Francis** | Code written with AI, verified by the authors and detailed in the Methods |
+| **Springer Nature** | AI may draft from your input, not write the Results on its own |
+
+::: {.references}
+[Elsevier](https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals){target="_blank"}; [Wiley](https://www.wiley.com/en-us/publishing/article/ai-guidelines){target="_blank"}; [Taylor & Francis](https://authorservices.taylorandfrancis.com/editorial-policies/using-ai-in-your-research-and-manuscript-preparations/){target="_blank"}; [Springer Nature](https://www.springernature.com/gp/policies/editorial-policies/ai-manuscript-preparation){target="_blank"}
+:::
+
+::: {.notes}
+The exact quotes are in notes/references-ai-policies.md. Springer Nature: "Writing results or discussion independently" is not permitted; "drafting sections based on author input" requires caution. This exercise is the second case. Wiley's own guidance gives an example statement that names Claude: "Analysis scripts for regression models were generated using Claude 3.5 Sonnet (accessed June 2025). All AI-generated code was reviewed, tested, and revised by the authors, who confirmed accuracy and reproducibility of results."
+:::
+
+## Exercise: the Methods and the Results
+
+### The AI-use statement: what the tool did, and what you did
+
+:::: {.columns}
+::: {.column}
+[In the Methods]{.kicker}
+
+::: {.panel}
+The R code of the analysis and its tests were written with Claude Code (Anthropic; model [name], [dates]). The authors planned each function, worked out the expected results of the tests, and reviewed every change before committing it. The code and its history are at [repository URL].
+:::
+:::
+::: {.column}
+[In the Use of AI section, before the references]{.kicker}
+
+::: {.panel}
+We used Claude Code (Anthropic) to draft the Methods and Results from our code and its outputs. We checked every sentence against the code and the outputs, wrote the interpretation ourselves, and take full responsibility for the content.
+:::
+:::
+::::
+
+- **Name the tool**, and what it was used for. **Say what you did yourself**, and claim nothing you did not do.
+
+## Exercise: the Methods and the Results
+
+### Then Claude drafts the Methods and the Results; you check every sentence
+
+1. **Ask Claude to draft the Methods from `R/` and `analysis/run.R`.**[Check each sentence against the code; the sheet lists what the Methods must state.]{.sub}
+2. **Ask Claude to draft the Results, with `spread.png` and `map.png`.**[Every number computed inline from `outputs/`; the sheet gives the expected numbers.]{.sub}
+3. **Write the use of AI.**[Yourself, or Claude drafts it and you correct it: the tool, what it did, and what you did.]{.sub}
+4. **Render, read the whole draft, and commit.**[With a message saying what the draft now holds.]{.sub}
+
+## Checkpoint
+
+### End of the exercise: tests pass, outputs come back, the draft renders
+
+1. **Add the last step of `run.R`:** `quarto::quarto_render("manuscript")`.
+2. **Restart R, and empty `data-raw/` and `outputs/`.**
+3. **Run `devtools::test()`:** every test passes.
+4. **Run `source("analysis/run.R")`:** every file of `outputs/` comes back, and the draft renders with your Methods, Results, and use of AI.
+5. **Commit and push.**
+
+::: {.flag .push label="At 11:00"}
+The 11:00 block starts a new question. If you are behind, use it to finish this one.
+:::

@@ -13,38 +13,1093 @@ format: insileco-revealjs
 
 [Welcome]{.kicker}
 
-[Introductions, the goal of the two days, and the end product. Everyone copies the template and clones it from Positron.]{.lead}
+[Round of introductions + why are you here? + are you using AI?]{.lead}
 
-## A slide title that states a message
+## Happy birthday Dave!
 
-- To write.
+![](img/dave.png)
 
-# History and philosophy of AI
+## Happy birthday Dave!
+
+![](img/dave_orig.jpg)
+
+
+
+## About this workshop
+
+::: {.incremental}
+- ❓ What is it about?
+    - AI / R
+    - no AI experts
+    - the way we work
+- 🎯 Goals:
+    - talk about AI
+    - how to work with LLMs + R
+- 🪎 The end product: a reproducible pipeline
+:::
+
+
+## About this workshop
+
+::: {.incremental}
+- Designing this workshop was challenging...
+    - learning objectives hard to define
+    - do we know more than you do?
+    - can't you just use Claude?
+- ... but it was good for us
+    - clarify what we do
+    - take some time to think about recent changes
+- Material:
+    - slides created with [Quarto](https://quarto.org/) with our template
+    - structure/idea: us
+    - code examples: us + Claude Opus 5.5
+    - reference: articles, wikipedia, videos, chats with Claude
+    - grammar/typo review: Claude Opus 5.5
+:::
+
+
+
+
+
+# Historical elements about AI
 
 [Talk]{.kicker}
 
-[From expert systems to agents, how an LLM works, what has already gone wrong, and the duality between delegating a task and understanding it.]{.lead}
+[Cognitive science, Neurons, Electronics, Mathematics, Systems and Chess]{.lead}
 
-## A slide title that states a message
 
-- To write.
+## Founding fathers -- 1940s
 
-# Claude Code on raw data
+::: {.fragment}
+- Alan Turing: *computation theory*
+    - *On Computable Numbers, with an Application to the Entscheidungsproblem* (1937): Turing machine (universal computing machine)
+    - *Intelligent Machinery* (1948) --> Can a machine think?
+    - *Computers and intelligence* (1950) --> Turing test (imitation game)
+:::
 
-[Exercise]{.kicker}
 
-[In an empty folder holding only sites.csv, the same one-line request for everyone, then the debrief: who made the decisions, and where is the code?]{.lead}
+::: {.fragment}
+- **Claude** Shannon
+    - *A Mathematical Theory of Communication* (1948)
+        - Shannon entropy
+        - how information can be transmitted through a noisy channel
+        - compression and redundancy
+:::
 
-## A slide title that states a message
+::: {.fragment}
 
-- To write.
+- Norbert Wiener
+    - *Cybernetics: Or Control and Communication in the Animal and the Machine* (1948)
+    - Machine-to-machine communication
+    - feedback loop
 
-# AI and us
+:::
 
-[Discussion]{.kicker}
 
-[What would you never delegate to an AI? How would you know you understood a result Claude produced?]{.lead}
 
-## A slide title that states a message
+## Neuron and Turing machine
 
-- To write.
+- 1943: McCulloch and Pitts: *A Logical Calculus of the Ideas Immanent in Nervous Activity*
+
+
+::: {.fragment}
+- neuron -> 0/1 (activated/not activated; synaptic transmission)
+- acyclic nets (net = neural network) can perform all logical functions
+- cyclic nets
+    - circles provide memory
+    - equivalent to a Turing machine
+
+:::
+
+::: {.fragment}
+- every neuron does something simple, but together they can achieve a lot
+- just like electrical circuits (Shannon)!
+
+
+:::
+
+
+::: {.references}
+[McCulloch & Pitts 1943](https://doi.org/10.1007/BF02478259){target="_blank"}
+:::
+
+## Founding fathers -- Summer 1956 the Dartmouth workshop
+
+- McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon
+
+> We propose that a 2-month, 10-man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College in Hanover, New Hampshire.
+
+- They got $7,500 from the Rockefeller Foundation
+
+- McCarthy, Minsky, Nathaniel Rochester and Claude E. Shannon coined the term "artificial intelligence"; automata studies
+
+::: {.references}
+[Wikipedia, Dartmouth workshop](https://en.wikipedia.org/wiki/Dartmouth_workshop){target="_blank"}; [raysolomonoff.com](https://raysolomonoff.com/dartmouth/){target="_blank"}; [Les Échos 2017](https://www.lesechos.fr/2017/08/1956-et-lintelligence-artificielle-devint-science-1116632){target="_blank"}
+:::
+
+
+
+## Founding fathers -- 1956 the Dartmouth workshop
+
+1. **Dr. Marvin Minsky** --> SNARC; *Perceptrons*
+1. Dr. Julian Bigelow --> Cybernetics; first computer with John von Neumann
+1. Professor D.M. Mackay --> Information Theory
+1. Mr. Ray Solomonoff --> algorithmic probability
+1. Mr. John Holland --> genetic algorithms; learning classifier systems
+1. **Dr. John McCarthy** --> Lisp, garbage collection, Kotok-McCarthy
+
+<hr>
+
+2. **Dr. Claude Shannon**
+2. **Mr. Nathaniel Rochester** --> IBM-701/701; cryogenics
+2. Mr. Oliver Selfridge --> *Pandemonium: A Paradigm For Learning*
+
+<hr>
+
+10) Dr. Allen Newell --> *The Chess Machine*; General Problem Solver
+11) Professor Herbert Simon --> *Administrative Behavior*; General Problem Solver
+
+::: {.notes}
+- first work in the “reasoning humanly” framework of AI.
+- Using reinforcement learning, Arthur Samuel’s 1956 checker player quickly learned to play at an intermediate level.
+TD-GAMMON in 1992, one of the world’s best backgammon players [33], and AlphaGo in 2016,
+Written in FORTRAN, their “geometry machine” program is regarded as one of the first AI programs that could perform a task as well as a human
+:::
+
+
+
+## AI definitions
+
+
+::::{.columns}
+
+::: {.column}
+
+- Minsky:
+
+> “the science of making machines do things that would require intelligence if done by men”
+
+
+- McCarthy:
+
+> "the science and engineering of making intelligent machines"
+
+:::
+
+
+::: {.column}
+
+![](fig/ia_all.png){width=80%}
+
+
+:::
+
+
+::::
+
+::: {.references}
+Adapted from [Instagram](https://www.instagram.com/p/DHyIdR4pkTy/){target="_blank"}
+:::
+
+
+
+## A Brief History of AI
+
+![](img/three_tildes.png){fig-alt="The history of AI as three hype cycles: a first summer from the 1956 Dartmouth conference to the Lighthill report and a first winter, a second summer of expert systems ending in a second winter, then a third summer of machine learning and deep learning, from Deep Blue in 1997 and AlexNet in 2012 to today"}
+
+::: {.references}
+Adapted from [Toosi et al. 2021](https://doi.org/10.1016/j.cpet.2021.07.001){target="_blank"}
+:::
+
+::: {.notes}
+- Toosi, A. et al. (2021). A Brief History of AI: How to Prevent Another Winter (A Critical Review). doi:10.1016/j.cpet.2021.07.001.
+- ALPAC 1966
+- "In no part of the field (of AI) have the discoveries made so far produced the major impact that was then promised", James Lighthill
+- ELIZA 1964-1967 first chatbot; virtual therapist
+- 1980 Neocognitron
+- https://en.wikipedia.org/wiki/Xcon
+- 2016 at the time when DeepMind’s AlphaGo beat the world champion of Go
+- cause of the winter: only toy problems solved; limits of the single-layer perceptron
+- expert system: MYCIN, identification of bacteria causing sepsis
+- The convolutional neural network (CNN) architecture was proposed by Fukushima in 1980
+- The US government, by establishing the Microelectronics and Computer Technology Corporation in 1982, revived AI research in hardware, chip design, and software research.
+:::
+
+
+
+
+## ChatGPT 3.5
+
+<hr>
+<hr>
+
+::: {.fragment}
+
+### December 2015: Sam Altman, Elon Musk, Greg Brockman, and Ilya Sutskever founded OpenAI
+
+:::
+
+<hr>
+
+::: {.fragment}
+
+### June 2018: GPT-1
+
+:::
+
+<hr>
+
+::: {.fragment}
+
+### December 29, 2020: Dario Amodei leaves OpenAI
+
+### January 2021: Dario Amodei co-founds Anthropic
+
+:::
+
+
+<hr>
+
+
+::: {.fragment}
+
+### November 30, 2022: ChatGPT 3.5 released
+
+:::
+
+::: {.references}
+[Radford et al. 2018](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf){target="_blank"}; [OpenAI 2022](https://openai.com/index/chatgpt/){target="_blank"}
+:::
+
+::: {.notes}
+- Radford, A., Narasimhan, K., Salimans, T., Sutskever, I. (2018). Improving Language Understanding by Generative Pre-Training. cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf.
+:::
+
+
+## Timeline
+
+### <https://ai-timeline.org/>
+
+- OpenAI / Hugging Face hacking incident
+- September 8: Navier-Stokes problem solved
+- November 19, 2026: Anthropic IPO
+
+::: {.references}
+[METR 2026](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/){target="_blank"}; [OpenAI, Navier-Stokes](https://openai.com/index/navier-stokes-solution/){target="_blank"}; [Wikipedia, Anthropic IPO](https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic){target="_blank"}
+:::
+
+
+
+
+
+
+# How does it work?
+
+[Raw data, a lot. Computational power, a lot.]{.lead}
+
+
+## Classical regressions
+
+A simulated dataset: 100 rows, 6 candidate variables, 2 responses.
+
+- `var1`–`var6`: random numbers drawn from a normal distribution
+- `obs1` (numeric) = 1.5 × `var1` − 2 × `var2` + 0.8 × `var3` + noise
+- `obs2` (categorical): `cat1`, `cat2` or `cat3` when `var4`, `var5` or `var6` is the largest
+
+```{r}
+#| echo: false
+source(here::here("slides", "scripts", "basic_regression_data.R"))
+knitr::kable(head(dat), digits = 2)
+```
+
+## Classical regressions
+
+![Adjusted R-squared for all possible models with an increasing number of variables](fig/basic_regression_adj_r2.png)
+
+[Package: `{stats::lm()}`, fitted on every combination of variables]{.small}
+
+
+## Classical regressions
+
+![Predictions of the simplest, best, and overfitted models over the observed range, other variables held at their mean](fig/basic_regression_predictions_range.png)
+
+[Packages: `{stats::lm()}` for `obs1`, `{stats::glm(family = binomial)}` for `obs2`]{.small}
+
+::: {.notes}
+- Same three models as on the next slide, but only over the range of the data: no extrapolation.
+- Within the data the three models largely agree; the overfitted one already wiggles near the edges.
+:::
+
+
+## Classical regressions
+
+![Predictions of the simplest, best, and overfitted models, other variables held at their mean](fig/basic_regression_predictions.png)
+
+[Packages: `{stats::lm()}` for `obs1`, `{stats::glm(family = binomial)}` for `obs2`]{.small}
+
+::: {.notes}
+- Left: linear regressions of `obs1` along `var1`. Simplest: `var1`; best (adjusted R²): `var1 + var2 + var3 + var6`; overfitted: degree-8 polynomials of all 6 variables.
+- Right: logistic regressions of P(`obs2` = "cat1") along `var4`. Simplest: `var4`; best (AIC): `var2 + var4 + var5 + var6`; overfitted: same polynomials.
+- Both "best" models keep one noise variable (`var6`, `var2`).
+- The x-axis extends 30% beyond the observed range on each side: the overfitted model wiggles at the edges of the data and goes wild once it extrapolates.
+:::
+
+
+## Random Forest
+
+![Two trees of a forest on `obs2`: each is grown on its own bootstrap sample and, at each split, keeps the better of 2 variables drawn at random](fig/random_forest_trees.png)
+
+[Package: none, the trees are grown with base R code that mimics `{randomForest::randomForest()}`, which does not record the variables tried]{.small}
+
+::: {.notes}
+- Each tree sees a different bootstrap sample (here 64 distinct rows of 100) and tries different variables at each split, so the two trees differ.
+- At each split, among the 2 variables tried, the tree keeps the variable and threshold that best separate the categories (lowest Gini impurity).
+- Tree 1 starts on `var3`, a noise variable, because it was only offered `var1` and `var3`: individual trees are noisy, the vote of 500 of them is not.
+- Trees are cut at depth 3 for the slide; the forest's trees are grown until their leaves are pure.
+- **500 decision trees**, each grown on a bootstrap sample of the 100 rows
+- **At each split**, a tree only considers 2 of the 6 variables, drawn at random
+- **Prediction**: every tree votes; the majority category wins, and the share of votes gives a probability
+- **Out-of-bag (OOB)**: each row is predicted only by the trees that did not see it, an honest error estimate without a separate test set
+- **Variable importance**: how much each variable improves the splits (mean decrease in Gini)
+:::
+
+
+
+## Random Forest
+
+![Random forest on `obs2`: variable importance, out-of-bag confusion matrix, and predicted P(`obs2` = "cat1") along `var4`](fig/random_forest_obs2.png)
+
+[Package: `{randomForest::randomForest()}`]{.small}
+
+::: {.notes}
+- Importance: the three variables that build `obs2` (`var4`–`var6`) stand out; the noise variables (`var1`–`var3`) are well below. No variable selection was needed.
+- OOB accuracy 79%: 79 of 100 rows correctly classified by trees that never saw them.
+- Right: along `var4` (others at their mean) the forest gives a step-like curve; beyond the data it stays flat. Compare with the overfitted polynomial on the previous slide, which goes wild when it extrapolates.
+- Trade-off: no formula and no coefficients to interpret, unlike the regressions.
+:::
+
+
+
+## Linear discriminant analysis (LDA)
+
+![LDA on `obs2`: rows on the two discriminant axes with the variable coefficients as arrows, cross-validated confusion matrix, and predicted P(`obs2` = "cat1") along `var4`](fig/lda_obs2.png)
+
+[Package: `{MASS::lda()}`]{.small}
+
+::: {.notes}
+- Trade-off: interpretable coefficients, fast, no tuning; but only linear boundaries, so it would fail on a curved one where the forest or the network would not.
+- **Idea**: find the linear combinations of the variables that best separate the categories, i.e. that spread the category means apart while keeping each category tight
+- **Discriminant axes**: at most (number of categories − 1), so here 2 axes, LD1 and LD2, each a weighted sum of `var1`–`var6`
+- **Assumption**: each category is a cloud of points of the same shape (normal, same covariance), only shifted
+- **Prediction**: Bayes' rule gives the probability of each category; the most probable wins
+- **Evaluation**: leave-one-out cross-validation (`CV = TRUE`), each row is predicted by an LDA fitted on the 99 others
+- Script: `scripts/lda.R`.
+:::
+
+
+
+
+
+
+
+
+<!--
+- **Layers**: 6 inputs → 5 hidden units → 3 outputs, every unit connected to every unit of the next layer
+- **A unit**: a weighted sum of its inputs plus a bias, passed through a non-linear function (sigmoid)
+- **Outputs**: a softmax turns the 3 outputs into probabilities that sum to 1
+- **Training**: starting from random weights, adjust the 53 weights to reduce the prediction error on the data
+- **Weight decay**: penalises large weights, to limit overfitting
+- **Evaluation**: 10-fold cross-validation, each row is predicted by a network that never saw it
+-->
+
+## Neural network: the calculation
+
+![Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.](fig/neural_network_softmax_1.png)
+
+[Package: `{nnet::nnet()}` uses the sigmoid in the hidden layer, and the softmax on the outputs for a factor response (`softmax = TRUE`)]{.small}
+
+::: {.notes}
+- The network before any weight is known, every connection drawn the same. Each line will carry a weight; 53 in all, biases included.
+- The figure builds up over three slides: the network, then the activation of the hidden layer (sigmoid), then that of the output layer (softmax).
+:::
+
+## Neural network: the calculation
+
+![Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.](fig/neural_network_softmax_2.png)
+
+[Package: `{nnet::nnet()}` uses the sigmoid in the hidden layer, and the softmax on the outputs for a factor response (`softmax = TRUE`)]{.small}
+
+::: {.notes}
+- Thick lines: the connections from the 6 variables to the hidden neurons, the weighted sums the sigmoid is applied to.
+- Sigmoid: each hidden neuron squeezes its weighted sum z between 0 and 1. Far below 0 the neuron is "off" (≈ 0), far above it is "on" (≈ 1), and around 0 it responds gradually.
+:::
+
+## Neural network: the calculation
+
+![Predict `obs2` (`cat1`, `cat2`, `cat3`) from all 6 variables, with `{nnet::nnet()}`.](fig/neural_network_softmax_3.png)
+
+[Package: `{nnet::nnet()}` uses the sigmoid in the hidden layer, and the softmax on the outputs for a factor response (`softmax = TRUE`)]{.small}
+
+::: {.notes}
+- Thick lines: now the connections from the hidden neurons to the outputs, the scores the softmax is applied to.
+- Softmax: each output neuron produces a score z (a weighted sum of the 5 hidden values). The softmax exponentiates the three scores and divides by their total: every probability is positive and they sum to 1.
+- Here the score of cat1 varies while z2 = 1 and z3 = 0: when z1 is low, cat2 (the highest other score) dominates; as z1 rises, cat1 takes over. A "soft" maximum: the largest score gets the largest probability, without taking all of it.
+- Script: `scripts/neural_network_softmax.R`.
+:::
+
+
+## Neural network: activation functions
+
+![Common activation functions: the non-linear function a neuron applies to its weighted sum z, with its formula and where it is typically used](fig/activation_functions.png)
+
+[In R: `{nnet::nnet()}` uses the sigmoid; `{torch}` offers them all (`nnf_sigmoid()`, `nnf_tanh()`, `nnf_relu()`, `nnf_leaky_relu()`, `nnf_gelu()`)]{.small}
+
+::: {.notes}
+- Every neuron computes a weighted sum z, then applies one of these functions. Without them, stacking layers would still give one weighted sum, i.e. a linear model: the activation is what lets a network bend.
+- Step: the original perceptron, on or off. It cannot be trained by gradient descent (its slope is 0 everywhere), hence the smooth versions.
+- Sigmoid (green): the one in our `nnet` example, between 0 and 1. Tanh: same S shape, between −1 and 1, centred on 0; classic in recurrent networks.
+- Problem with S shapes in deep networks: far from 0 the curve is flat, the slope is almost 0, and the error signal fades as it goes back through many layers (vanishing gradient).
+- ReLU: 0 below 0, z above. Cheap to compute and does not flatten for large z; it made deep networks (AlexNet, 2012) practical and is the default in CNNs.
+- Leaky ReLU: a small slope below 0 (0.1 here for visibility, often 0.01) so a neuron never gets stuck at 0. GELU: a smooth ReLU (z times the normal CDF), used in GPT and BERT.
+- Script: `scripts/activation_functions.R`.
+:::
+
+
+
+## Neural network: the calculation
+
+
+Chain of weighted sums and activations:
+
+::: {.incremental}
+
+1. **Hidden neuron** $j$ (×5) ➡️ $z_j = b_j + \sum_{i=1}^{6} \mathbf{w_{ij}}\,\text{var}_i$ ➡️ $h_j = \dfrac{1}{1 + e^{-z_j}}$ (sigmoid)
+2. **Output** $k$ (×3) ➡️ $z_k = b_k + \sum_{j=1}^{5} \mathbf{w_{jk}}\,h_j$ ➡️ $P(\text{cat}_k) = \dfrac{e^{z_k}}{\sum_{l} e^{z_l}}$ (softmax)
+3. **Prediction**: the category with the highest probability
+
+:::
+
+
+::: {.incremental}
+
+- **Weights**: 6 × 5 + 5 × 3 = 45 connections, plus 5 + 3 = 8 biases (one per neuron, $b_j$ and $b_k$): **53 weights**
+
+- **Training** repeats this for every row, measures how far the probabilities are from the observed categories, and nudges the 53 weights to reduce that gap, until it stops improving.
+
+- massive matrix computations (**tensor** operations)
+
+[Package: `{nnet::nnet()}`]{.small}
+
+:::
+
+## Neural network: the calculation
+
+![The forward pass of row 1 through the fitted network: the five hidden neurons on the sigmoid curve, and the softmax turning the three output sums into probabilities](fig/neural_network_calculation.png)
+
+[Package: `{nnet::nnet()}` for the weights, the calculation itself by hand in base R]{.small}
+
+::: {.notes}
+- Feedforward means information moves one way only: from the inputs, through any hidden layers, to the output, with no loops. A perceptron multiplies each input by its weight, adds them up with a bias, and puts the sum through a step function to get 0 or 1. Nothing is sent back into the neuron. That's the difference from a recurrent network, which feeds its outputs back in at the next step so it can handle sequences like text. Training does send errors backwards (backpropagation) to adjust the weights, but making a prediction is still one forward pass.
+- Same row as the first row of the data table shown earlier. The numbers come from the fitted weights (`coef(nn)`); the script checks the hand calculation against `predict()`.
+- Left: each hidden neuron computes its own weighted sum `z` of the 6 inputs, and the sigmoid squeezes it between 0 and 1. Far from 0, the neuron is "off" (≈ 0) or "on" (≈ 1); near 0, it responds gradually.
+- Right: each output computes a weighted sum of the 5 hidden values; the softmax exponentiates the three sums and divides by their total, so they become probabilities that sum to 1. The largest sum wins by a wide margin.
+- Training (`nnet` uses the BFGS optimiser): minimise the cross-entropy, −log P(observed category) summed over rows, plus the weight decay penalty (decay × sum of squared weights).
+:::
+
+## Neural network fit
+
+![The `obs2` network during its training by mini-batches of 10 rows: line width = size of the weight, colour = sign; loss and accuracy on the 100 rows](fig/neural_network_training_1.png)
+
+[Base R: mini-batch gradient descent written by hand, since `{nnet::nnet()}` fits all the rows at once]{.small}
+
+::: {.notes}
+- Same network as before (6 → 5 → 3, sigmoid then softmax), trained step by step: shuffle the rows, cut them into batches of 10; for each batch, forward pass, cross-entropy loss, backpropagation, and every weight moves a small step against its gradient (learning rate 0.5). 10 batches = one pass over the data (an epoch).
+- Batch 1: the weights are still the random starting values, all small; the network guesses (40%, about the share of the most common category).
+- Script: `scripts/neural_network_training.R`.
+:::
+
+## Neural network fit
+
+![The `obs2` network during its training by mini-batches of 10 rows: line width = size of the weight, colour = sign; loss and accuracy on the 100 rows](fig/neural_network_training_2.png)
+
+[Base R: mini-batch gradient descent written by hand, since `{nnet::nnet()}` fits all the rows at once]{.small}
+
+::: {.notes}
+- Batch 50 (5 epochs): a few weights grow, mostly from `var4`–`var6`; loss 0.62, accuracy 75%.
+:::
+
+## Neural network fit
+
+![The `obs2` network during its training by mini-batches of 10 rows: line width = size of the weight, colour = sign; loss and accuracy on the 100 rows](fig/neural_network_training_3.png)
+
+[Base R: mini-batch gradient descent written by hand, since `{nnet::nnet()}` fits all the rows at once]{.small}
+
+::: {.notes}
+- Batch 2,000 (200 epochs): large weights from `var4`–`var6`, while those from the noise inputs (`var1`–`var3`, shaded) stay thin: the network found the useful variables by itself. Loss 0.02, accuracy 100%: on the rows it was trained on, so an optimistic figure (cross-validation gave 93%).
+- An LLM learns the same way, with batches of millions of tokens and billions of weights.
+:::
+
+
+## Neural network fit
+
+![How the network learns: backpropagation computes the gradient of every weight (left), and gradient descent moves each weight a small step down the slope of the loss (right, for the weight from `var6` to `h1`)](fig/backpropagation.png)
+
+[Base R: the gradients written by hand; `{nnet::nnet()}` and `{torch}` compute them for you]{.small}
+
+::: {.notes}
+- Training = finding the weights that make the loss (cross-entropy: −log of the probability given to the observed category) as small as possible. Four steps, repeated for every batch.
+- 1. Forward: run the rows of the batch through the network, as on the calculation slides, up to the three probabilities.
+- 2. Error: at each output, the gap between the predicted probability and the observed category (P − y, with y = 1 for the observed category and 0 for the others).
+- 3. Backward (backpropagation, Rumelhart, Hinton & Williams 1986): the error is sent back through the network, layer by layer, using the chain rule. Each weight gets its gradient: how much the loss would change if that weight changed a little. One backward pass gives all 53 gradients at once, for about the cost of a forward pass.
+- 4. Update (gradient descent): each weight moves a small step against its gradient, w ← w − η ∂L/∂w; η is the learning rate.
+- Right: the loss as a function of one weight (`var6` to `h1`, the largest of the trained network), the 52 others fixed at their trained values. Starting from a poor value (2.5), 8 steps with η = 12: big steps where the slope is steep, small ones near the bottom, where the slope is almost flat.
+- In reality the 53 weights move together, on a surface with 53 dimensions; the curve is one slice of it. An LLM does the same with billions of weights; `{torch}` (autograd) does the backward pass automatically.
+- Script: `scripts/backpropagation.R`.
+:::
+
+
+## Using the neural network
+
+![Neural network on `obs2`: fitted weights, cross-validated confusion matrix, and predicted P(`obs2` = "cat1") along `var4`](fig/neural_network_obs2.png)
+
+[Package: `{nnet::nnet()}`]{.small}
+
+::: {.notes}
+- Left: one line per weight, width = size, colour = sign (biases not drawn). The noise inputs (`var1`–`var3`, shaded) get thin lines; `var4`–`var6` get the thick ones. No variable selection was needed here either.
+- Cross-validated accuracy 93%, against 79% (OOB) for the random forest: `obs2` is "which of `var4`–`var6` is largest", a smooth boundary that weighted sums capture well and axis-aligned splits only approximate with steps.
+- Right: a smooth S-curve along `var4` that stays flat beyond the data, unlike the overfitted polynomial.
+- Trade-off: 53 weights and none of them means anything on its own; even less interpretable than the forest.
+- Script: `scripts/neural_network.R`.
+:::
+
+
+
+
+## Number of parameters
+
+![The `obs2` network (6-5-3): one weight per connection, one bias per hidden and output neuron](fig/neural_network_parameters.png)
+
+::: {.notes}
+- Parameters = everything training adjusts: the weights (one per connection) and the biases (one per neuron, except the inputs, which only pass the data on).
+- Input to hidden: each of the 6 variables is connected to each of the 5 hidden neurons, 6 × 5 = 30 weights. Hidden to output: 5 × 3 = 15 weights. Total 45, the lines of the previous slide.
+- Biases (not drawn on the previous slide): one per hidden neuron and one per output, 5 + 3 = 8.
+- 45 + 8 = 53: the "53 weights" that `nnet` reports (it calls every parameter a weight), fitted on 100 rows.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+## 1951: Stochastic Neural Analog Reinforcement Calculator (SNARC)
+
+
+
+![](img/SNARC.png)
+
+- learned to guide a simulated rat through a maze
+- 40 artificial neurons
+    - vacuum tubes, wired together at random
+- adjustable connections:
+    - a connection = a potentiometer
+    - setting the probability that a signal would pass through it
+- mechanical learning mechanism:
+    - motors and clutches turned those knobs
+
+
+
+
+
+## Multi-layer perceptron (MLP)
+
+![Multi-layer perceptron: an input layer, two hidden layers and an output layer, every neuron connected to every neuron of the next layer](fig/mlp_architecture.png)
+
+::: {.notes}
+- A multi-layer perceptron (MLP) stacks perceptrons in layers. Each neuron computes a weighted sum of its inputs plus a bias, then applies a non-linear function σ (sigmoid, ReLU, ...).
+- Feedforward: information flows one way, from inputs to outputs; no neuron receives its own output back.
+- The network on `obs2` was an MLP with one hidden layer (6 → 5 → 3); "deep" learning means many hidden layers.
+- Script: `scripts/neural_network_architectures.R`.
+- https://www.linkedin.com/pulse/activation-functions-heba-al-haddad/
+:::
+
+
+## Number of parameters
+
+![The same network: one weight per connection, one bias (*b*) per neuron after the input layer](fig/mlp_parameters.png)
+
+::: {.notes}
+- Parameters = everything training adjusts: the weights (one per connection) and the biases (one per neuron, except the inputs, which only pass the data on).
+- Between two fully connected layers: (neurons in) × (neurons out) weights. Here 4 × 5 + 5 × 5 + 5 × 3 = 60 weights, plus 5 + 5 + 3 = 13 biases: 73 parameters.
+- Same count as for the `obs2` network (6 → 5 → 3): 6 × 5 + 5 × 3 = 45 weights + 8 biases = 53.
+- The weights grow with the product of the layer sizes, the biases only with their sum: with wide layers, the weights dominate. Two layers of 1,000 neurons already share 1 million weights.
+- An LLM is counted the same way, with layers thousands of neurons wide stacked dozens of times: billions of parameters.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+
+
+<!--
+![One convolution layer on a handwritten "3": each 3 × 3 filter slides over the image and gives a feature map, ReLU keeps the positive responses, max pooling halves the size](fig/cnn_convolution.png)
+
+::: {.notes}
+- A filter is a small grid of weights (here 3 × 3). It slides over the image; at each position, multiply each pixel by the weight on top of it and add up: one number, one pixel of the feature map (worked example at the bottom, for the green window).
+- Same filter everywhere in the image: 9 weights only, whatever the image size, and a vertical edge is detected wherever it is.
+- For an image
+
+- One feature map per filter: the first filter responds to vertical edges (strokes of the right side of the "3"), the second to horizontal edges (the three bars). Green = positive response, dark = negative.
+- ReLU, max(0, x): the activation function of modern networks (instead of the sigmoid of `nnet`); keeps only the positive responses.
+- Max pooling: keeps the maximum of each 2 × 2 block, so the map is 4 times smaller but the feature is still there, a little less sensitive to its exact position.
+- Here the filters are set by hand (Sobel filters). In a CNN, their weights are learned from the data, like the weights of `nnet`: the network finds by itself which edges and motifs are useful.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+-->
+
+## Recognizing patterns: Convolutional Neural Networks (CNN)
+
+### In the '80s–'90s
+
+- automating the reading of documents
+- specifically bank checks
+- 1998 **LeCun** et al. 1998 (**Bengio*)*: Gradient-based learning applied to document recognition
+- [Convolutional Network Demo](https://www.youtube.com/watch?v=H0oEr40YhrQ)
+
+::: {.references}
+[LeCun et al. 1998](https://doi.org/10.1109/5.726791){target="_blank"}
+:::
+
+::: {.notes}
+- LeCun, Y., Bottou, L., Bengio, Y., Haffner, P. (1998). Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE 86(11): 2278–2324, doi:10.1109/5.726791.
+:::
+
+
+## Convolutional Neural Networks (CNN)
+
+![A convolutional neural network (CNN) reading a handwritten digit: each layer builds on the features of the previous one, from pixels to edges, motifs, parts, and the digit](fig/deep_network_architecture.png)
+
+
+::: {.notes}
+- Deep learning = many hidden layers, each one learning features from the features of the previous layer. Nobody tells the network what an edge or a loop is: it learns them from labelled examples.
+- Convolution: a small filter (here 3 × 3) slides over the image and computes a weighted sum at each position, giving one feature map per filter. The same few weights are reused everywhere in the image, which keeps the number of weights manageable.
+- The first map is real: the digit convolved with a vertical-edge filter (Sobel), dark where the strokes have vertical edges. Deeper maps (layers 2–3) are drawn empty: their features (motifs, parts) are only learned in a trained network.
+- At each step the maps get smaller (fewer pixels) but more numerous (more features); a dense layer then combines them, and a softmax gives one probability per digit, exactly like the outputs of our `nnet` network.
+- Scale: our `nnet` network had 1 hidden layer and 53 weights. AlexNet (2012, next slide) had 8 layers (5 convolution + 3 dense), about 60 million weights, trained on 1.2 million images with GPUs.
+- Script: `scripts/neural_network_architectures.R`.
+On real images, AlexNet (2012, 224 × 224 colour images) is the classic example:
+- In total it has about 60 million weights and needs roughly 0.7 billion multiply-adds per image.
+- Its convolution layers hold only about 5–10% of the weights but do about 90% of the computation.
+- Its fully connected layers at the end hold most of the weights but do little of the computation.
+- A single fully connected layer of 4,096 neurons on the raw image would need about 600 million weights, ten times the whole of AlexNet, for that one layer alone.
+:::
+
+
+
+## ImageNet 2012: AlexNet big win
+
+:::{.fragment}
+- ImageNet: a software competition to classify images
+:::
+
+:::{.fragment}
+- For several years:
+    - hand-crafted models
+    - deriving meaningful data from images
+    - comparing them to a reference database
+    - then classifying
+:::
+
+:::{.fragment}
+- The team of Alex Krizhevsky, Ilya Sutskever, and **Geoffrey E. Hinton** showed up
+    - beat them all by 10% using deep convolutional neural networks
+    - models developed by **LeCun**
+:::
+
+::: {.references}
+[ImageNet 2012, TensorFlow Datasets](https://www.tensorflow.org/datasets/catalog/imagenet2012){target="_blank"}; [Cardon et al. 2018](https://doi.org/10.3917/res.211.0173){target="_blank"}; [Krizhevsky et al. 2017](https://doi.org/10.1145/3065386){target="_blank"}
+:::
+
+::: {.notes}
+- Cardon, D., Cointet, J.-P., Mazières, A., Carey-Libbrecht, L. (2018). Neurons Spike Back: The Invention of Inductive Machines and the Artificial Intelligence Controversy. Réseaux 211(5): 173–220, doi:10.3917/res.211.0173.
+- Krizhevsky, A., Sutskever, I., Hinton, G.E. (2017). ImageNet Classification with Deep Convolutional Neural Networks. Communications of the ACM 60(6): 84–90, doi:10.1145/3065386.
+:::
+
+
+## Graphics Processing Unit (GPU)
+
+>  We trained the network for roughly 90 cycles through the training set of 1.2 million images, which took five to six days on two NVIDIA GTX 580 3GB GPUs
+
+::: {.incremental}
+- Pixel shaders
+- August 1999: NVIDIA released the GeForce 256 and marketed it as the world's first GPU
+- Lots of small computations
+- 2007: Compute Unified Device Architecture (CUDA)
+    - making GPUs versatile
+- AI needs GPUs, so AI needs NVIDIA.
+:::
+
+::: {.references}
+[Krizhevsky et al. 2017](https://doi.org/10.1145/3065386){target="_blank"}; [Posit 2026, cuda.ml 0.4.0](https://opensource.posit.co/blog/2026-08-21_cuda-ml-0-4-0/){target="_blank"}
+:::
+
+:::{.notes}
+- https://en.wikipedia.org/wiki/GeForce_256
+- https://fr.wikipedia.org/wiki/Compute_Unified_Device_Architecture
+• 1990s: Dedicated 2D and 3D graphics accelerators became common for PCs, workstations, and consoles. For example, the Mitsubishi 3Dpro/2MP (used in ATi's FireGL 4000) arrived in 1997 with transform and lighting capabilities.
+• 1999: The GeForce 256 integrated hardware transform and lighting directly on a single consumer chip, cementing the modern definition of a GPU
+:::
+
+
+
+
+## Adding memory: Recurrent Neural Network (RNN)
+
+:::{.incremental}
+
+- 1943: McCulloch and Pitts
+    - theory: neurons with loops = memory
+- 1982: Hopfield network
+    - Hopfield, J. J. “Neural Networks and Physical Systems with Emergent Collective Computational Abilities.” Proceedings of the National Academy of Sciences 79, no. 8 (1982): 2554–58. https://doi.org/10.1073/pnas.79.8.2554.
+- 1985: Boltzmann machine
+    - Ackley, D. H., **Hinton**, G. E., & Sejnowski, T. J. (1985). A learning algorithm for Boltzmann machines. Cognitive Science, 9(1), 147–169. https://doi.org/10.1207/s15516709cog0901_7
+- 1990: Elman network, simple RNN
+    - Elman, Jeffrey L. “Finding Structure in Time.” Cognitive Science 14, no. 2 (1990): 179–211. https://doi.org/10.1207/s15516709cog1402_1.
+    - The hidden state is copied back as input at the next step.
+
+:::
+
+::: {.references}
+[McCulloch & Pitts 1943](https://doi.org/10.1007/BF02478259){target="_blank"}; [Hopfield 1982](https://doi.org/10.1073/pnas.79.8.2554){target="_blank"}; [Ackley et al. 1985](https://doi.org/10.1207/s15516709cog0901_7){target="_blank"}; [Elman 1990](https://doi.org/10.1207/s15516709cog1402_1){target="_blank"}
+:::
+
+
+## Adding memory: Recurrent Neural Network (RNN)
+
+
+- 1994: **Bengio** et al. "Learning Long-Term Dependencies with Gradient Descent Is Difficult"
+    - RNNs struggle to learn long-range dependencies, because the gradient vanishes or explodes over many steps.
+- 2014: Sutskever et al. "Sequence to Sequence Learning with Neural Networks."
+    - French to English: let's predict words
+    - multilayer Long Short-Term Memory (LSTM)
+    - 160,000 most frequent English words ➡️ 80,000 most frequent French words
+    - WMT'14 dataset
+- 2015: Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units."
+    - frequent words = 1 token
+    - rare words ➡️ split into several pieces ➡️ >= 2 tokens
+
+::: {.references}
+[Bengio et al. 1994](https://doi.org/10.1109/72.279181){target="_blank"}; [Sutskever et al. 2014](https://doi.org/10.48550/arXiv.1409.3215){target="_blank"}; [Sennrich et al. 2015](https://doi.org/10.48550/arXiv.1508.07909){target="_blank"}
+:::
+
+
+
+
+## Attention mechanism
+
+::: {.incremental}
+- 2014: Bahdanau et al. "Neural Machine Translation by Jointly Learning to Align and Translate"
+    - RNN + a scoring network
+    - keeps one vector per source word ➡️ input to predict the next word
+    - also uses previous neuron states
+    - translation stays stable as sentences grow
+:::
+
+::: {.fragment}
+- 2017: Vaswani et al. "Attention Is All You Need"
+
+> We propose a new simple network architecture, the **Transformer**, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.
+
+::: {.references}
+[Bahdanau et al. 2014](https://doi.org/10.48550/arXiv.1409.0473){target="_blank"}; [Vaswani et al. 2017](https://doi.org/10.48550/ARXIV.1706.03762){target="_blank"}
+:::
+
+::: {.notes}
+- Bahdanau, D., Cho, K., Bengio, Y. (2014). Neural Machine Translation by Jointly Learning to Align and Translate. arXiv:1409.0473 (preprint, version of May 19, 2016), doi:10.48550/arXiv.1409.0473.
+- Vaswani, A., Shazeer, N., Parmar, N., et al. (2017). Attention Is All You Need. arXiv:1706.03762 (preprint, version 7), doi:10.48550/ARXIV.1706.03762. The quote is from its abstract.
+:::
+
+:::
+
+
+
+
+## Attention in practice
+
+"The animal was tired, **it** slept": what does *it* refer to?
+
+:::{.incremental}
+1. Each token is a vector: its **embedding**, of dimension `d` (hidden size)
+    - "animal" ➡️ (-0.223, 1.22, 0.961, -0.888, ...)
+2. Three learned matrices ($W_Q$, $W_K$, $W_V$, each `d` × `d`) turn it into three vectors
+    - **Query**, what the token looks for: *it* ➡️ "a noun I could refer to"
+    - **Key**, how the token can be found: *animal* ➡️ "I am a noun"
+    - **Value**, what the token passes on: *animal* ➡️ "singular, animate"
+3. **Score**: the query of *it* × the key of each earlier token
+    - *animal*: 8; *The*, *was*, *tired*: 0
+4. **Softmax**: the scores become weights that sum to 1
+    - *animal*: 99.9%; the others: ≈ 0%
+5. **Blend**: *it* receives the weighted sum of the values ➡️ "a pronoun for the animal"
+
+:::
+
+
+::: {.fragment .flag .push}
+K-V cache = context; max K-V cache = context window
+:::
+
+
+::: {.references}
+[Wikipedia, Attention (machine learning)](https://en.wikipedia.org/wiki/Attention_(machine_learning)){target="_blank"}
+:::
+
+::: {.notes}
+- One token, *it*, followed through one attention operation (one head). Every token does the same at once: each has its own query, key and value.
+- Query × key is a dot product: large when the two vectors point the same way, i.e. when what *it* looks for matches what *animal* advertises.
+- Key and value are separate because how a token is found and what it delivers differ: *animal* is found as a noun, but what *it* needs from it is its meaning.
+- The softmax is the same as for the outputs of `nnet`: exp(8) / (exp(8) + 3 × exp(0)) = 99.9%.
+- Only earlier tokens are scored: *slept* comes after *it* and is masked.
+- The scores and the meanings in quotes are made up for the example. In a trained model, the numbers of a query or a key are not interpretable one by one.
+- What is learned: the three matrices. What is recomputed for every sentence: queries, keys, values and weights.
+:::
+
+
+
+
+## Masked multi-head self-attention
+
+
+:::{.incremental}
+- **Self**-attention: the tokens of a text look at each other
+    - every token has its own query, key and value; all are processed at once
+- **Masked**: a token only looks at the tokens before it
+    - *it* cannot see *slept*: the model has to predict it
+- **Multi-head**: several attentions in parallel, each with its own question
+    - head 1, "what do I refer to?" ➡️ *animal*
+    - head 2, "what is said about me?" ➡️ *tired*
+    - a single head would get a blur of *animal* and *tired*
+- **4 matrices** per layer, each `d` × `d`
+    - $W_Q$, $W_K$, $W_V$: shared out between the heads
+    - $W_O$: merges the answers of the heads into the vector of the token
+:::
+
+::: {.notes}
+- Self: in Bahdanau et al. 2014, the translation looked at the source sentence. Here a text looks at itself, each token at the others.
+- Masked: during training the model predicts every next token of the text at once, so a token must not see the ones that follow. This is also what allows all the tokens to be processed in parallel.
+- Multi-head: one attention gives a token one set of weights that sum to 1, so one look. To get two unrelated pieces of information it would have to split its weight, and would receive their average. Each head has its own softmax, so its own look.
+- The heads cost nothing extra: the vectors of queries, keys and values are cut into as many parts as there are heads (`d` = 4,096 and 32 heads: 128 numbers per head). Several coarse looks instead of one fine look.
+- $W_O$: the answers of the heads are put end to end and multiplied by $W_O$, which writes them where the next layers can use them. Not $W_Q$.
+- The roles of the heads are not assigned, they emerge from training; the two questions here are illustrative.
+- 4 matrices of `d` × `d`: 4 × `d`² weights per layer for attention (next slides).
+:::
+
+
+
+
+
+## Transformers
+
+![A decoder-only transformer, as in LLMs: the same sentence as the RNN, read all at once; each layer combines masked self-attention and a feed-forward network (left). Attention: each word weighs the words before it (right, illustrative weights)](fig/transformer_architecture.png)
+
+::: {.notes}
+- Bottom: each word (in practice a token, a piece of a word) becomes a vector (embedding), plus its position in the sentence, since there is no more order built into the network.
+- Self-attention: each word produces a query (Q, what it looks for), a key (K, what it offers) and a value (V, what it passes on). The query of a word is compared with the keys of the others (QKᵀ), a softmax turns the scores into weights that sum to 1, and the word receives the weighted sum of their values.
+- Right: "on" spreads its attention mostly over "cat" and "sat", to predict "the". Masked: a word cannot look at the words after it, since it has to predict them. These weights are illustrative, not those of a trained model.
+- Multi-head: several attentions in parallel, each free to learn a different relation (grammar, meaning, references...). Then a feed-forward network (an MLP, like `nnet`) processes each word on its own. Residual connections and normalisation keep deep stacks trainable.
+- Script: `scripts/neural_network_architectures.R`.
+:::
+
+
+## Transformers
+
+1. Vocabulary (fixed size): set of tokens + tokenizer
+2. dimension `d` (hidden size)
+3. per layer:
+    - $W_Q$, $W_K$, $W_V$, $W_O$ matrices: d²
+    - MLP parameters ~ d -> 4d hidden layer
+    - weights: dx4d * dx4d d²
+
+parameters ≈ 12 × layers × d_model²  +  vocabulary × d_model
+
+
+
+## Transformers
+
+- GPT-3's published architecture:
+    - 96 layers
+    - model dimension of 12,288
+    - vocabulary of 50,257 tokens
+    - context of 2,048 tokens
+
+- × N layers: GPT-3 (2020) stacks 96 of them, 175 billion weights. Our `nnet` network: 53.
+
+| Component | Calculation | Parameters |
+|---|---|---:|
+| Attention ($W_Q$, $W_K$, $W_V$, $W_O$) | 4 × 12,288² × 96 layers | 58.0 billion |
+| MLP | 8 × 12,288² × 96 layers | 116.0 billion |
+| Token embeddings | 50,257 × 12,288 | 0.62 billion |
+| Position embeddings | 2,048 × 12,288 | 0.03 billion |
+| **Total** | | **≈ 174.6 billion** |
+
+
+::: {.references}
+[Brown et al. 2020](https://doi.org/10.48550/arXiv.2005.14165){target="_blank"}
+:::
+
+::: {.notes}
+- The count follows the formula of the previous slide: 12 × layers × `d`² for the layers (4 for attention, 8 for the MLP), plus vocabulary × `d` for the embedding table.
+- 12,288² ≈ 151 million: one `d` × `d` matrix. Each layer has the equivalent of 12 of them, about 1.8 billion weights, and there are 96 layers.
+- The layers are 99.6% of the model, the embedding table 0.4%. The MLPs hold two thirds of the weights, attention one third.
+- Not in the table: biases and normalisation, about 0.02 billion. The total rounds to the 175 billion reported by OpenAI.
+- Position embeddings: one vector of length `d` per position in the context (2,048), learned like the token embeddings.
+- Brown, T.B., Mann, B., Ryder, N., Subbiah, M., et al. (2020). Language Models are Few-Shot Learners. arXiv:2005.14165, doi:10.48550/arXiv.2005.14165. Architecture in its Table 2.1.
+:::
+
+
+
+
+## Transformers
+
+
+- ChatGPT and Claude are both built on the kind of transformer (decoder-only) shown earlier:
+    - they predict the next token from all the previous ones
+    - one token at a time
+    - but with lots of computation in parallel, which is not possible in an RNN
+
+
+
+:::{.notes}
+- The ULMFiT 3-step approach
+
+ULMFiT (Howard & Ruder, January 2018) was built on an LSTM, not a Transformer. Its three steps were:
+1. Pre-train a language model on general text (Wikipedia).
+2. Fine-tune that language model on text from the target domain (for example, movie reviews).
+3. Fine-tune a classifier on the labelled task.
+
+A similar approach is used in ChatGPT.
+:::
+
+
+## Transformers
+
+Take a 100-token request: what happens?
+
+::: {.incremental}
+1. Tokenize: your text is split into 100 tokens, each replaced by its ID.
+2. Embed: each ID is looked up in the embedding table, giving 100 vectors of length d_model, with position information added.
+3. Run through the layers, all 100 in parallel: in each layer, attention lets every token pull information from the tokens before it, then the MLP transforms each vector. The keys and values of all 100 tokens are stored in the KV cache.
+4. Predict: the final vector of the last token is converted into a score for every token in the vocabulary, and one token is sampled from the resulting probabilities.
+5. Loop: that new token is appended as token 101. Only it is run through the layers, attending to the cached keys and values, to produce token 102, and so on.
+6. Stop: generation ends when the model produces a special end token or hits the output limit.
+
+<!-- So your 100 tokens are processed once, in a single parallel pass, and the answer is then generated one token at a time. -->
+
+- work is parallel across tokens and sequential across layers
+- each layer only needs the previous layer's output
+:::
+
+
+
+
+
+
+## The larger the better
+
+![](img/moremore.png){fig-alt="Three log-log plots: the test loss of language models falls as a power law of training compute, dataset size, and number of parameters"}
+
+::: {.references}
+From [Kaplan et al. 2020](https://doi.org/10.48550/arXiv.2001.08361){target="_blank"}
+:::
+
+::: {.notes}
+- Kaplan, J., McCandlish, S., Henighan, T., et al. (2020). Scaling Laws for Neural Language Models. arXiv:2001.08361 (preprint), doi:10.48550/arXiv.2001.08361. Figure 1.
+:::
+
+
+## Size of training sets
+
+| Date | Model | Training data | Training operations (FLOP) |
+|---|---|---|---:|
+| Jun. 2018 | GPT-1 | ~7,000 books (~1 billion words) | ~2 × 10^19^ |
+| Feb. 2019 | GPT-2 | 8 million web pages, 40 GB (~10 billion tokens) | ~2 × 10^21^ |
+| May 2020 | GPT-3 | 300 billion tokens (web, books, Wikipedia) | 3 × 10^23^ |
+| Mar. 2023 | GPT-4 | ~13 trillion tokens? | ~2 × 10^25^ |
+
+[Since GPT-3, OpenAI no longer publishes these figures.]{.small}
+
+::: {.notes}
+- One token ≈ ¾ of a word; a book ≈ 100,000 tokens. GPT-3's 300 billion tokens ≈ 3 million books; GPT-4's ~13 trillion ≈ 130 million books (if the leak is right; it counts repeated passes: ~2 epochs on text, so ~5–6 trillion unique tokens).
+- Operations ≈ 6 × weights × training tokens (forward + backward pass). GPT-3: 6 × 175 × 10^9^ × 300 × 10^9^ ≈ 3 × 10^23^, the only "modern" figure published by OpenAI itself.
+- From GPT-1 to GPT-6: about 50 million times more operations in 8 years.
+- ChatGPT (Nov. 30, 2022) was GPT-3.5 fine-tuned on conversations, with human feedback (RLHF): the model was not new, the interface was. The 3 × 10^24^ is Epoch's speculative figure for the GPT-3.5 base model.
+- How Epoch estimates undisclosed runs: from the hardware and the training time (GPT-4.5, GPT-6 Astra: "likely"), or from benchmark scores (GPT-4o, GPT-5: "speculative"). GPT-6 Astra: at least 100,000 GB200 GPUs for ~90 days, 90% interval ~5 × 10^26^ to 2 × 10^27^.
+- GPT-5 used less training compute than GPT-4.5: more of the effort went into post-training (reinforcement learning on reasoning), not into a bigger pre-training.
+- Sources: Radford et al. 2018 (GPT-1), Radford et al. 2019 (GPT-2), Brown et al. 2020 (GPT-3, arXiv 2005.14165); Epoch AI, Data on AI models (epoch.ai/data/ai-models, accessed Dec. 2026); SemiAnalysis, "GPT-4 Architecture, Infrastructure, Training Dataset, Costs…" (July 2023).
+:::
+
+
+
+
+
+## Godfathers of AI
+
+Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turing Award for foundational breakthroughs in deep learning and neural networks
+
+- **Geoffrey Hinton** (UoT)
+     - backpropagation (1986)
+     - Boltzmann machines (1983–1985): learn a probability distribution over data
+     - AlexNet
+     - autoencoders reduce dimensions far better than PCA
+     - 2024 Nobel Prize in Physics with John J. Hopfield
+
+
+## Godfathers of AI
+
+Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turing Award for foundational breakthroughs in deep learning and neural networks
+
+
+- **Yann LeCun** (NYU)
+    - [Convolutional Network Demo](https://www.youtube.com/watch?v=H0oEr40YhrQ)
+    - operationalized backpropagation
+    - Founded Facebook AI Research (FAIR) in 2013 and was Meta's Chief AI Scientist. FAIR produced PyTorch (2016) and the open-weight Llama models (2023), which matter for the local LLMs session.
+    - World model: Joint-Embedding Predictive Architecture (JEPA)
+
+
+## Godfathers of AI
+
+Geoffrey Hinton, Yann LeCun and Yoshua Bengio jointly won the 2018 ACM A.M. Turing Award for foundational breakthroughs in deep learning and neural networks
+
+- **Yoshua Bengio** (UdeM)
+    - A Neural Probabilistic Language Model: neural networks can learn language patterns by predicting the next word
+    - Why RNNs struggle with long sequences (1994)
+    - Attention (2014): Bahdanau, Cho & Bengio
+    - Founded Mila
+
+
+
+## Today's AI
+
+
+::: {.fragment}
+### LLMs: Large Language Models
+
+- OpenAI branded their models GPT: Generative Pre-trained Transformer
+- currency = token
+
+:::
+
+::: {.fragment}
+
+### Agentic AI
+
+- LLM + Tools
+- Vibe coding
+- Claude/Codex
+
+:::
+
+::: {.fragment}
+
+### We pay
+
+- per-token usage
+- the price of a token depends on the model
+- 1 token ≈ 4 characters ≈ ¾ of a word
+- message in / thinking / message out / tool calls
+
+:::

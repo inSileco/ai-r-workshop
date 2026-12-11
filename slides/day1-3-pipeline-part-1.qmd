@@ -7,34 +7,312 @@ footer: "Reproducible research with R and AI · Day 1"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-938. Copy layouts from _template.qmd. Each slide title states a message. -->
+## Goals of this afternoon
 
-# Project objective, afternoon plan, and how-to
+<!--
+Slides of CST-938. Layouts come from _template.qmd. Each slide title states a message.
+Nothing may come before the first heading: Quarto would make it an empty slide.
 
-[Instructions]{.kicker}
+Parts and estimated time:
+1. Developing with Claude: to time
+2. The project: to time
+3. Building the pipeline: most of the afternoon, as an exercise
+4. Close of Day 1: 10 minutes
 
-[The case study's question, the exercise sheets, and the working loop: plan, review, implement, read the diff, run, commit.]{.lead}
+Numbers come from exercises/pipeline.qmd. Change them there first, then here.
 
-## A slide title that states a message
+To do:
+- Time the deck in a dry run.
+-->
 
-- To write.
+### By 16:30, a pipeline built with Claude, one reviewed step at a time
+
+1. **Every step goes through the loop.**[Plan, review, implement, read the diff, challenge, commit.]{.sub}
+2. **Every diff goes through the checklist.**[Read it, run it, check the numbers.]{.sub}
+3. **`source("analysis/run.R")` runs it all from a clean start.**[Raw file in; tables, figures, and map out.]{.sub}
+
+::: {.notes}
+The aim of the afternoon is the way of working with Claude: the loop, the checklist, and the rules. The pipeline is the exercise that puts them into practice, and run.R running from a clean start is its finish line. The close of Day 1 comes back to these three points.
+:::
+
+# Developing with Claude
+
+[Part 1]{.kicker}
+
+[How each step of the pipeline is planned, written, and checked.]{.lead}
+
+## The working loop
+
+### Every step goes through the same loop
+
+:::: {.columns}
+::: {.column style="flex: 1.1 1 0;"}
+![](img/diagrams/workflow-loop.svg){width="100%" fig-alt="A loop of six steps: plan with Claude, review the plan, implement one step, read the diff and run it, challenge the decisions, commit with a message"}
+:::
+::: {.column style="flex: 1 1 0;"}
+1. **Plan with Claude.**[Ask for a plan before any code. Claude reads the project and proposes the steps.]{.sub}
+2. **Review the plan.**[Correct the method before it becomes code: this is where your expertise goes.]{.sub}
+3. **Implement one step at a time.**[Small changes, each one small enough to read.]{.sub}
+4. **Read the diff and run it.**[Against the review checklist. Check the numbers, not only that it runs.]{.sub}
+5. **Challenge the decisions.**[Ask what Claude decided that you did not ask for, and what it changes in the results.]{.sub}
+6. **Commit with a message.**[What changed and why, in your words.]{.sub}
+:::
+::::
+
+::: {.flag .push label="Rule 1"}
+Commit only code you have read and understood. Claude's explanation of its own code is not a review.
+:::
+
+## The working loop
+
+### The review checklist says where Claude's mistakes hide
+
+| Check | What to look for in the diff |
+|------|---------------------------|
+| **Paths** | `read.csv("C:/Users/.../occurrences.csv")`, `setwd()` |
+| **Rows lost without warning** | `filter(status != "failed")` also drops every record with no status; `drop_na()`; `as.Date()` turns partial dates into missing values |
+| **Hard-coded values** | A list of statuses or the years of the map panels inside a function |
+| **Invented functions, arguments, or packages** | A function that does not exist in the package; a misnamed argument silently ignored; a package that does not exist or is not the one meant; a new package missing from `DESCRIPTION` |
+| **Scope** | Asked to fix the figure, it also rewrote cleaning, edited raw data, or added an unlisted package |
+| **Tests** | A test nobody asked for. Tests come on Day 2 |
+| **Claims** | A function's documentation that says what the code does not do |
+
+::: {.panel .push}
+The checklist, with how to check each item, is in the exercise sheet and in your `CLAUDE.md`.
+:::
+
+::: {.notes}
+Tests: today, Claude should write none; participants write them on Day 2. Claims: today, check each function's documentation against its code; on Day 2, the Methods and Results. The checklist is still under team review (CST-927): copy any change from the sheet.
+:::
+
+
+# The project
+
+[Part 2]{.kicker}
+
+[The case study's question.]{.lead}
+
+## The project
+
+### One question: how did the round goby records change over time?
+
+:::: {.columns}
+::: {.column}
+- The data are the round goby (*Neogobius melanostomus*) records in the USGS **Nonindigenous Aquatic Species** (NAS) database: a date, coordinates, a status, and a record type.
+- We added `hybas_id`, the **HydroBASINS watershed** of each record.
+- The file is frozen on an AWS bucket, so **everyone works with the same version**.
+:::
+::: {.column}
+::: {.figures}
+- **13,626** records in the frozen file
+- **1990–2026** the years they cover
+- **2** angles on the question: records and watersheds
+:::
+:::
+::::
+
+::: {.references}
+[USGS NAS database](https://nas.er.usgs.gov){target="_blank"}; [HydroBASINS](https://www.hydrosheds.org/products/hydrobasins){target="_blank"} ([Lehner & Grill 2013](https://doi.org/10.1002/hyp.9740){target="_blank"})
+:::
+
+::: {.notes}
+The two angles are steps 3 and 4 of the sheet.
+:::
+
+## The project
+
+### One command runs the pipeline, from raw file to map
+
+| Step | Functions | Writes |
+|------|-----------|--------|
+| **1. Download** | `download_data()` | `data-raw/occurrences.csv` |
+| **2. Clean** | `clean_occurrences()` | |
+| **3. Summarise the records** | `summarise_records()` | `outputs/records.csv` |
+| **4. The spread across watersheds** | `summarise_spread()`, `fit_spread()` | `outputs/spread.csv`, `outputs/parameters.csv` |
+| **5. Plot the spread, and map the records** | `plot_spread()`, `map_spread()` | `outputs/spread.png`, `outputs/map.png` |
+
+::: {.panel .push}
+`source("analysis/run.R")` runs every step in order. Each step is in the exercise sheet: the function's name, arguments, output, rules, and the numbers to expect.
+:::
+
+::: {.notes}
+Same interfaces for everyone, so that tomorrow's tests and manuscript draft work in every project. The prompts are theirs; the names, arguments, and outputs are the sheet's.
+:::
 
 # Building the pipeline
 
-[Exercise]{.kicker}
+[Part 3]{.kicker}
 
-[Download, clean, analyse, plot, one function per step, then a clean-start run.]{.lead}
+[Five steps, from the raw file to the map, then a run from a clean start.]{.lead}
 
-## A slide title that states a message
+## Building the pipeline
 
-- To write.
+### Tell Claude not to write tests
+
+- **Claude adds tests on its own,** and they add a lot of code you did not ask for.
+- **Say it in each request:** "Do not write any tests."
+- **Tests come tomorrow,** from results you work out yourself.
+
+## Step 1 · Download
+
+### The raw file is downloaded as it is, and never edited
+
+::: {style="font-size: 1.3em;"}
+```r
+download_data(url, path = "data-raw/occurrences.csv")
+```
+:::
+
+- **It saves the frozen file unchanged** in `data-raw/`: no column renamed, no row removed.
+- **Every change comes after, in code**, so that anyone can redo it from the raw file.
+
+::: {.panel .push}
+`data-raw/` holds what you received. Everything in `outputs/` is made from it by code.
+:::
+
+## Step 2 · Clean
+
+### Cleaning applies four rules, and reports what each one removed
+
+:::: {.columns}
+::: {.column}
+1. **Dates become real dates, even partial ones.**[`2004-7` and `2004` are kept, not turned into missing values.]{.sub}
+2. **Province codes are written in full.**[`ON` and `ONT` become `Ontario`, `QC` becomes `Quebec`.]{.sub}
+3. **Failed, extirpated, and eradicated records are removed.**[Records with no status are kept: most records have none.]{.sub}
+4. **Duplicates are removed.**[Two records at the same coordinates on the same date count once.]{.sub}
+:::
+::: {.column}
+![](img/diagrams/cleaning-rules.svg){height="500px" fig-alt="Five made-up records, as read and after cleaning. The record with status failed is removed by rule 3, and a duplicate of the first record by rule 4. In the three records kept, rule 1 turns 2005-7 into 2005-07-01 and 2006 into 2006-01-01, with a missing month, and rule 2 turns ON into Ontario and QC into Quebec."}
+:::
+::::
+
+::: {.flag .push label="Rows lost without warning"}
+The function says how many records each rule removed. Compare with the sheet before you go on.
+:::
+
+::: {.notes}
+A date with no month gets no month, not January: the January check is on the sheet. No record is removed for where it is: the records far from the Great Lakes, down the Mississippi, stay. The order of the rules, the arguments, and the counts are on the sheet.
+:::
+
+## Step 3 · Summarise the records
+
+### Before the spread, look at the records: how many, and who reported them
+
+- **One row per year, status, and record type,** with the number of records, in `outputs/records.csv`.
+- **Records with no status form a group of their own**: dropping them would drop most of the file.
+- **The records are reports, not a survey**: who reported them, and how, changed over the years.
+
+::: {.notes}
+On the sheet: personal communications are most records of the 1990s, the literature almost all of them since 2010. Let them find it in their own table.
+:::
+
+## Step 4 · The spread across watersheds
+
+### The spread is the number of watersheds reached each year
+
+:::: {.columns}
+::: {.column}
+1. **`summarise_spread()` counts the watersheds reached by the end of each year,** in `outputs/spread.csv`.
+2. **`fit_spread()` fits a logistic curve to that count:** a slow start, a fast spread, then a ceiling.
+3. **The curve gives three numbers,** with their standard errors, in `outputs/parameters.csv`:
+   - `asym`, the ceiling: the number of watersheds the count levels off at;
+   - `xmid`, the year the spread was fastest;
+   - `scal`, the pace of the rise, in years: the smaller, the faster.
+:::
+::: {.column}
+![](img/diagrams/logistic-parameters.svg){width="100%" fig-alt="A made-up logistic curve of the watersheds reached against the year. asym is the ceiling the curve levels off at; xmid is the year of the fastest rise, where the curve is at half the ceiling; scal is the pace: a small scal gives a fast rise, a large scal a slow one."}
+:::
+::::
+
+::: {.notes}
+The fit is a plain nls() with SSlogis(). If someone asks: each year's count includes the year before, so its standard errors are too small.
+:::
+
+## Step 5 · Plot the spread, and map the records
+
+### The count of watersheds, against its fitted curve
+
+:::: {.columns}
+::: {.column style="flex: 1.3 1 0;"}
+![](img/spread.png){width="100%" fig-alt="The number of watersheds where the round goby was recorded, by year, from 1990 to 2026, as points, with the fitted logistic curve as a line: a slow start, a fast rise around 2007, and a ceiling near 210."}
+:::
+::: {.column style="flex: 1 1 0;"}
+#### `plot_spread(spread, parameters)`
+
+- **Points:** the watersheds reached each year.
+- **Line:** the logistic curve of step 4.
+- `run.R` saves it to `outputs/spread.png`. If the line misses the points, look at the fit again.
+:::
+::::
+
+## Step 5 · Plot the spread, and map the records
+
+### The records on a map, one panel per period
+
+:::: {.columns}
+::: {.column style="flex: 1.3 1 0;"}
+![](img/map.png){height="460px" style="margin: 0;" fig-alt="Four maps of the Great Lakes region, by 1995, 2005, 2015, and 2026, each showing every round goby record up to that year: the records added since the previous panel in red, the earlier ones in grey."}
+:::
+::: {.column style="flex: 1 1 0;"}
+#### `map_spread(cleaned, by_years)`
+
+- **One panel per year of `by_years`:** 1995, 2005, 2015, and 2026 in `run.R`.
+- **Each panel shows every record up to that year:** those since the previous panel in colour, the earlier ones in grey.
+- `run.R` saves it to `outputs/map.png`.
+:::
+::::
+
+::: {.panel .push}
+The years of the panels are chosen in `run.R`, not written inside the function: that is the "Hard-coded values" item of the checklist.
+:::
+
+## Clean start
+
+### The pipeline is done when it runs from a clean start
+
+1. **Restart R**, so that nothing left in memory hides a missing step.
+2. **Empty `data-raw/` and `outputs/`:**
+
+    ``` r
+    unlink(list.files(c("data-raw", "outputs"), full.names = TRUE))
+    list.files(c("data-raw", "outputs"))
+    #> character(0)
+    ```
+
+3. **Run `source("analysis/run.R")`.**
+4. **Check that every output comes back,** with the numbers of the sheet.
+
+::: {.notes}
+list.files() skips hidden files, so the .gitkeep files stay and git status stays clean. A story to tell, if it helps: while building this pipeline, Claude reported a clean-start run whose file had never been deleted. rm was aliased to rm -i, asked for confirmation, and did not delete the file (mistake 3 of notes/demo-mistakes.md). Hence step 2 checks that the folders are empty.
+:::
 
 # Close of Day 1
 
-[Talk · 10 minutes]{.kicker}
+[Part 4]{.kicker}
 
 [What was built, and what Day 2 does with it.]{.lead}
 
-## A slide title that states a message
+## Close of Day 1
 
-- To write.
+### Tomorrow, the pipeline gets tests and a manuscript draft
+
+:::: {.columns}
+::: {.column}
+#### Today
+
+- **Every step** went through the loop: planned, reviewed, committed.
+- **Every diff** was read against the checklist, and its numbers checked.
+- **One command** runs the pipeline from a clean start.
+:::
+::: {.column}
+#### Tomorrow
+
+- **Tests** from results you work out yourself, on paper.
+- **Methods and Results** drafted by Claude, checked sentence by sentence.
+- **A new analysis**, without a sheet. Behind? That block is your time to finish.
+:::
+::::
+
+::: {.flag .push label="Before you leave"}
+Commit and push, so that your work is on GitHub. A function is missing? Copy it from [`exercises/catch-up/`](https://github.com/inSileco/ai-r-workshop/tree/main/exercises/catch-up){target="_blank"} in the workshop materials.
+:::
