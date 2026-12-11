@@ -410,37 +410,6 @@ On Hugging Face, a `-Base` model stopped after pretraining; an `-Instruct` model
 The base model stays as it is, and the adapter is a small file on top of it. Ollama loads the adapter with one line in a Modelfile: `ADAPTER ./my-adapter`.
 :::
 
-
-## Local means control, but with limitations
-
-:::: {.columns .compare}
-::: {.column}
-### What you gain
-- Your data and code never leave the laptop
-- No account, no monthly limit: run it a thousand times
-- The version cannot change, third-part provider cannot withdraw it
-- It works offline
-
-:::
-::: {.column .muted}
-### What it costs
-
-- A 4B model is much weaker than frontier models
-- Your laptop's memory and speed are the limit
-- Nobody else has checked it for your task: you do
-:::
-::::
-
-#### Questions to ask before you go local
-
-- Does the data need privacy?
-- Is the task narrow and repeatable?
-- Can I spot mistakes quickly?
-
-::: {.panel .push}
-Mix approaches: local for routine or sensitive tasks; a stronger hosted model when needed.
-:::
-
 ## Embeddings are the last hidden layer
 
 ![The MLP from day 1 with a third hidden layer. The values of the last hidden layer are the embedding; the output layer is dropped](fig/mlp_embeddings_1.png)
@@ -747,4 +716,34 @@ Context helped less here than for SQL: the pipeline needs packages and data step
 
 ::: {.flag .push label="Fluent is not faithful"}
 The errors are in the details: records said to be removed that the code keeps, duplicates defined on the wrong columns, a parameter given the wrong meaning.
+:::
+
+## Local means control, but with limitations
+
+:::: {.columns .compare}
+::: {.column}
+### What you gain
+- Your data and code never leave the laptop
+- No account, no monthly limit: run it a thousand times
+- The version cannot change, third-part provider cannot withdraw it
+- It works offline
+
+:::
+::: {.column .muted}
+### What it costs
+
+- A 4B model is much weaker than frontier models
+- Your laptop's memory and speed are the limit
+- Nobody else has checked it for your task: you do
+:::
+::::
+
+#### Questions to ask before you go local
+
+- Does the data need privacy?
+- Is the task narrow and repeatable?
+- Can I spot mistakes quickly?
+
+::: {.panel .push}
+Mix approaches: local for routine or sensitive tasks; a stronger hosted model when needed.
 :::
