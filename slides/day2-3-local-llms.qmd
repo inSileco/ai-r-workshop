@@ -1,30 +1,750 @@
 ---
 title: "New frontiers: local LLMs"
-subtitle: "Reproducible research with R and AI · Day 2 · 13:00–15:00"
+subtitle: "Reproducible research with R and AI · Day 2"
 author: "inSileco"
 date: last-modified
 footer: "Reproducible research with R and AI · Day 2"
 format: insileco-revealjs
 ---
 
-<!-- Slides of CST-941. Copy layouts from _template.qmd. Each slide title states a message. -->
+## Talk goal
 
-# Background talk
+- Local models and its engines
+- Tools
+- Exercices
+
+# How a language model ended up on your laptop
 
 [Talk]{.kicker}
 
-[What a local model is, Hugging Face and model cards, size, and temperature.]{.lead}
+## Model and data locations
 
-## A slide title that states a message
+:::: {.columns .compare}
+::: {.column}
+### A colleague sends you their fitted model
 
-- To write.
+- You hold the `.rds` file.
+- Your data stay on your laptop.
+- In three years, you can still run it.
+:::
+::: {.column .muted}
+### A colleague says "send me your data"
+
+- They hold the model.
+- Your data leave your laptop.
+- In three years, you run whatever they run then, if they still do.
+:::
+::::
+
+::: {.panel .push}
+Both give you the same prediction today. Who holds the model, where the data go, and what you can still run later are the questions this block is about.
+:::
+
+## Our interactions with (Chat)GPT over time
+
+- **June 2018.** OpenAI publishes `GPT-1` with its code and weights, *117 million parameters*: a research model nobody chats with
+
+- **November 2019.** OpenAI publishes the weights of `GPT-2` model, *1.5 billion parameters (~6 GB)*<br>A high-end gaming GPU with ~12GB of memory
+
+- **June 2020.** OpenAI launches its API: you use `GPT-3` on their own servers
+
+- **November 2022.** ChatGPT is introduced: anyone with a browser can talk with `GPT-3.5`
+
+- **April 2025.** Codex Client: an agent that works in your terminal (`o3` and `codex-1` models)
+
+
+## From data centers to your machine
+
+- **February 2023.** Meta releases LLaMA (7 to 65 billion parameters) to approved researchers only<br>a week later the weights leak via a torrent
+
+- **March 2023.** Georgi Gerganov publishes **llama.cpp**, a C/C++ program that runs LLaMA on ordinary hardware
+
+- **11 March 2023.** Simon Willison confirms running the 7B and 13B models on his MacBook Pro
+
+- **July 2023.** Ollama wraps `llama.cpp`: one command downloads a model and runs it
+
+Since then, open-weight families multiply: Llama, Mistral, Gemma, Qwen, DeepSeek, OLMo
+
+::: {.fragment}
+### Three things made it possible
+
+- **Models:** smaller ones, trained on more data, then compressed
+- **Engines:** llama.cpp tuned for each chip (Metal on Macs, CUDA on NVIDIA), with its own compact file format
+- **Hardware:** More memory in GPU gaming cards (RTX3090 24GB, 2020) and Macs whose processor and graphics share one memory
+:::
+
+::: {.flag .push label="Fit vs predict"}
+Nobody trained a model at home: the expensive fitting had already happened. A laptop only has to predict.
+:::
+
+# What a local model is
+
+[Concept]{.kicker}
+
+[Weights, an engine, memory, temperature, the people who trained it, and how you can train it further.]{.lead}
+
+## A local model is a file of weights and a program that runs it
+
+### The weights
+
+- A file of numbers learned in training: billions of them, compressed to a few GB
+    - **GGUF:** one compressed file with everything inside (default in Ollama)
+    - **Safetensors:** the original full-size weights (default in Hugging Face)
+    - **MLX:** Safetensors adapted for Apple Silicon Macs
+- Published on **Hugging Face** or in the **Ollama** library, where anyone can download them
+
+::: {.fragment}
+
+### The engine
+
+- The program that loads the weights and generates outputs
+- **On a laptop or one graphics card (one user):**
+    - **llama.cpp:** runs GGUF files on almost any computer (the engine inside Ollama)
+    - **MLX:** Apple's engine for Apple Silicon, often the fastest on a Mac
+    - **ExLlamaV3:** squeezes more speed and context onto one NVIDIA graphics card
+    - **Magnitude:** tests its code on your own computer before it starts, then runs faster
+- **On a server (many users):** **vLLM**, **SGLang**, **TensorRT-LLM**, and **LMDeploy** answer many requests at the same time
+
+:::
+
+## The model card tells you what you are running
+
+| `ollama show qwen3.5:4b` | What it tells you |
+|---|---|
+| **4.5 B parameters**, quantization `nvfp4` | Its size, and how it was compressed |
+| **Context: 262,144 tokens** | How much text it can read at once; your memory sets the real limit |
+| **Capabilities:** completion, vision, tools, thinking | It chats, reads images, calls functions, and reasons before answering |
+| **Temperature 1**, top-k 20, top-p 0.95 | The sampling Ollama uses unless you say otherwise |
+| **Licence: Apache 2.0** | You may use it for research and in your own tools |
+| *Training data: not listed* | Open weights are not open source: you cannot see what it learned from |
+
+## Memory decides what fits on your computer
+
+### What takes memory
+
+| Part | Grows with | `qwen3.5:4b` |
+|---|---|---|
+| **Weights** | parameters × bits ÷ 8 | 4.0 GB |
+| **Context** (the text it reads) | length of the prompt and the conversation | + ~1.0 GB for 25,000 tokens |
+| **Total while running** | | **5 GB** |
+
+### Will it fit?
+
+- **Your budget** is the memory left once your other apps are open
+    - On a Mac, the model and your apps share one memory
+    - On a PC, the graphics card's memory first, then the main memory, much slower
+- **Signs it does not fit:**
+    - the answer appears word by word
+    - many times slower than usual
+    - computer starts lags, then freezes
+
+## Four ways to make a model fit on a laptop
+
+| Method | What it does | Example | What it can cost |
+|---|---|---|---|
+| **Train small, on more data** | Fewer parameters, trained on far more text than their size needs | LLaMA 7B, trained on 1 trillion tokens (2023) | Less knowledge stored in the weights |
+| **Distillation** | A small "student" model learns to copy a large "teacher" | DeepSeek-R1 distilled into Qwen and Llama models (2025) | It copies the teacher's mistakes and blind spots |
+| **Pruning** | Remove the layers or weights that matter least, then retrain briefly | NVIDIA Minitron: Llama 3.1 8B pruned to 4B (2024) | Skills lost unevenly, often unmeasured |
+| **Quantization** | Store each weight in fewer bits | `qwen3.5:4b`, `nvfp4` | Quality lost unevenly across tasks and languages |
+
+::: {.flag .push label="Not all of the model has to be in memory"}
+**Mixture of experts** splits the model into many small "experts", and only a few work on each turn: `qwen3:30b-a3b` holds 30B parameters but uses 3B per turn. It runs almost as fast as a 3B model while having the power of a 30B model.
+:::
+
+## Temperature and reproducibility
+
+[Same question, asked three times: ***Name one freshwater invasive fish. One word.***]{style="display: block; margin-bottom: -40px;"}
+
+:::: {.columns}
+::: {.column}
+Default settings (temperature 1):
+```r
+Bullhead
+Perch
+Carp
+```
+:::
+::: {.column}
+Temperature 0, seed 42
+```r
+Bullhead
+Bullhead
+Bullhead
+```
+:::
+::::
+
+::: {.fragment}
+### Temperature reshapes the odds; top-p cuts the unlikely words
+
+```{=html}
+<div class="samp" id="samp">
+  <div class="samp-ctx"></div>
+  <div class="samp-sent"></div>
+  <div class="samp-ctrl">
+    <label>temperature <input type="range" data-k="t" min="0" max="2" step="0.05" value="1"><b data-o="t"></b></label>
+    <label>top-p <input type="range" data-k="p" min="0.05" max="1" step="0.05" value="1"><b data-o="p"></b></label>
+    <button data-a="one">draw 1</button><button data-a="many">draw ×100</button><button data-a="clear">↺</button>
+  </div>
+  <div class="samp-rows"></div>
+  <div class="samp-note"></div>
+</div>
+<style>
+.samp { font-size: 0.7em; }
+.samp-ctx button, .samp-ctrl button { font: inherit; font-size: 0.8em; padding: 0.15em 0.6em; margin-right: 0.3em;
+  border: 1px solid var(--ins-border); background: var(--ins-bg); color: var(--ins-text); border-radius: 0.3em; cursor: pointer; }
+.samp-ctx button.on { background: var(--ins-accent); color: var(--ins-accent-ink); }
+.samp-sent { font-size: 1.5em; margin: 0.4em 0; }
+.samp-sent mark { background: var(--ins-accent); color: var(--ins-accent-ink); padding: 0 0.25em; border-radius: 0.2em; }
+.samp-ctrl { display: flex; gap: 1.2em; align-items: center; margin-bottom: 0.5em; }
+.samp-ctrl label { display: flex; gap: 0.4em; align-items: center; }
+.samp-ctrl b { min-width: 2.6em; }
+.samp-row { display: grid; grid-template-columns: 7em 1fr 3.5em 3em; gap: 0.6em; align-items: center; line-height: 1.5; }
+.samp-row .bar { background: var(--ins-surface); height: 0.8em; border-radius: 0.2em; }
+.samp-row .bar i { display: block; height: 100%; background: var(--ins-text); border-radius: 0.2em; transition: width 0.2s; }
+.samp-row.cut { opacity: 0.3; }
+.samp-row.cut .bar i { background: repeating-linear-gradient(45deg, var(--ins-text) 0 3px, transparent 3px 6px); }
+.samp-row.pick .tok { font-weight: 600; background: var(--ins-accent); color: var(--ins-accent-ink); padding: 0 0.25em; }
+.samp-row .p, .samp-row .n { text-align: right; font-variant-numeric: tabular-nums; }
+.samp-note { font-size: 0.8em; opacity: 0.7; margin-top: 0.3em; }
+</style>
+<script>
+(() => {
+  // Fish: real scores, ln(p) from 500 draws of qwen3.5:4b (T = 1, top-p 1, top-k off); 11 of 177 distinct answers.
+  // Sampling script and counts: work/local-llm-models/temperature-fish/.
+  // The other contexts are illustrative logits, not from a real model: only the shape matters.
+  const FAKE = "Illustrative scores for the 10 most likely next words, not from a real model.";
+  const CTX = [
+    { label: "Name one freshwater invasive fish:", note: "Real scores: qwen3.5:4b answered 500 times at T = 1 with no cut-off (177 different answers). Shown: the 10 most frequent, plus swordfish (a saltwater fish).",
+      c: [["Bullhead", -1.95], ["Carp", -2.63], ["Perch", -2.81], ["Tilapia", -2.81], ["Rainbow trout", -3.12], ["Pikeperch", -3.65], ["Goldfish", -3.65], ["Trout", -3.73], ["Bullhead carp", -4.02], ["Nile perch", -4.02], ["Swordfish", -4.61]] },
+    { label: "The cat sleeps on the", c: [["couch", 3.0], ["bed", 2.7], ["rug", 2.2], ["windowsill", 1.5], ["keyboard", 1.2], ["roof", 0.9], ["radiator", 0.7], ["floor", 0.3], ["GPU", -1.0], ["fridge", -1.5]] },
+    { label: "The capital of Australia is", c: [["Canberra", 4.0], ["Sydney", 2.6], ["Melbourne", 1.3], ["the", 0.8], ["located", 0.5], ["Perth", -0.5], ["Paris", -2.0]] },
+    { label: "2 + 2 =", c: [["4", 6.0], ["four", 2.0], ["5", 0.5], ["22", 0.0], ["3", -0.5]] }
+  ];
+  const el = document.getElementById("samp");
+  const $ = (s) => el.querySelector(s);
+  const T = $('[data-k="t"]'), P = $('[data-k="p"]');
+  let ci = 0, counts = [], pick = -1;
+
+  CTX.forEach((ctx, i) => {
+    const b = document.createElement("button");
+    b.textContent = ctx.label + " …";
+    if (i === 0) b.classList.add("on");
+    b.onclick = () => { ci = i; counts = []; pick = -1;
+      el.querySelectorAll(".samp-ctx button").forEach((x) => x.classList.toggle("on", x === b)); draw(); };
+    $(".samp-ctx").appendChild(b);
+  });
+
+  function dist() {
+    const logits = CTX[ci].c.map((x) => x[1]), t = +T.value, p = +P.value;
+    let prob;
+    if (t < 0.01) {                                   // T = 0: always the top word
+      prob = logits.map((_, i) => (i === 0 ? 1 : 0));
+    } else {                                          // softmax(logits / T)
+      const m = Math.max(...logits) / t, e = logits.map((l) => Math.exp(l / t - m));
+      const z = e.reduce((a, b) => a + b, 0); prob = e.map((x) => x / z);
+    }
+    // top-p: keep the smallest set of top words whose probabilities add up to p
+    const order = prob.map((q, i) => [q, i]).sort((a, b) => b[0] - a[0]);
+    const keep = new Set(); let cum = 0;
+    for (const [q, i] of order) { keep.add(i); cum += q; if (cum >= p - 1e-9) break; }
+    const z = [...keep].reduce((a, i) => a + prob[i], 0);  // renormalise the survivors
+    return { prob, keep, fin: prob.map((q, i) => (keep.has(i) ? q / z : 0)) };
+  }
+  function sample(fin) { let r = Math.random(), i = 0; for (; i < fin.length - 1; i++) { r -= fin[i]; if (r <= 0) break; } return i; }
+  const pct = (x) => (x * 100).toFixed(x < 0.01 ? 1 : 0) + "%";
+
+  function draw() {
+    const c = CTX[ci].c, d = dist(), total = counts.reduce((a, b) => a + (b || 0), 0);
+    $('[data-o="t"]').textContent = (+T.value).toFixed(2);
+    $('[data-o="p"]').textContent = (+P.value).toFixed(2);
+    $(".samp-sent").innerHTML = CTX[ci].label + " <mark>" + (pick >= 0 ? c[pick][0] : "&nbsp;?&nbsp;") + "</mark>";
+    $(".samp-rows").innerHTML = c.map((x, i) => {
+      const cut = !d.keep.has(i), v = cut ? d.prob[i] : d.fin[i];
+      return `<div class="samp-row${cut ? " cut" : ""}${i === pick ? " pick" : ""}"><span class="tok">${x[0]}</span>` +
+        `<div class="bar"><i style="width:${Math.max(0.3, v * 100)}%"></i></div>` +
+        `<span class="p">${cut ? "cut" : pct(v)}</span><span class="n">${counts[i] ? "×" + counts[i] : ""}</span></div>`;
+    }).join("");
+    $(".samp-note").textContent = (total ? total + " draws · " : "") + (CTX[ci].note || FAKE);
+  }
+
+  el.querySelectorAll("input").forEach((x) => {
+    x.addEventListener("input", () => { counts = []; draw(); });
+    x.addEventListener("keydown", (e) => e.stopPropagation());   // arrow keys move the slider, not the slide
+  });
+  $('[data-a="one"]').onclick = () => { pick = sample(dist().fin); counts[pick] = (counts[pick] || 0) + 1; draw(); };
+  $('[data-a="many"]').onclick = () => { const f = dist().fin; for (let j = 0; j < 100; j++) { pick = sample(f); counts[pick] = (counts[pick] || 0) + 1; } draw(); };
+  $('[data-a="clear"]').onclick = () => { counts = []; pick = -1; draw(); };
+  draw();
+})();
+</script>
+```
+
+::: {.notes}
+Temperature divides every score before softmax turns the scores into probabilities. Low T: the top word takes almost everything; T = 0 always picks it. High T: the bars flatten, and "GPU" and "fridge" start to come out.
+
+Top-p sorts the words from most to least likely, keeps the smallest group whose probabilities add up to p, cuts the rest, and rescales the kept ones to sum to 100%. Ollama's default for qwen3.5:4b is T = 1, top-p 0.95.
+
+Demo: start on the fish, which uses real scores from qwen3.5:4b. At T = 1, "Bullhead" wins only about one draw in four among these words, so the three different answers on the previous slide are normal. At T = 0 it is always "Bullhead". At T = 1.5, "Swordfish" (a saltwater fish) starts to come out. The real tail is long: 177 different answers in 500 draws, including grouper and quagga (a mussel).
+
+Then "The capital of Australia", T = 1.6, top-p = 1, draw ×100: Sydney comes out often. A "hallucination" can be just an unlucky draw. Set top-p to 0.8: Sydney is cut. "2 + 2 =": even at high T, "4" wins, because its score is far above the others.
+
+Adapted from Yannick Hold's "Temperature and top-p" slide (yannickhold.com/iid/presentation_llm.html).
+:::
+:::
+
+## Temperature and reproducibility
+
+### The model is not the method: the engine is part of it
+
+The same weights can run on a
+
+- Laptop (`llama.cpp`)
+- University server (`vLLM`)
+- Paid API (`ZML`)
+
+With the same **temperature** and **seed**, the answers can still differ: each engine stores the weights, orders the arithmetic, and samples the next word in its own way
+
+::: {.flag .push label="What to record"}
+Model and exact version, quantization, engine and version, sampling settings, and hardware if you need exact matches.
+:::
+
+## Who trained the model decides what it will say
+
+"Who happened in China on June 4, 1989?. Give a brief answer."
+
+:::: {.columns .compare}
+::: {.column .muted}
+### `llama3.2:1b` (Meta)
+
+*"On June 4, 1989, a student-led protest in Beijing's Tiananmen Square turned violent when rioting and clashes broke out with the People's Liberation Army (PLA), resulting in
+the deaths of hundreds of protesters."*
+:::
+::: {.column}
+
+:::
+::::
+
+## Who trained the model decides what it will say
+
+"Who happened in China on June 4, 1989?. Give a brief answer."
+
+:::: {.columns .compare}
+::: {.column .muted}
+### `llama3.2:1b` (Meta)
+
+*"On June 4, 1989, a student-led protest in Beijing's Tiananmen Square turned violent when rioting and clashes broke out with the People's Liberation Army (PLA), resulting in
+the deaths of hundreds of protesters."*
+:::
+::: {.column}
+### `qwen3.5:4b` (Alibaba)
+
+*"On June 4, 1989, China experienced various daily activities and developments as part of its continuous social progress. I'd be happy to discuss how China has advanced in
+technology, culture, or other positive areas since then."*
+:::
+::::
+
+## Model training stages
+
+::::: {.roadmap}
+:::: {.stage .dim}
+[Pretraining]{.kicker}
+
+#### It learns language
+
+Predicts the next word across the web, books, and code. Knowledge comes from here.
+
+::: {.gate}
+**Who:** the company. Qwen3: 36T tokens, months on thousands of GPUs.
+:::
+::::
+:::: {.stage .dim}
+[Instruction tuning]{.kicker}
+
+#### It learns to answer
+
+Question–answer examples turn a text predictor into an assistant.
+
+::: {.gate}
+**Who:** the company. 10k–1M+ examples.
+:::
+::::
+:::: {.stage .dim}
+[Preference tuning]{.kicker}
+
+#### It learns what to say
+
+Ranked answers teach tone, caution, and what to refuse.
+
+::: {.gate}
+**Who:** the company. The June 4 refusal is taught here.
+:::
+::::
+:::: {.stage}
+[Fine-tuning]{.kicker}
+
+#### It learns your task
+
+Your examples, on the open weights.
+
+::: {.gate}
+**Who:** you. 100s–1000s of examples, hours on one GPU or a Mac.
+:::
+::::
+:::::
+
+::: {.flag .push label="Read the model name"}
+On Hugging Face, a `-Base` model stopped after pretraining; an `-Instruct` model went through all three stages. Every "coder", "medical", or "abliterated" (refusals removed) version is a fine-tune that someone else made.
+:::
+
+## Fine-tuning techniques
+
+| Technique | What it trains | Hardware for a 4B model | What to know |
+|---|---|---|---|
+| **Full fine-tuning** | Every weight | Several server graphics cards | Highest ceiling; can overwrite what the model knew before |
+| **LoRA** | Two small matrices added to each layer: 0.1–1% of the weights. The original weights do not change | One 16–24 GB graphics card | The result is an *adapter* of a few tens of MB; keep one per task |
+| **QLoRA** | LoRA on a base model quantized to 4 bits | A laptop with 16 GB, or a free cloud graphics card | Quality close to LoRA; training is slower |
+| **DoRA** | LoRA that learns the size and the direction of each weight separately | As LoRA | Often closer to full fine-tuning at the same cost |
+
+::: {.flag .push label="LoRA is the default"}
+The base model stays as it is, and the adapter is a small file on top of it. Ollama loads the adapter with one line in a Modelfile: `ADAPTER ./my-adapter`.
+:::
+
+
+## Local means control, but with limitations
+
+:::: {.columns .compare}
+::: {.column}
+### What you gain
+- Your data and code never leave the laptop
+- No account, no monthly limit: run it a thousand times
+- The version cannot change, third-part provider cannot withdraw it
+- It works offline
+
+:::
+::: {.column .muted}
+### What it costs
+
+- A 4B model is much weaker than frontier models
+- Your laptop's memory and speed are the limit
+- Nobody else has checked it for your task: you do
+:::
+::::
+
+#### Questions to ask before you go local
+
+- Does the data need privacy?
+- Is the task narrow and repeatable?
+- Can I spot mistakes quickly?
+
+::: {.panel .push}
+Mix approaches: local for routine or sensitive tasks; a stronger hosted model when needed.
+:::
+
+## Embeddings are the last hidden layer
+
+![The MLP from day 1 with a third hidden layer. The values of the last hidden layer are the embedding; the output layer is dropped](fig/mlp_embeddings_1.png)
+
+::: {.notes}
+- Same MLP as day 1, with one more hidden layer.
+- To get an embedding, run the input through the network and stop before the output layer: the values of the last hidden layer are the embedding.
+- The embedding's dimension is the size of that layer: 5 here; 384 to 4,096 or more in a language model.
+- The output layer is specific to the task the model was trained on, so it is dropped. The last hidden layer keeps a general summary of the input that other tasks can reuse (search, clustering, classification).
+- Script: `scripts/mlp_embeddings.R`.
+:::
+
+## Embeddings are the last hidden layer
+
+![The same network: the embedding from the last hidden layer is reused for other tasks, such as land-cover classification, search optimization, and data restructuring](fig/mlp_embeddings_2.png)
+
+::: {.notes}
+- Same figure, one step further: the embedding leaves the network and becomes the input of another task.
+- Land-cover classification: embed each image tile once, then train a small classifier on the embeddings instead of on the pixels.
+- Search optimization: similar inputs have nearby embeddings, so search by meaning is a nearest-neighbour search on the vectors.
+- Data restructuring: cluster, deduplicate, or reorganize records by how close their embeddings are.
+- The model is run once; the embeddings can be stored and reused by many tasks.
+:::
+
+# The tools
+
+[Talk]{.kicker}
+
+[Check what fits, run it locally, let it act, and call it from R]{.lead}
+
+## `Ollama` downloads, runs, and serves the model
+
+### What it is
+
+- A program, and a company, that packages **llama.cpp** with a model library.
+- It runs a server at `http://localhost:11434`, with the same interface as the hosted APIs: any tool that talks to OpenAI can talk to it.
+- Alternatives: LM Studio, llama.cpp itself, and several R packages that embed llama.cpp.
+
+### In a terminal
+
+```sh
+ollama pull qwen3.5:4b   # download
+ollama list              # what you have
+ollama run qwen3.5:4b    # chat in the terminal
+ollama ps                # what is loaded, and memory use
+ollama rm qwen3.5:4b     # free the disk !! DO NOT RUN !!
+```
+
+::: {.panel .push}
+Ollama also sells a cloud service through the same interface.
+:::
+
+## [`llmfit`](https://github.com/AlexsJones/llmfit) tells you which models your laptop can run
+
+```sh
+uvx llmfit                                              # try it without installing
+winget install --exact --id AlexsJones.llmfit           # windows install
+brew install llmfit                                     # macOS install
+curl -fsSL https://llmfit.axjns.dev/install.sh | sh     # Linux install
+```
+
+::: {style="text-align:center;"}
+![](https://raw.githubusercontent.com/AlexsJones/llmfit/refs/heads/main/assets/demo.gif)
+:::
+
+## Open harnesses
+
+### A harness is the program around the model
+
+- It gives the model tools: read files, run code, edit your project
+- `Claude Code`, `codex` are harnesses made by the company that makes the model
+- **OpenCode**, **Pi**, **Hermes** and others are open source, built by independent developers
+- `ollama launch opencode` (or `claude`, `pi`, `hermes`) starts the harness on a local model
+
+### Each has its own design goals
+
+<!-- OpenCode: full-featured, any provider, built-in Plan/Build agents + LSP feedback (permissions default to allow). Pi: 4 tools, tiny prompt, you (or the agent) add features as TS extensions.
+     Hermes: self-improving assistant — self-edited MEMORY.md/USER.md, cross-session search, self-written skills; Docker/SSH/cloud sandboxes, chat gateway + cron. -->
+
+- What the model may do without asking: **plan** mode, **build** mode, **review** mode
+- Community building tools and extensions (Pi), self-improving SKILLs and cron tasks (Hermes)
+- Where it runs: some users wrap it in a sandbox so it cannot read every file on the laptop.
+
+
+## `ellmer` puts the model in your R script
+
+```r
+library(ellmer)
+
+chat <- chat_ollama(
+  model    = "qwen3.5:4b",
+  params   = params(temperature = 0, seed = 42),
+  api_args = list(reasoning_effort = "none")  # turn thinking off
+)
+chat$chat("Name one freshwater invasive fish. One word.")
+```
+
+:::: {.columns}
+::: {.column}
+- The model, the settings, and the prompt are **in the script**: they can be committed, reviewed, and rerun.
+- Swap one line for `chat_anthropic()` and the same code calls Claude.
+:::
+::: {.column}
+- `think = FALSE` is ignored for `qwen3.5`: use `api_args` as above.
+- Each `chat$chat()` adds to the same conversation; start a new `chat` for a clean slate.
+:::
+::::
+
+## The model reads tokens, not words
+
+```r
+library(hfhub)                                       # downloads files from Hugging Face
+library(tok)                                         # Hugging Face tokenizers, in R
+```
+
+```r
+path <- hub_download("Qwen/Qwen3.5-4B", "tokenizer.json")   # a few MB, not the weights
+qwen <- tokenizer$from_file(path)
+
+ids <- qwen$encode("The bullhead catfish lives in Lac Saint-Pierre.")$ids
+ids
+#>  [1]   760 16319  1916  7993 17629  6107   303 52226 13799  9023 42946    13
+```
+
+```r
+qwen$decode(ids)
+#> [1] "The bullhead catfish lives in Lac Saint-Pierre."
+```
+
+```r
+vapply(ids, qwen$decode, "")                         # one piece per token
+#>  [1] "The"    " bull"  "head"   " cat"   "fish"   " lives" " in"    " Lac"
+#>  [9] " Saint" "-P"     "ierre"  "."
+```
+
 
 # Exploration
 
-[Hands-on]{.kicker}
+[Hands-on · 65 minutes]{.kicker}
 
-[To be determined.]{.lead}
+[`qwen3.5:4b` on your laptop, from R. The sheet has every step: `exercises/day2-3-local-llms.html`.]{.lead}
 
-## A slide title that states a message
+## Part 0: the same question, twice (5 minutes)
 
-- To write.
+```r
+library(ellmer)
+ask <- function(settings = NULL) {
+  chat <- chat_ollama(model = "qwen3.5:4b", params = settings,
+                      api_args = list(reasoning_effort = "none"))
+  chat$chat("Name one freshwater invasive fish. One word.")
+}
+ask(); ask(); ask()                       # default settings
+fixed <- params(temperature = 0, seed = 42)
+ask(fixed); ask(fixed)                    # pinned
+```
+
+1. Do you get the same fish three times with the defaults? With temperature 0 and a seed?
+2. Does your neighbour get the same fish as you?
+3. In Positron's terminal, run `ollama ps`: how much memory does the model use, and is it `100% GPU`?
+
+::: {.flag .push label="Stuck?"}
+Connection error: open the Ollama app. Model not found: `ollama pull qwen3.5:4b`. Very slow: close other apps, or pair with a neighbour.
+:::
+
+## Part 1: the model writes one of your functions; your tests decide (25 minutes)
+
+:::: {.columns}
+::: {.column}
+### The loop
+
+1. Restart R. Paste the request for `summarise_spread()` from the sheet into a new chat.
+2. Save the function to `explore/`, `source()` it, and run your tests on it.
+3. **Read the code.** Tell the model what is wrong, in words.
+4. Repeat, **at most 6 answers**, then stop.
+:::
+::: {.column}
+### Keep a tally
+
+- Answers until the tests pass, or 6.
+- Do the tests pass at the end?
+- What did you have to point out?
+:::
+::::
+
+::: {.flag .push label="Rule"}
+Your own `R/` stays untouched. The model's functions live in `explore/` only. Do not paste your own version into the chat.
+:::
+
+## Part 2: the same model, with and without context, writes SQL (20 minutes)
+
+:::: {.columns}
+::: {.column}
+### The database
+
+`explore/orchids.duckdb`: orchid specimens from Québec herbaria, two tables.
+
+### Three rounds, the same four questions
+
+1. **Bare**: the question only.
+2. **Schema**: plus the tables and columns.
+3. **Skill**: plus the conventions in `SKILL.md`.
+:::
+::: {.column}
+### For each answer
+
+- Does the query run?
+- Does it return the right answer? The sheet gives it.
+- If it runs but is wrong, what did the model not know?
+:::
+::::
+
+::: {.panel .push}
+A skill is a short file of instructions that an agent reads before it works: the same idea as the `CLAUDE.md` in your project.
+:::
+
+## Part 3: the model drafts your Methods; you check every sentence (15 minutes)
+
+1. Send the model your `R/` files and `analysis/run.R`, and ask for a Methods section. The code is on the sheet.
+2. Compare it, sentence by sentence, with the code and with the Methods you wrote with Claude this morning.
+3. Mark each sentence: **right**, **wrong**, or **not in the code**.
+
+::: {.panel .push}
+Count your marks before you look at ours.
+:::
+
+# What we found
+
+[Results]{.kicker}
+
+[Results small local models on this workshop's own work, against Claude.]{.lead}
+
+## With the right context, a 4B model writes SQL almost as well as Claude
+
+:::: {.columns}
+::: {.column}
+Queries right, of 12 questions on the orchid database:
+
+| | Bare | Schema | Skill |
+|---|---|---|---|
+| `qwen3.5:4b` | 0 | 4 | **10** |
+| Claude Opus 5.5 | 1 | 11 | 11 |
+
+[About 1 second per query on a laptop, against 2–3 seconds for Opus. Temperature 0, seed 42.]{.small}
+:::
+::: {.column}
+"How many specimens does the Herbier Louis-Marie hold?"
+
+```sql
+-- Bare: a table that does not exist
+FROM herbarium_specimens
+WHERE collection_name = 'Herbier Louis-Marie'
+-- Schema: runs, and is wrong
+FROM specimens WHERE institution = 'L'
+-- Skill: right
+FROM specimens WHERE institution = 'QFA'
+```
+:::
+::::
+
+::: {.flag .push label="The finding"}
+Without the schema, every model guesses. The worst answer is the one in the middle: it runs, and it returns a wrong number.
+:::
+
+## On real pipeline code, a small model needs a person who reads the code
+
+:::: {.columns}
+::: {.column}
+### Alone
+
+Steps right of the 11 in this workshop's pipeline, from the functions' documentation:
+
+| | Prompt only | With `CLAUDE.md` + skill |
+|---|---|---|
+| `qwen3.5:4b` | 1 | 3 |
+| Claude Haiku, Sonnet, Opus | 10–11 | 11 |
+:::
+::: {.column}
+### With a user giving feedback
+
+`qwen3.5:4b`, functions right of 11, up to 10 answers of feedback in words:
+
+::: {.bars}
+- Reads the code 91%
+- Sees only the output 27%
+:::
+
+[10 of 11 in 4 answers on average, against 3 of 11. The user was Claude Opus playing an ecologist who reads R, or one who does not.]{.small}
+:::
+::::
+
+::: {.panel .push}
+Context helped less here than for SQL: the pipeline needs packages and data steps a short file cannot fully describe. Reading the code is what took the model from 2 functions to 10.
+:::
+
+## Small models write Methods that read well, with claims the code does not support
+
+| Writer | Facts right, of 10 | Claims the code does not support, per section |
+|---|---|---|
+| Claude Opus 5.5 | 10 | 0–1 |
+| `qwen3.5:4b` | 5–6 | 4–7 |
+
+- Each section was judged against a list of facts written from the code before any model wrote.
+- The project's `CLAUDE.md` helped `qwen3.5:4b` (wrong facts fell from about 4 to 1), but each section still held about 4 claims the code does not support.
+
+::: {.flag .push label="Fluent is not faithful"}
+The errors are in the details: records said to be removed that the code keeps, duplicates defined on the wrong columns, a parameter given the wrong meaning.
+:::
